@@ -25,7 +25,7 @@ This text is a snapshot and is not auto-updated. The real status is the tracker 
 
 ## 3. Working Flow
 
-1. Pick a task from the roadmap in order; check its dependencies.
+1. Pick a task from the roadmap in order; check its dependencies. Do not start Phase 2 before the owner has passed the checkpoint after Phase 1.
 2. Mark the tracker in progress BEFORE coding.
 3. If the project uses branches, follow [git-workflow.md](docs/development/git-workflow.md); otherwise skip.
 4. Work through the module checklist in [checklist.md](docs/development/checklist.md) part 1 (only items the user confirmed apply).

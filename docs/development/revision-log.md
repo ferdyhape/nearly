@@ -44,6 +44,15 @@ This file is a chronological INDEX pointing to those changes, not a substitute f
 **Documents updated:** [spec](../spec/specification.md), [PRD modules 01–08](../prd/README.md), [open-questions log](../prd/99-open-questions-and-assumptions.md).
 **Code impact:** none yet.
 
+## 2026-12-09 — Success criteria and checkpoint after Release 1
+
+**Type:** scope change
+**Context:** The owner asked what happens if Nearly does not meet its original purpose of being an alternative to Love8. The PRD had no definition of success.
+**Statement/revision:** Success criteria: easy UI/UX, no hotter phone or faster battery drain, accurate and non-misleading location, reliable arrive/leave notifications, and the partner willing to use it. The partner uses Android. A checkpoint after Release 1 decides continue, adjust, or stop.
+**Decision:** Spec Decisions #43–#45; success metrics in the PRD overview; checkpoint added to the roadmap and tracker; AGENTS.md says not to start Phase 2 before the checkpoint passes.
+**Documents updated:** [spec](../spec/specification.md), [PRD overview](../prd/00-overview.md), [open-questions log](../prd/99-open-questions-and-assumptions.md), [roadmap](roadmap.md), [checklist](checklist.md), [design system](../architecture/04-design-system.md), [AGENTS.md](../../AGENTS.md).
+**Code impact:** none.
+
 ## 2026-12-09 — Map and street address decided
 
 **Type:** decision

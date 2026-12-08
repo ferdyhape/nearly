@@ -9,6 +9,7 @@ The owner has not decided any visual direction. Sections are marked "Not decided
 - Light and fast: the app should feel small and not use heavy animation (`PROJECT_BRIEF.md`: "animation minimal").
 - Honest data: every location shows its age and accuracy (spec Decision #8), and paused or old data is clearly labelled.
 - Status is shown with text as well as color `(assumed, confirm)`.
+- Easy to use is a stated goal of the project (owner, 2026-12-09), judged by the owner and the partner at the checkpoint after Release 1.
 - Other principles: Not decided.
 
 ## 2. Layout

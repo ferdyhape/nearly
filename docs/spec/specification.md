@@ -15,11 +15,22 @@ Core principles:
 - **Honest data.** Every location shows when it was last updated and how accurate it is. The app never claims more than the data supports (see Decision #8).
 - **Location data is kept for a limited time only** and is sent over a secure connection (see Decision #9).
 
+**Success criteria.** Nearly counts as a worthy replacement for Love8 when all of these hold (see Decision #43):
+
+- It is easy to use: the user interface and experience are simple and pleasant.
+- The phone does not feel hotter and the battery does not drain faster than with Love8.
+- The partner's location is accurate enough and does not mislead.
+- Arrive and leave notifications are reliable.
+- The partner feels it is enough and is willing to use it.
+
+These are judged by the owner and the partner after using Nearly, at the checkpoint after the first release (Decision #44). They are not measured against numeric targets.
+
 ## 2. Actors & Access
 
 There are no roles. Both users are equal partners and have the same rights. See Decision #1.
 
 - Two users are linked to each other. Each sees the other's shared data.
+- Both partners use Android phones (Decision #45).
 - Nearly is for the two partners only and is not planned as a product. See Decisions #10 and #35.
 - Partners link with a 6-character code created by one partner and entered by the other; the code is valid for 10 minutes and can be used once. See Decisions #21 and #37.
 - There is no password. At first setup the app gives the partner a recovery key, which is used to restore the account on a new phone. See Decision #22.
@@ -154,3 +165,6 @@ Numbered, append-only. A correction is a new entry that cites the old one.
 40. 2026-12-09 — **A manual pause sends a reminder to the paused partner after 12 hours;** the other partner is not notified. Refines #33. Affects §11.
 41. 2026-12-09 — **The map uses OpenStreetMap data (MapLibre with a free tile provider), not Google Maps.** The map library and tile provider are outside services the owner accepts. Refines #7. Affects §1, §3.
 42. 2026-12-09 — **The street address of the partner's latest location is shown, looked up from the exact (unrounded) location.** Chosen by the owner over the recommended rounded lookup; the lookup sends the partner's exact coordinates to an outside address service. Refines #7 and #9. Affects §3.
+43. 2026-12-09 — **Success criteria for replacing Love8:** easy to use (UI/UX), no hotter phone or faster battery drain, accurate and non-misleading location, reliable arrive/leave notifications, and the partner is willing to use it. Judged by feel, not numeric targets. Affects §1.
+44. 2026-12-09 — **Checkpoint after the first release:** both partners use Release 1 for a few days, then the owner decides to continue to Releases 2 and 3, adjust, or stop. Affects the roadmap.
+45. 2026-12-09 — **Both partners use Android phones.** Android-only is therefore workable. Affects §2.

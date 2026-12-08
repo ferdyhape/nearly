@@ -38,6 +38,8 @@ Phases are ordered by **module dependency**, not by business priority. The relea
 
 **Dependency:** Phase 0 · **Definition of Done:** two real phones are paired; each sees the other's location with its age and accuracy; crossing a marked place sends an arrive or leave notification to the partner; a partner's battery at 15% sends an alert.
 
+**Checkpoint after Phase 1 (decided 2026-12-09):** both partners use Release 1 for a few days. Then the owner judges the success criteria in [PRD overview](../prd/00-overview.md) (easy to use, no hotter phone or faster battery drain, accurate location, reliable arrive/leave alerts, partner willing to use it) and decides to continue to Phase 2, adjust, or stop. Phase 2 and Phase 3 do not start before this decision. Possible adjustments: a shorter update interval, a longer live session, or a simpler off-the-shelf tracker as a fallback.
+
 ## Phase 2 — Release 2: Live Mode, Status, Privacy Controls
 
 **PRD modules:** [04 Live Mode](../prd/04-live-mode.md), rest of [05 Status](../prd/05-status.md), [08 Privacy Controls](../prd/08-privacy-controls.md).
@@ -48,7 +50,7 @@ Phases are ordered by **module dependency**, not by business priority. The relea
 - [ ] "Phone last used" (the phone was unlocked).
 - [ ] Pause sharing: 1 hour, 3 hours, until tomorrow, or manual; everything stops; the partner sees "paused"; a 12-hour reminder to the paused partner.
 
-**Dependency:** Phase 1 · **Definition of Done:** a live request makes the partner's phone track precisely for 5 minutes and then return to power-saving mode; status and dwell time appear; pausing stops all data and the partner sees "paused"; resuming works for timed and manual pauses.
+**Dependency:** Phase 1 and its checkpoint · **Definition of Done:** a live request makes the partner's phone track precisely for 5 minutes and then return to power-saving mode; status and dwell time appear; pausing stops all data and the partner sees "paused"; resuming works for timed and manual pauses.
 
 ## Phase 3 — Release 3: History and Widget
 

@@ -28,6 +28,7 @@ Two parts: (1) a template Definition of Done reused for every module, (2) a stat
 | 1 | 02 Location & Map | ⬜ Not started | | |
 | 1 | 03 Named Places & Alerts | ⬜ Not started | | |
 | 1 | 05 Status (battery part) | ⬜ Not started | | |
+| 1 → 2 | Checkpoint: judge Release 1 against the success criteria | ⬜ Not started | | Owner decides: continue, adjust, or stop |
 | 2 | 04 Live Mode | ⬜ Not started | | |
 | 2 | 05 Status (rest) | ⬜ Not started | | |
 | 2 | 08 Privacy Controls | ⬜ Not started | | |
