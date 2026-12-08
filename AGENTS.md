@@ -37,7 +37,7 @@ This text is a snapshot and is not auto-updated. The real status is the tracker 
 
 Confirmed by the owner on 2026-12-09:
 
-1. Never add ads, analytics, or tracking SDKs. FCM is the only outside service allowed (spec Decision #7).
+1. Never add ads, analytics, or tracking SDKs. The only outside services allowed are FCM, the map library with its OpenStreetMap-based tile provider, and the address lookup service called from the backend (spec Decisions #7, #41, #42).
 2. Never run precise location tracking outside a live-mode session (spec Decision #6).
 3. Never add constant polling or unnecessary background work; the widget and sync update only when data changes (spec Decisions #6, #30).
 4. Never keep or show a record of live requests; there is no audit log (spec Decisions #14, #20).

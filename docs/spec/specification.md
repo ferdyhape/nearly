@@ -11,7 +11,7 @@ Nearly lets two partners see where each other is, with accurate and honestly lab
 Core principles:
 
 - **Power-saving is the default.** Precise tracking runs only during a time-limited live session (see Decision #6).
-- **No ads and no third-party analytics.** The only outside service allowed is the push channel needed to wake the partner's phone (see Decision #7).
+- **No ads and no third-party analytics.** The outside services allowed are the push channel that wakes the partner's phone, a map provider for the map, and an address lookup service (see Decisions #7, #41, #42).
 - **Honest data.** Every location shows when it was last updated and how accurate it is. The app never claims more than the data supports (see Decision #8).
 - **Location data is kept for a limited time only** and is sent over a secure connection (see Decision #9).
 
@@ -30,6 +30,9 @@ There are no roles. Both users are equal partners and have the same rights. See 
 - Each partner sees the other's location on a shared map.
 - The map shows when the location was last updated and the accuracy radius of that location.
 - The distance between the two partners is shown.
+- The map is based on OpenStreetMap data. See Decision #41.
+- The street address of the partner's latest location is shown next to the map point. The address is looked up from the exact location, not a rounded one. See Decision #42.
+- Marked places keep their own names (for example "Office"); an address is shown when the partner is not at a marked place. `(assumed, confirm)`
 - In power-saving mode the location is updated about every 15 minutes. See Decision #23.
 - A location more than 30 minutes old is labelled as old. See Decision #24.
 
@@ -149,3 +152,5 @@ Numbered, append-only. A correction is a new entry that cites the old one.
 38. 2026-12-09 — **A second live request during an active session is ignored.** Affects §5.
 39. 2026-12-09 — **History keeps every point that is sent.** Affects §6.
 40. 2026-12-09 — **A manual pause sends a reminder to the paused partner after 12 hours;** the other partner is not notified. Refines #33. Affects §11.
+41. 2026-12-09 — **The map uses OpenStreetMap data (MapLibre with a free tile provider), not Google Maps.** The map library and tile provider are outside services the owner accepts. Refines #7. Affects §1, §3.
+42. 2026-12-09 — **The street address of the partner's latest location is shown, looked up from the exact (unrounded) location.** Chosen by the owner over the recommended rounded lookup; the lookup sends the partner's exact coordinates to an outside address service. Refines #7 and #9. Affects §3.

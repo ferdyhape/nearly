@@ -17,6 +17,9 @@ As a partner, I want to see my partner's location on a map, so that I know rough
 - [ ] The location shows when it was last updated (for example "updated 12 minutes ago").
 - [ ] The location shows an accuracy radius.
 - [ ] The distance between the two partners is shown.
+- [ ] The map is based on OpenStreetMap data (resolved 2026-12-09, Decision #41).
+- [ ] The street address of the partner's latest location is shown next to the point, looked up from the exact location (resolved 2026-12-09, Decision #42).
+- [ ] At a marked place the place name is shown; elsewhere the address is shown. `(assumed, confirm)`
 - [ ] A location more than 30 minutes old is labelled as old instead of being presented as current (resolved 2026-12-09, Decision #24; spec Decision #8).
 - [ ] The app does not state "together" or "on a trip" from a single point (spec Decision #8).
 
@@ -36,6 +39,7 @@ As a partner, I want my phone to share location in a power-saving way by default
 - Power-saving by default; precise tracking only in live sessions (see [04](04-live-mode.md)).
 - Update interval in power-saving mode: about every 15 minutes (resolved 2026-12-09, Decision #23).
 - Works on Android 10 and newer.
+- Outside services used by this module: a map tile provider and an address lookup service. The address lookup is called from the backend; the owner chose exact coordinates (no rounding) on 2026-12-09, accepting that the address service receives the partner's exact location. Caching of looked-up addresses and limiting lookups to displayed points are assumed `(assumed, confirm)`.
 
 ## 5. Dependencies
 

@@ -44,6 +44,15 @@ This file is a chronological INDEX pointing to those changes, not a substitute f
 **Documents updated:** [spec](../spec/specification.md), [PRD modules 01–08](../prd/README.md), [open-questions log](../prd/99-open-questions-and-assumptions.md).
 **Code impact:** none yet.
 
+## 2026-12-09 — Map and street address decided
+
+**Type:** decision
+**Context:** The owner asked whether Nearly shows a map and address details; neither the map provider nor addresses were decided.
+**Statement/revision:** Map uses OpenStreetMap data with MapLibre and a free tile provider. The street address of the partner's latest location is shown, looked up from the exact location; the owner chose this over the recommended rounded lookup.
+**Decision:** Spec Decisions #41 and #42; AGENTS.md constraint 1 now names the allowed outside services (FCM, map tiles, address lookup). The exact-coordinate lookup is recorded as a privacy trade-off.
+**Documents updated:** [spec](../spec/specification.md), [PRD 02](../prd/02-location-and-map.md), [PRD 04](../prd/04-live-mode.md), [open-questions log](../prd/99-open-questions-and-assumptions.md), [ADR](../architecture/00-tech-stack-adr.md), [overview](../architecture/01-architecture-overview.md), [data model](../architecture/02-data-model.md), [AGENTS.md](../../AGENTS.md).
+**Code impact:** none yet.
+
 ## 2026-12-09 — Phase 0 technology choices
 
 **Type:** decision

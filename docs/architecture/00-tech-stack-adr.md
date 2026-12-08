@@ -9,7 +9,7 @@ Nearly must be light on battery and phone temperature, free of ads and third-par
 Constraints imposed by the owner (these are constraints, not options):
 
 - Android only, Android 10 or newer.
-- No ads and no third-party analytics SDKs; the push channel (FCM) is the only outside service.
+- No ads and no third-party analytics SDKs. Outside services the owner accepts: FCM (push), a map library with an OpenStreetMap-based tile provider, and an address lookup service.
 - Backend owned by the owner, hosted on the existing "VPS Personal" managed with aaPanel.
 - Data is sent over HTTPS; no end-to-end encryption for now.
 - No audit log of live requests.
@@ -28,6 +28,8 @@ Constraints imposed by the owner (these are constraints, not options):
 | Location | FusedLocationProvider with a balanced power/accuracy setting, plus the Geofencing API | `PROJECT_BRIEF.md` |
 | Hosting | existing VPS Personal, aaPanel, Nginx | owner, 2026-12-08 |
 | Transport security | HTTPS only; TLS via Cloudflare | owner, 2026-12-08 |
+| Map | OpenStreetMap data with MapLibre and a free tile provider (MapTiler suggested; provider chosen in Phase 1) | owner, 2026-12-09 |
+| Street address | Reverse geocoding from the backend using the exact location (public OpenStreetMap-based service suggested) | owner, 2026-12-09 |
 
 ## Options Considered
 
@@ -51,6 +53,10 @@ Confirmed by the owner on 2026-12-09 (Phase 0):
 - Quality tools: `golangci-lint` for Go linting and `govulncheck` for the Go vulnerability scan (set up in CI); ktlint, detekt, and Android Lint for Android. The Android dependency vulnerability scan tool is not chosen yet.
 
 Generic needs (such as password hashing or request routing) must use proven libraries and must not be hand-rolled.
+
+## Map and Address Privacy Note
+
+The map tile provider sees which map areas the app loads. The address service receives the partner's exact coordinates, because the owner chose no rounding on 2026-12-09 (the recommended approach was rounding to about 100 m). This sits in tension with the principle that location data stays under the owner's control (spec Decision #9) and is recorded as a conscious trade-off. Limiting lookups to the latest point and displayed stops, doing them from the backend, and caching results are the intended mitigations `(assumed, confirm)`. Public address services have usage limits (low request rate, an identifying user agent); verify the current policy before building.
 
 ## Engineering Standards
 

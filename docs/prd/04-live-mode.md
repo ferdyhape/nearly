@@ -31,7 +31,7 @@ As a partner, I want to request a live view, so that I see my partner's precise,
 ## 4. Non-Functional Requirements
 
 - A session must stop at its time limit even if the connection is lost.
-- Request delivery uses a push channel (the only third-party service allowed, spec Decision #7).
+- Request delivery uses a push channel (an outside service the owner accepts, spec Decision #7).
 
 ## 5. Dependencies
 
