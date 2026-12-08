@@ -14,7 +14,7 @@ Phases are ordered by **module dependency**, not by business priority. The relea
 
 **Goal:** the app, the backend, and the server can talk to each other over HTTPS, and every pull request is checked automatically.
 
-- [ ] Create the Android project in `android/` (Kotlin, Android 10 minimum).
+- [x] Create the Android project in `android/` (Kotlin, Android 10 minimum) — created with Android Studio and builds (`./gradlew assembleDebug`), 2026-12-09. Hilt, quality tools, and the MVVM structure are still to be added.
 - [x] Create the Go backend skeleton in `backend/` (health endpoint, configuration from the environment, tests) — 2026-12-09.
 - [x] Choose the Go libraries, Android UI toolkit, and dependency injection, and record them in [the ADR](../architecture/00-tech-stack-adr.md) — 2026-12-09.
 - [ ] On the VPS: check the firewall for port 3306, create the Nearly database with its own limited user (not yet done, see ADR action items).

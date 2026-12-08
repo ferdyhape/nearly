@@ -26,6 +26,26 @@ Chronological record of progress: "what was done", not "what was decided" (that 
 
 ---
 
+## 2026-12-09 — Agent — Phase 0 Setup (Android project)
+
+**Done:**
+- The owner installed Android Studio Rabbit 3 (archive checksum matched the official page) and the Android SDK (platform 37.0, build-tools 36.0.0).
+- The owner generated the `android/` project (Empty Activity, Compose, package `com.ferdyhape.nearly`, minimum SDK 29).
+- Built it from the terminal with the owner's permission to download build dependencies: `./gradlew assembleDebug` succeeds (APK about 29 MB).
+
+**Files changed:**
+- `android/` — new generated project (Gradle wrapper, version catalog, `app` module with template code).
+- `docs/development/roadmap.md`, `docs/development/codebase-map.md`, `docs/architecture/00-tech-stack-adr.md`, `docs/development/work-log.md`.
+
+**Status:** 🟡 In progress
+
+**Verification:** `./gradlew assembleDebug` with Studio's JDK 25: BUILD SUCCESSFUL in 3m 17s. Not run: the app on a phone, unit tests, Android Lint, ktlint, detekt.
+
+**Blockers/notes:**
+- Gradle needs JDK 25 (the system JDK is 17); local builds use the JDK bundled with Android Studio.
+- Gradle cache is now about 1.8 GB in `~/.gradle`.
+- Still to add: Hilt, ktlint, detekt, MVVM structure, the Android CI job, and the vulnerability scan tool.
+
 ## 2026-12-09 — Agent — Phase 0 Setup
 
 **Done:**
