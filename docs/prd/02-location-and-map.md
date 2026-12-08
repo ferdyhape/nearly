@@ -1,0 +1,50 @@
+# PRD: Location & Map
+
+**Status:** Draft · **Source:** Spec section 3 (and 1, 8) · See [00-overview.md](00-overview.md)
+
+## 1. Overview
+
+**Problem Statement:** Partners see a location that is late or wrong with no sign that it is, which leads to wrong conclusions and arguments.
+**Proposed Solution:** Show the partner's location on a map together with how old it is and how accurate it is, and the distance between the partners.
+**Success metric trace:** none defined (overview: not baselined).
+
+## 2. User Stories & Acceptance Criteria
+
+**US1 — See where my partner is**
+As a partner, I want to see my partner's location on a map, so that I know roughly where they are.
+
+- [ ] The map shows the partner's last known location.
+- [ ] The location shows when it was last updated (for example "updated 12 minutes ago").
+- [ ] The location shows an accuracy radius.
+- [ ] The distance between the two partners is shown.
+- [ ] A location more than 30 minutes old is labelled as old instead of being presented as current (resolved 2026-12-09, Decision #24; spec Decision #8).
+- [ ] The app does not state "together" or "on a trip" from a single point (spec Decision #8).
+
+**US2 — Keep location current without draining the battery**
+As a partner, I want my phone to share location in a power-saving way by default, so that my battery and temperature are not affected.
+
+- [ ] By default the phone does not run precise tracking continuously (spec Decision #6).
+- [ ] Points collected while offline are kept on the phone and sent when the connection returns (resolved 2026-12-08).
+
+## 3. Functional Requirements
+
+**Must-have (P0):** F1 shared map with the partner's location; F2 last-update time; F3 accuracy radius; F4 distance; F5 power-saving collection as default; F6 store points offline and send later.
+**Should-have (P1):** F7 an "approximate / old" label for stale data.
+
+## 4. Non-Functional Requirements
+
+- Power-saving by default; precise tracking only in live sessions (see [04](04-live-mode.md)).
+- Update interval in power-saving mode: about every 15 minutes (resolved 2026-12-09, Decision #23).
+- Works on Android 10 and newer.
+
+## 5. Dependencies
+
+Depends on [01 Pairing](01-pairing-and-account.md). Used by [03 Named Places](03-named-places-and-alerts.md), [04 Live Mode](04-live-mode.md), [05 Status](05-status.md), [06 History](06-history.md), [07 Widget](07-widget.md). Paused by [08 Privacy Controls](08-privacy-controls.md).
+
+## 6. Open Questions
+
+None — answered by the owner (resolved 2026-12-09).
+
+## Assumptions and gaps
+
+- None.

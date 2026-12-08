@@ -1,0 +1,151 @@
+# Nearly Specification
+
+_Basis for the PRD; distilled from the user's kickoff answers (2026-12-08), `PROJECT_BRIEF.md`, and `Riset aplikasi Love8.md`._
+
+> Part of the project documentation — see [docs/INDEX.md](../INDEX.md).
+
+## 1. System Summary
+
+Nearly lets two partners see where each other is, with accurate and honestly labelled location data, without draining the phone battery, showing ads, or sending data to third parties. It exists because Love8 heats up phones, is bloated (about 536 MB on iOS), carries many ad and analytics SDKs, and often shows location that is late or wrong. Nearly is Android only for now.
+
+Core principles:
+
+- **Power-saving is the default.** Precise tracking runs only during a time-limited live session (see Decision #6).
+- **No ads and no third-party analytics.** The only outside service allowed is the push channel needed to wake the partner's phone (see Decision #7).
+- **Honest data.** Every location shows when it was last updated and how accurate it is. The app never claims more than the data supports (see Decision #8).
+- **Location data is kept for a limited time only** and is sent over a secure connection (see Decision #9).
+
+## 2. Actors & Access
+
+There are no roles. Both users are equal partners and have the same rights. See Decision #1.
+
+- Two users are linked to each other. Each sees the other's shared data.
+- Nearly is for the two partners only and is not planned as a product. See Decisions #10 and #35.
+- Partners link with a 6-character code created by one partner and entered by the other; the code is valid for 10 minutes and can be used once. See Decisions #21 and #37.
+- There is no password. At first setup the app gives the partner a recovery key, which is used to restore the account on a new phone. See Decision #22.
+- When a pair is unlinked, its data is kept until the retention period ends, and both former partners can still read it until then. See Decisions #32 and #36.
+
+## 3. Location & Distance
+
+- Each partner sees the other's location on a shared map.
+- The map shows when the location was last updated and the accuracy radius of that location.
+- The distance between the two partners is shown.
+- In power-saving mode the location is updated about every 15 minutes. See Decision #23.
+- A location more than 30 minutes old is labelled as old. See Decision #24.
+
+## 4. Named Places: Arrive & Leave Alerts
+
+- A user can mark places such as home, office, or campus.
+- When a partner arrives at or leaves a marked place, the other partner receives a notification.
+- There is one shared list of marked places. Either partner can add or edit a place, and arrive/leave alerts work for both. See Decision #12.
+- A place has an area of 150 m by default, adjustable per place. See Decision #26.
+- Arrive and leave alerts apply to every marked place; a delay of a few minutes is acceptable. See Decision #34.
+
+## 5. Live Mode
+
+- A partner can request live mode on demand.
+- During live mode the other partner's phone tracks precisely for a few minutes, then returns to power-saving mode automatically.
+- A live session lasts 5 minutes. See Decision #13.
+- The partner whose phone is tracked is **not** notified that a live session is running. See Decision #14.
+- A second live request during an active session is ignored; a new session can be requested after the current one ends. See Decision #38.
+- If the partner's phone cannot be reached, the requester sees a clear message plus the last known location and its age. See Decision #28.
+
+## 6. Travel History
+
+- The app keeps a trail of each partner's recent movements.
+- How long the history is kept is configurable. The default is 30 days and the maximum is 6 months. See Decisions #4 and #15.
+- There is one retention setting for both partners. See Decision #16.
+- Every point that is sent is kept, with no simplification. See Decision #39.
+- The app offers a backup (export) of the history as a GPX file and reminds the user to back up monthly. See Decisions #15 and #29.
+
+## 7. Battery
+
+- Each partner sees the other's battery level.
+- A low-battery alert is sent to the other partner.
+- A battery of 15% or lower counts as low. See Decision #17.
+
+## 8. Speed & Dwell Time
+
+- Speed and dwell time (how long a partner has stayed at a place) are calculated from the recorded points, not from continuous tracking.
+- In power-saving mode the status shows "moving" or "stationary", not a number in km/h.
+- Exact speed is shown only when precise data exists, for example during live mode. See Decision #5.
+- A partner counts as "moving" after moving more than 200 m between updates. Dwell time starts counting after 10 minutes at one place. See Decision #25.
+- The app does not conclude "they are together" or "on a trip" from a single noisy point (principle from the research report, see Decision #8).
+
+## 9. Activity Status
+
+- The app shows when the partner's phone was last used, as an indication of asleep or active. "Used" means the phone was unlocked. See Decision #27.
+
+## 10. Home-Screen Widget
+
+- A home-screen widget shows the partner's distance, status, and battery.
+- The widget updates when the data changes, not by constant polling: when distance changes by more than 1 km or 10%, or the status or battery changes. See Decision #30.
+
+## 11. Pausing Sharing
+
+- Either partner can pause sharing their location.
+- While paused, the other partner sees that sharing is paused. See Decision #3.
+- When pausing, the user chooses a duration (sharing resumes automatically afterwards) or "until I turn it back on" (manual). See Decision #18.
+- While paused, location, battery, and activity status all stop. The partner sees only that sharing is paused. See Decision #19.
+- If a manual pause lasts 12 hours, the paused partner gets a reminder; the other partner is not notified. See Decision #40.
+- Pause durations offered: 1 hour, 3 hours, until tomorrow, and manual. The partner is not notified when a pause starts or ends; the state is visible when opening the app or widget. See Decisions #31 and #33.
+
+## 12. Out of Scope (for now)
+
+- Virtual pets and games.
+- iOS.
+- Ads and third-party advertising or analytics SDKs.
+- Interaction features (a "miss you" button, anniversary countdown, photo timeline): **deferred**. See Decisions #11 and #35.
+
+## Glossary
+
+- **Power-saving mode:** the default mode. Location is updated infrequently and in batches to save battery.
+- **Live mode:** a short, on-demand session during which the partner's phone tracks precisely, then returns to power-saving mode.
+- **Marked place:** a named place (home, office, campus) that triggers arrive and leave alerts.
+- **Dwell time:** how long a partner has stayed at one place.
+- **Accuracy radius:** the circle around a shown location within which the real position probably lies.
+
+## 13. Appendix: Decision History
+
+Numbered, append-only. A correction is a new entry that cites the old one.
+
+1. 2026-12-08 — **No roles.** Both users are equal partners. Affects §2.
+2. 2026-12-08 — **Android only** for this stage; iOS is out of scope. Affects §12.
+3. 2026-12-08 — **Pausing sharing is allowed, and the partner sees that sharing is paused.** Affects §11.
+4. 2026-12-08 — **History retention is configurable, default 30 days.** No upper limit decided yet. Affects §6.
+5. 2026-12-08 — **In power-saving mode speed is shown as "moving" or "stationary", not km/h.** Speed and dwell time are calculated from recorded points. Affects §8.
+6. 2026-12-08 — **Power-saving is the default; precise tracking only in time-limited live sessions.** Affects §1, §5.
+7. 2026-12-08 — **No ads and no third-party SDKs** other than the push channel needed for live mode. Affects §1, §12.
+8. 2026-12-08 — **Location is always shown with last-update time and accuracy radius;** the app does not infer "together" or "on a trip" from a single point. Affects §1, §3, §8.
+9. 2026-12-08 — **Location data is sent over a secure connection and kept for a limited time.** Affects §1, §6.
+10. 2026-12-08 — **Users: only the two partners** `(assumed, confirm)`; the user said there are no outside parties. Productisation is not planned. Affects §2.
+11. 2026-12-08 — **Interaction features are undecided** (not needed or deferred). Affects §12.
+12. 2026-12-08 — **One shared list of marked places;** either partner can add or edit. Affects §4.
+13. 2026-12-08 — **Live session length is 5 minutes.** Affects §5.
+14. 2026-12-08 — **A live session is silent:** the tracked partner is not notified. Affects §5. Note: this sits in tension with principle "Honest data" and Decision #3 (pausing is visible); revisit if it feels wrong in use.
+15. 2026-12-08 — **History retention maximum is 6 months,** with a backup (export) option and a reminder to back up. Refines #4. Affects §6.
+16. 2026-12-08 — **One retention setting for both partners.** Affects §6.
+17. 2026-12-08 — **Low battery threshold is 15%.** Affects §7.
+18. 2026-12-08 — **Pausing offers a chosen duration (auto-resume) or manual "until I turn it back on".** Refines #3. Affects §11.
+19. 2026-12-08 — **While paused, location, battery, and activity status all stop;** the partner only sees "paused". Affects §11.
+20. 2026-12-09 — **No record of live requests is kept or shown** (no audit log). Refines #14. Affects §5.
+21. 2026-12-09 — **Linking uses a short-lived 6-character code.** Affects §2.
+22. 2026-12-09 — **No password;** a recovery key given at first setup restores the account on a new phone. Affects §2.
+23. 2026-12-09 — **Power-saving updates about every 15 minutes.** Affects §3.
+24. 2026-12-09 — **A location older than 30 minutes is labelled as old.** Affects §3.
+25. 2026-12-09 — **"Moving" means more than 200 m between updates; dwell time counts after 10 minutes.** Affects §8.
+26. 2026-12-09 — **Place area is 150 m by default, adjustable per place.** Affects §4.
+27. 2026-12-09 — **"Phone last used" means the phone was unlocked.** Affects §9.
+28. 2026-12-09 — **A failed live request shows a clear message and the last known location with its age.** Affects §5.
+29. 2026-12-09 — **Backup reminder is monthly; backup file is GPX.** Refines #15. Affects §6.
+30. 2026-12-09 — **Widget updates when distance changes by more than 1 km or 10%, or status or battery changes.** Affects §10.
+31. 2026-12-09 — **Pause durations: 1 hour, 3 hours, until tomorrow, manual.** Refines #18. Affects §11.
+32. 2026-12-09 — **On unlink, the pair's data is kept until the retention period ends.** Affects §2, §6.
+33. 2026-12-09 — **The partner is not notified when a pause starts or ends;** the state is visible in the app and widget. Affects §11.
+34. 2026-12-09 — **Arrive and leave alerts apply to all marked places; a delay of a few minutes is accepted.** Affects §4.
+35. 2026-12-09 — **Interaction features are deferred, and Nearly is only for the two partners** (not a product). Resolves #10 and #11. Affects §2, §12.
+36. 2026-12-09 — **After unlink, both former partners can still read the old pair's data until retention ends.** Owner's choice, noted as a privacy trade-off against the recommended closed access. Refines #32. Affects §2.
+37. 2026-12-09 — **A link code is valid for 10 minutes and single use.** Refines #21. Affects §2.
+38. 2026-12-09 — **A second live request during an active session is ignored.** Affects §5.
+39. 2026-12-09 — **History keeps every point that is sent.** Affects §6.
+40. 2026-12-09 — **A manual pause sends a reminder to the paused partner after 12 hours;** the other partner is not notified. Refines #33. Affects §11.

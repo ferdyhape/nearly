@@ -1,0 +1,74 @@
+# Revision Log — Nearly
+
+**Status:** Living document · **Related:** [roadmap.md](roadmap.md), [checklist.md](checklist.md), [work-log.md](work-log.md)
+
+Log for **statements, concept revisions, or new decisions** that arise DURING development — not progress (that is [work-log.md](work-log.md)). Continues the pattern of the spec's Decision History, which records decisions made before coding.
+
+## When an Entry Is Mandatory
+
+- The user states something that changes or clarifies an existing requirement.
+- A developer/agent finds an ambiguous/contradictory requirement while implementing (DO NOT assume; ask first, then log the answer).
+- A technical design decision deviates from [docs/architecture/](../architecture/).
+- Scope changes.
+
+**Mandatory order:** ask/clarify → get answer → log here → ONLY THEN continue coding. Never code first and log later "for formality".
+
+## After Logging
+
+An entry MUST be propagated to the source documents:
+- Business requirement change → update the PRD module + add a Decision History entry in the spec.
+- Data/architecture change → update whichever affected architecture documents exist (ADR, overview, and the data-model or flow documents if the project has them).
+This file is a chronological INDEX pointing to those changes, not a substitute for them.
+
+## How to Fill (newest first: insert new entries at the TOP, below the `---`)
+
+```markdown
+## YYYY-MM-DD — <short topic>
+
+**Type:** decision · scope change · dropped/not-applicable document or section · assumption withdrawn · other
+**Context:** what was being done when this came up.
+**Statement/revision:** exactly what was stated or changed (quote if relevant).
+**Decision:** the outcome.
+**Documents updated:** links to PRD/architecture/spec files touched.
+**Code impact:** files/modules to adjust (if code already exists).
+```
+
+---
+
+## 2026-12-09 — PRD open questions answered
+
+**Type:** decision
+**Context:** The owner answered the 12 open PRD questions (cards with examples and recommendations).
+**Statement/revision:** Pairing by 6-character code; no password with a recovery key; updates about every 15 minutes; old after 30 minutes; moving over 200 m; dwell after 10 minutes; place area 150 m; last used = unlocked; failed live request shows a message and last location; monthly GPX backup reminder; widget thresholds; pause durations; no notification on pause; unlink keeps data until retention ends; interaction features deferred; two users only.
+**Decision:** Spec Decisions #21–#35 added. Five items remain open (see the PRD log, #27–#31).
+**Documents updated:** [spec](../spec/specification.md), [PRD modules 01–08](../prd/README.md), [open-questions log](../prd/99-open-questions-and-assumptions.md).
+**Code impact:** none yet.
+
+## 2026-12-09 — Remaining PRD questions answered
+
+**Type:** decision
+**Context:** Four of the five remaining open PRD questions were answered.
+**Statement/revision:** After unlink both former partners can still read the old data until retention ends (owner chose this over the recommended closed access); link code valid 10 minutes, single use; a second live request is ignored; history keeps every point sent.
+**Decision:** Spec Decisions #36–#40 added (the fifth question, a reminder for a long manual pause, was answered afterwards: yes, after 12 hours, to the paused partner only). No PRD questions remain open.
+**Documents updated:** [spec](../spec/specification.md), [PRD modules 01, 04, 06](../prd/README.md), [open-questions log](../prd/99-open-questions-and-assumptions.md).
+**Code impact:** none yet.
+
+## 2026-12-09 — Architecture decisions after PRD
+
+**Type:** decision
+**Context:** Gate 3 (architecture) intake and a read-only inspection of VPS Personal.
+**Statement/revision:** The owner chose Kotlin native + Go + MySQL (MariaDB on the VPS), HTTPS only, no audit log, VPS Personal first, `nearly.ferdyhape.com` with TLS through Cloudflare. The inspection found about 957 MB RAM (roughly 210 MB available, active swap), MariaDB 10.11 listening on port 3306 on all interfaces, and Go not installed.
+**Decision:** Use the existing VPS first; fall back to a separate small VPS if memory is too tight. Check the firewall for port 3306 and use a dedicated database user before storing any data.
+**Documents updated:** [ADR](../architecture/00-tech-stack-adr.md), [overview](../architecture/01-architecture-overview.md), [data model](../architecture/02-data-model.md), [flows](../architecture/03-flow-diagrams.md), [design system](../architecture/04-design-system.md), [PRD](../prd/README.md), [spec](../spec/specification.md) (Decision #20).
+**Code impact:** none yet (no code exists).
+
+## 2026-12-08 — Spec and PRD written from kickoff answers
+
+**Type:** decision
+**Context:** Gate 0–2 intake with the owner.
+**Statement/revision:** Spec Decisions #1–#19 and PRD modules 01–08 were written from the owner's answers, `PROJECT_BRIEF.md`, and the research report. Open items are listed in [99-open-questions-and-assumptions.md](../prd/99-open-questions-and-assumptions.md).
+**Decision:** Phased release; Android 10+; offline points kept on the phone.
+**Documents updated:** [spec](../spec/specification.md), [PRD](../prd/README.md).
+**Code impact:** none yet.
+
+---

@@ -1,0 +1,44 @@
+# PRD: Pairing & Account
+
+**Status:** Draft · **Source:** Spec section 2 · See [00-overview.md](00-overview.md)
+
+## 1. Overview
+
+**Problem Statement:** Nothing can be shared between two partners until each of them is known to the system and the two are linked, and only those two may see each other's data.
+**Proposed Solution:** Each partner has an account; two accounts are linked into one pair; data is visible only inside the pair.
+**Success metric trace:** none defined.
+
+## 2. User Stories & Acceptance Criteria
+
+**US1 — Link with my partner**
+As a partner, I want to link my account with my partner's, so that we see each other's data.
+
+- [ ] Two accounts can be linked into exactly one pair.
+- [ ] After linking, each partner sees only the other partner's data.
+- [ ] A person outside the pair can never see the pair's data.
+- [ ] Both partners have equal rights after linking (resolved 2026-12-08: no roles).
+- [ ] One partner creates a 6-character code and the other enters it to link; the code is valid for 10 minutes and single use (resolved 2026-12-09, Decisions #21 and #37).
+- [ ] There is no password; at first setup the app gives a recovery key that restores the account on a new phone (resolved 2026-12-09, Decision #22).
+- [ ] When a pair is unlinked, its data is kept until the retention period ends, and both former partners can still read it until then (resolved 2026-12-09, Decisions #32 and #36).
+
+## 3. Functional Requirements
+
+**Must-have (P0):** F1 create an account; F2 link two accounts into a pair; F3 restrict all data to the pair.
+**Should-have (P1):** F4 unlink the pair; F5 move to a new phone without losing the pair.
+
+## 4. Non-Functional Requirements
+
+- Data is sent over a secure connection (spec Decision #9).
+- No third-party sign-in or analytics service is required (spec Decision #7). `(assumed, confirm)`
+
+## 5. Dependencies
+
+Every other module depends on this one: [02](02-location-and-map.md), [03](03-named-places-and-alerts.md), [04](04-live-mode.md), [05](05-status.md), [06](06-history.md), [07](07-widget.md), [08](08-privacy-controls.md).
+
+## 6. Open Questions
+
+None — answered by the owner (resolved 2026-12-09).
+
+## Assumptions and gaps
+
+- The pair is exactly two people (resolved 2026-12-09, Decision #35).
