@@ -44,7 +44,13 @@ Only these are confirmed:
 - FCM (push), from the brief.
 - Android location APIs: FusedLocationProvider and the Geofencing API, from the brief.
 
-Proposed, to be confirmed when setting up the code `(assumed, confirm)`: the official Firebase Admin library for Go and a MySQL driver for Go. Generic needs (such as password hashing or request routing) must use proven libraries and must not be hand-rolled; the specific libraries are chosen at setup and recorded here.
+Confirmed by the owner on 2026-12-09 (Phase 0):
+
+- Go backend: the Go standard library for HTTP routing (no framework), `go-sql-driver/mysql` for the database, `goose` for database migrations, and the official Firebase Admin SDK for Go for push. They are added when the code that needs them is written.
+- Android: Jetpack Compose for screens, Glance for the home-screen widget, and Hilt for dependency injection.
+- Quality tools: `golangci-lint` for Go linting and `govulncheck` for the Go vulnerability scan (set up in CI); ktlint, detekt, and Android Lint for Android. The Android dependency vulnerability scan tool is not chosen yet.
+
+Generic needs (such as password hashing or request routing) must use proven libraries and must not be hand-rolled.
 
 ## Engineering Standards
 
@@ -75,5 +81,6 @@ Not adopted as a rule yet: a rule that logs never contain coordinates or tokens 
 - **Foreground-service and location permissions on Android 10+** need to be reviewed against current Android documentation when the app is built.
 - **Backend runs as a binary behind Nginx** (aaPanel). The exact setup (process manager, reverse proxy) is decided when the backend is built.
 - **Libraries** for the Go backend are chosen at setup and recorded in this file.
-- **Pending:** the Android UI toolkit and dependency-injection approach are not decided; record them here when chosen in Phase 0.
+- **Pending:** the Android dependency vulnerability scan tool, and how CI gets `google-services.json` (it is gitignored) for the Android build.
+- **Android build environment:** the owner installs Android Studio (SDK and Gradle are not yet on the development computer, 2026-12-09); the Android project is created in `android/` after that.
 - Revisions go in a `> Revision YYYY-MM-DD` block at the top.

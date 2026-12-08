@@ -44,6 +44,15 @@ This file is a chronological INDEX pointing to those changes, not a substitute f
 **Documents updated:** [spec](../spec/specification.md), [PRD modules 01–08](../prd/README.md), [open-questions log](../prd/99-open-questions-and-assumptions.md).
 **Code impact:** none yet.
 
+## 2026-12-09 — Phase 0 technology choices
+
+**Type:** decision
+**Context:** Phase 0 needed library and toolkit choices before code, as required for new dependencies.
+**Statement/revision:** Go backend uses the standard library for routing plus `go-sql-driver/mysql`, `goose`, and the Firebase Admin SDK; Android uses Jetpack Compose, Glance, and Hilt; the owner installs Android Studio for the Android build environment.
+**Decision:** Recorded in the ADR; dependencies are added when the code that needs them is written.
+**Documents updated:** [ADR](../architecture/00-tech-stack-adr.md), [roadmap](roadmap.md), [codebase-map](codebase-map.md), [work-log](work-log.md).
+**Code impact:** `backend/` skeleton and `.github/workflows/ci.yml` added.
+
 ## 2026-12-09 — Engineering standards adopted
 
 **Type:** decision

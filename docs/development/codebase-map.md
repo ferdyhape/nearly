@@ -2,13 +2,16 @@
 
 Guide to finding entry points and responsibilities in the code, without listing every file. Paths are relative to the repository root.
 
-No code exists yet. This file is a stub and is filled as code is added (Phase 0 onward).
+Only the backend skeleton exists so far; this file grows as code is added.
 
 ## Entry Points
 
-Not applicable yet — no code exists. Planned: `android/` (the Android app) and `backend/` (the Go service). Their entry points are recorded here when they are created.
+- **Backend:** `backend/cmd/server/main.go` starts the HTTP server, reads configuration, and shuts down gracefully on a stop signal.
+- **Android app:** `android/` does not exist yet (the owner installs Android Studio first).
 
 ## Areas and Responsibilities
+
+Backend areas that exist (Phase 0): `backend/internal/config` (reads settings from the environment) and `backend/internal/httpapi` (thin HTTP handlers; only the health endpoint so far). Service and storage layers are added with the modules.
 
 Planned, not yet built (from the [architecture overview](../architecture/01-architecture-overview.md)):
 
@@ -17,7 +20,7 @@ Planned, not yet built (from the [architecture overview](../architecture/01-arch
 
 ## Tests
 
-Not applicable yet. Backend tests will run with `go test ./...` from `backend/`. Android is tested manually on a real phone (steps in the checklist and work log).
+Backend tests live next to the code (`*_test.go`) and run with `go test ./...` from `backend/`. Android is tested manually on a real phone (steps in the checklist and work log).
 
 ## Maintenance
 
