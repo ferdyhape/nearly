@@ -2,12 +2,11 @@
 
 Instructions for any AI coding agent working on this project. This file is the SINGLE SOURCE of agent instructions; other agent files (`CLAUDE.md`, etc.) only point here.
 
-> **Section rule:** if a section or item does not apply to this project, write `Not applicable — decided YYYY-MM-DD by <who>` and log it in [revision-log.md](docs/development/revision-log.md). Never delete silently, never fill by guessing.
-
 ## 1. Project Snapshot
 
-<!-- FILL: what the system is, one paragraph, from the user. -->
-Stack: <!-- FILL: from the user, or "not decided". -->
+Nearly is an Android app that lets a couple see each other's location, battery, and status, built to be light on battery and free of ads. It is for two partners only and is a personal project; the owner decides and merges everything. Work is split into phases (Setup, then three releases) in the roadmap.
+
+Stack: Kotlin native Android app (Android 10+), Go backend, MySQL-compatible database (MariaDB on the owner's VPS), FCM for push, HTTPS only. One repository: `android/`, `backend/`, `docs/`. See [the ADR](docs/architecture/00-tech-stack-adr.md).
 This text is a snapshot and is not auto-updated. The real status is the tracker in [checklist.md](docs/development/checklist.md).
 
 ## 2. MUST Read Before Starting (in this order)
@@ -36,7 +35,18 @@ This text is a snapshot and is not auto-updated. The real status is the tracker 
 
 ## 4. Hard Constraints (non-negotiable)
 
-<!-- FILL: ONLY constraints the user stated or confirmed, one per line, each with its source (spec/ADR/decision). If the user has stated none, write "None stated yet." Do not copy generic rules from other projects. -->
+Confirmed by the owner on 2026-12-09:
+
+1. Never add ads, analytics, or tracking SDKs. FCM is the only outside service allowed (spec Decision #7).
+2. Never run precise location tracking outside a live-mode session (spec Decision #6).
+3. Never add constant polling or unnecessary background work; the widget and sync update only when data changes (spec Decisions #6, #30).
+4. Never keep or show a record of live requests; there is no audit log (spec Decisions #14, #20).
+5. Never put passwords, keys, tokens, server addresses, or `.env` files in the repository. `docs/development/server-access.md` must never be committed.
+6. Never change behavior documented in a PRD without asking first, logging it in the revision log, and updating the spec and PRD (spec Decision History; two-way rule).
+7. Never push or merge directly to `main`. Open a pull request; the owner merges ([git-workflow.md](docs/development/git-workflow.md)).
+8. Never conclude "together" or "on a trip" from a single location point (spec Decision #8).
+9. Never keep location data longer than the retention setting (spec Decisions #4, #9, #15).
+10. Never touch server ports or server configuration without asking first; the VPS is shared with many other sites ([ADR](docs/architecture/00-tech-stack-adr.md)).
 
 ## 5. When to Ask vs When You May Decide
 

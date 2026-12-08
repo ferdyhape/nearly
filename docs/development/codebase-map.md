@@ -1,20 +1,23 @@
 # Codebase Map
 
-Guide to finding entry points and responsibilities in the code, without listing every file. Paths are relative to <!-- FILL: app folder, or "the repository root" -->.
+Guide to finding entry points and responsibilities in the code, without listing every file. Paths are relative to the repository root.
 
-> **Section rule:** write `Not applicable — decided …` for sections that do not fit this project. While no code exists, keep this file as a stub.
+No code exists yet. This file is a stub and is filled as code is added (Phase 0 onward).
 
 ## Entry Points
 
-<!-- FILL: how the program starts or is invoked. -->
+Not applicable yet — no code exists. Planned: `android/` (the Android app) and `backend/` (the Go service). Their entry points are recorded here when they are created.
 
 ## Areas and Responsibilities
 
-- **<!-- FILL: area -->:** `path` — what it owns and how it relates to other areas.
+Planned, not yet built (from the [architecture overview](../architecture/01-architecture-overview.md)):
+
+- **Android app (`android/`):** location collection in power-saving mode, places and geofences, push receiving, map and status screens, history view and export, pause control, widget.
+- **Backend (`backend/`):** receives points and status, stores them, computes moving/stationary and dwell time, decides who to notify, sends pushes, removes data past retention.
 
 ## Tests
 
-<!-- FILL: where tests live and how to run them. -->
+Not applicable yet. Backend tests will run with `go test ./...` from `backend/`. Android is tested manually on a real phone (steps in the checklist and work log).
 
 ## Maintenance
 

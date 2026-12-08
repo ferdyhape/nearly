@@ -2,31 +2,64 @@
 
 **Status:** Draft · **Related:** [checklist.md](checklist.md), [git-workflow.md](git-workflow.md), [revision-log.md](revision-log.md)
 
-Phases are ordered by **module dependency**, not by business priority.
-
-> **Section rule:** a phase that is not confirmed by the user is marked `Status: not confirmed`; a phase that does not apply is marked `Not applicable — decided …`. Phase contents come only from the user's answers and the confirmed stack.
+Phases are ordered by **module dependency**, not by business priority. The release plan is phased (3 releases) and was confirmed by the owner on 2026-12-09.
 
 ## How to Use
 
 - Each phase has a goal, PRD modules, dependencies, and a Definition of Done.
 - Per-phase tracking here; task detail in [checklist.md](checklist.md); decisions go to the revision log BEFORE coding; progress goes to the work log.
+- Tasks below come from the PRD and the ADR. If a task turns out to need an unmade decision, stop and ask (see AGENTS.md section 5).
 
-## Phase 0 — Setup <!-- FILL: keep only if something must be prepared before module work (build, environment, tooling); otherwise write "Not applicable — decided …" -->
+## Phase 0 — Setup
 
-**Goal:** <!-- FILL -->
-- [ ] <!-- FILL: setup items for the confirmed stack -->
+**Goal:** the app, the backend, and the server can talk to each other over HTTPS, and every pull request is checked automatically.
 
-**Definition of Done:** <!-- FILL: an observable result -->
+- [ ] Create the Android project in `android/` (Kotlin, Android 10 minimum).
+- [ ] Create the Go backend skeleton in `backend/`.
+- [ ] Choose the Go libraries (push, database driver, routing) and record them in [the ADR](../architecture/00-tech-stack-adr.md).
+- [ ] On the VPS: check the firewall for port 3306, create the Nearly database with its own limited user (not yet done, see ADR action items).
+- [ ] Create `nearly.ferdyhape.com` and set how Cloudflare connects to the server (decision pending in the ADR).
+- [ ] Create the FCM project and send a test push to a phone.
+- [ ] Add GitHub Actions: `go test` and an Android build on every PR.
+- [ ] Decide how sample/test data is created (local or test environment only, never the real server).
 
-## Phase 1 — <!-- FILL: first module or shared base, as confirmed -->
+**Dependency:** none · **Definition of Done:** a request from the app reaches the backend at `nearly.ferdyhape.com` over HTTPS, a test push arrives on a real phone, and a pull request shows the automatic checks passing.
 
-**PRD modules:** <!-- FILL -->
-- [ ] <!-- FILL -->
+## Phase 1 — Release 1: Pairing, Location, Places, Battery
 
-**Dependency:** <!-- FILL: earlier phase(s), or "none" -->  ·  **Definition of Done:** <!-- FILL: end-to-end observable result -->
+**PRD modules:** [01 Pairing & Account](../prd/01-pairing-and-account.md), [02 Location & Map](../prd/02-location-and-map.md), [03 Named Places & Alerts](../prd/03-named-places-and-alerts.md), battery part of [05 Status](../prd/05-status.md).
 
-<!-- Repeat per confirmed module/phase, in the confirmed order. Do not add a shared "foundation" phase unless the user confirms. -->
+- [ ] Accounts and pairs: link code (10 minutes, single use), no password, recovery key, data visible only inside the pair.
+- [ ] Power-saving location collection (about every 15 minutes) with points kept on the phone while offline.
+- [ ] Map showing the partner's location with last-update time, accuracy radius, distance, and an "old" label after 30 minutes.
+- [ ] Shared list of marked places (150 m default area) and arrive/leave detection.
+- [ ] Arrive and leave notifications to the partner.
+- [ ] Battery level and the low-battery alert at 15%.
 
-## Last Phase — Release or Handoff <!-- FILL: keep only if there is a release or handoff step; otherwise "Not applicable — decided …" -->
+**Dependency:** Phase 0 · **Definition of Done:** two real phones are paired; each sees the other's location with its age and accuracy; crossing a marked place sends an arrive or leave notification to the partner; a partner's battery at 15% sends an alert.
 
-<!-- FILL: what must be true before it, as confirmed by the user. -->
+## Phase 2 — Release 2: Live Mode, Status, Privacy Controls
+
+**PRD modules:** [04 Live Mode](../prd/04-live-mode.md), rest of [05 Status](../prd/05-status.md), [08 Privacy Controls](../prd/08-privacy-controls.md).
+
+- [ ] Live request: partner's phone starts precise tracking for 5 minutes and then stops by itself; a second request during a session is ignored; no record of requests is kept.
+- [ ] Clear failure message plus last known location when the partner's phone cannot be reached.
+- [ ] "Moving" or "stationary" status (more than 200 m between updates) and dwell time (after 10 minutes), calculated on the server.
+- [ ] "Phone last used" (the phone was unlocked).
+- [ ] Pause sharing: 1 hour, 3 hours, until tomorrow, or manual; everything stops; the partner sees "paused"; a 12-hour reminder to the paused partner.
+
+**Dependency:** Phase 1 · **Definition of Done:** a live request makes the partner's phone track precisely for 5 minutes and then return to power-saving mode; status and dwell time appear; pausing stops all data and the partner sees "paused"; resuming works for timed and manual pauses.
+
+## Phase 3 — Release 3: History and Widget
+
+**PRD modules:** [06 History](../prd/06-history.md), [07 Widget](../prd/07-widget.md).
+
+- [ ] History: store every point sent, show a trail, delete points past retention (default 30 days, maximum 6 months, one setting for both partners).
+- [ ] Backup: GPX export and a monthly reminder.
+- [ ] Home-screen widget with distance, status, and battery, updated only when distance changes by more than 1 km or 10%, or status or battery changes.
+
+**Dependency:** Phase 2 (the widget shows the moving/stationary status) · **Definition of Done:** the trail for a past day can be viewed; points older than the retention setting disappear; a GPX file can be exported; the widget on a real phone shows distance, status, and battery and does not refresh when nothing changed.
+
+## Last Phase — Release or Handoff
+
+Status: not confirmed. The owner has not said whether a release or handoff step exists beyond the three releases above; there are no outside parties, so no sign-off step is planned. Not applicable unless the owner states otherwise.

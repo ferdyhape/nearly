@@ -2,8 +2,6 @@
 
 Single entry point to all project documentation (see [AGENTS.md](../AGENTS.md) for agent instructions).
 
-> **Section rule:** a document or section that does not apply is marked `Not applicable — decided YYYY-MM-DD by <who>` and logged in [revision-log.md](development/revision-log.md); it is never silently deleted.
-
 ## Structure
 
 ```

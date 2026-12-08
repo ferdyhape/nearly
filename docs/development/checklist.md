@@ -4,23 +4,34 @@
 
 Two parts: (1) a template Definition of Done reused for every module, (2) a status tracker.
 
-> **Section rule:** every item in part 1 is a CANDIDATE. Keep an item only if the user confirmed it applies; write `Not applicable — decided …` for the rest. Add items the user asks for.
-
 ## 1. Per-Module Definition of Done
 
-- [ ] <!-- FILL: implementation items, in the order of the confirmed stack/architecture -->
-- [ ] <!-- FILL: authorization/access checks, if the project has any -->
-- [ ] <!-- FILL: logging/audit items, if wanted -->
-- [ ] <!-- FILL: tests (command and what must be covered) -->
+- [ ] Implementation in dependency order: backend first (database, logic, request handling), then the Android app.
+- [ ] The documented data model matches what was built; if it deviates, [02-data-model.md](../architecture/02-data-model.md) is updated in the same change.
+- [ ] Access check: only the two users of a pair can read the pair's data; a user outside the pair gets nothing (PRD 01).
+- [ ] Logging/audit: Not applicable — decided 2026-12-09 by the owner (no audit log of live requests).
+- [ ] Backend tests: `go test ./...` passes and covers the module's server logic (for example moving/stationary, dwell time, retention, pause).
+- [ ] Android: the module's manual test steps were run on a real phone and the result is written in the work log. For location work, confirm precise tracking does not run outside a live session.
+- [ ] Automatic checks on the pull request are green (Phase 0 sets them up).
+- [ ] Sample data is used only in local or test environments, never on the real server.
 - [ ] Every requirement and acceptance criterion in the module PRD is checked one by one.
 - [ ] Any deviation from documents is logged in [revision-log.md](revision-log.md) BEFORE the change is handed over.
 - [ ] [work-log.md](work-log.md) updated.
 
 ## 2. Status Tracker
 
-| Phase | Module | Status | Notes |
-| --- | --- | --- | --- |
-| <!-- FILL: one row per confirmed phase --> | | ⬜ Not started | |
+| Phase | Module | Status | PR | Notes |
+| --- | --- | --- | --- | --- |
+| 0 | Setup | ⬜ Not started | | |
+| 1 | 01 Pairing & Account | ⬜ Not started | | |
+| 1 | 02 Location & Map | ⬜ Not started | | |
+| 1 | 03 Named Places & Alerts | ⬜ Not started | | |
+| 1 | 05 Status (battery part) | ⬜ Not started | | |
+| 2 | 04 Live Mode | ⬜ Not started | | |
+| 2 | 05 Status (rest) | ⬜ Not started | | |
+| 2 | 08 Privacy Controls | ⬜ Not started | | |
+| 3 | 06 History | ⬜ Not started | | |
+| 3 | 07 Widget | ⬜ Not started | | |
 
 **Legend:** ⬜ Not started · 🟡 In progress · 🟢 Done (passed part 1) · 🔴 Blocked (reason in Notes + revision log)
 

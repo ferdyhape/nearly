@@ -29,7 +29,7 @@ Overview → User Stories & Acceptance Criteria → Functional Requirements → 
 
 ## Release scope
 
-Phased, confirmed by the owner on 2026-12-08. Proposed content of each release `(assumed, confirm)`; the final order is set in the roadmap:
+Phased, confirmed by the owner (approach 2026-12-08, content of each release 2026-12-09). The order is set in the [roadmap](../development/roadmap.md) (Phase 0 Setup, then three releases):
 
 - **Release 1:** Pairing, Location & Map, Named Places & Alerts, battery (part of Status).
 - **Release 2:** Live Mode, rest of Status (movement, dwell, activity), Privacy Controls.

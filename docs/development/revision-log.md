@@ -44,6 +44,15 @@ This file is a chronological INDEX pointing to those changes, not a substitute f
 **Documents updated:** [spec](../spec/specification.md), [PRD modules 01–08](../prd/README.md), [open-questions log](../prd/99-open-questions-and-assumptions.md).
 **Code impact:** none yet.
 
+## 2026-12-09 — Development process decided (Gate 4)
+
+**Type:** decision
+**Context:** Gate 4 intake for the roadmap, checklist, git workflow, codebase map, and agent instructions.
+**Statement/revision:** Phase 0 Setup plus three release phases; one repository with `android/` and `backend/`; Conventional Commits; branch names `feat/`, `fix/`, `docs/` with squash merge; backend tests with `go test` and manual Android tests on a real phone; GitHub Actions on every pull request; agents write the work log at the end of each session; sample data for local/test use only; all 10 candidate agent constraints accepted. The release/handoff step stays unconfirmed.
+**Decision:** Roadmap, checklist, git-workflow, codebase-map, and AGENTS.md written from these answers.
+**Documents updated:** [roadmap](roadmap.md), [checklist](checklist.md), [git-workflow](git-workflow.md), [codebase-map](codebase-map.md), [AGENTS.md](../../AGENTS.md), [PRD README](../prd/README.md).
+**Code impact:** none yet.
+
 ## 2026-12-09 — Remaining PRD questions answered
 
 **Type:** decision
