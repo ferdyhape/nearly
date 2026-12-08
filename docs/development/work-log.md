@@ -26,6 +26,19 @@ Chronological record of progress: "what was done", not "what was decided" (that 
 
 ---
 
+## 2026-12-09 — Agent — Phase 0 Setup (second CI run)
+
+**Done:**
+- Second CI run (after switching the backend to the latest stable Go): the vulnerability scan problem was addressed, but the Lint step failed with golangci-lint exit code 3. Cause (inferred from the exit code and the timing, not from the full log): golangci-lint v1.64 was built with an older Go than the one CI now uses, so it cannot analyze the project.
+- Moved the backend lint step to golangci-lint v2.15 with action v9 (the current releases).
+
+**Files changed:**
+- `.github/workflows/ci.yml` — golangci-lint action and version.
+
+**Status:** 🟡 In progress
+
+**Verification:** not verified; needs another CI run. The golangci-lint log itself could not be read (job logs need a login), so the cause above is an inference.
+
 ## 2026-12-09 — Agent — Phase 0 Setup (first CI run)
 
 **Done:**
