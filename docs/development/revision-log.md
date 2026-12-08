@@ -44,6 +44,15 @@ This file is a chronological INDEX pointing to those changes, not a substitute f
 **Documents updated:** [spec](../spec/specification.md), [PRD modules 01–08](../prd/README.md), [open-questions log](../prd/99-open-questions-and-assumptions.md).
 **Code impact:** none yet.
 
+## 2026-12-09 — Engineering standards adopted
+
+**Type:** decision
+**Context:** The owner asked to apply best practices when writing code.
+**Statement/revision:** Layered structure (Android MVVM with repositories; Go handler → service → storage); automatic checks on every pull request (Go and Android linters and formatters, plus a dependency vulnerability scan); security basics (parameterized queries with input validation, rate limiting for codes and sign-in, secrets only from the environment). A "no coordinates in logs" rule was not selected and stays undecided.
+**Decision:** Recorded as engineering standards in the ADR, checklist items, a Phase 0 task, and AGENTS.md constraint 11.
+**Documents updated:** [ADR](../architecture/00-tech-stack-adr.md), [checklist](checklist.md), [roadmap](roadmap.md), [AGENTS.md](../../AGENTS.md).
+**Code impact:** none yet.
+
 ## 2026-12-09 — Development process decided (Gate 4)
 
 **Type:** decision

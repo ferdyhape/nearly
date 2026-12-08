@@ -47,6 +47,7 @@ Confirmed by the owner on 2026-12-09:
 8. Never conclude "together" or "on a trip" from a single location point (spec Decision #8).
 9. Never keep location data longer than the retention setting (spec Decisions #4, #9, #15).
 10. Never touch server ports or server configuration without asking first; the VPS is shared with many other sites ([ADR](docs/architecture/00-tech-stack-adr.md)).
+11. Always follow the [engineering standards](docs/architecture/00-tech-stack-adr.md#engineering-standards): layered structure, parameterized queries and validated input, rate limiting for codes and sign-in, secrets only from the environment, and all automatic checks passing (confirmed 2026-12-09).
 
 ## 5. When to Ask vs When You May Decide
 

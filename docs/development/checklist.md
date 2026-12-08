@@ -12,7 +12,8 @@ Two parts: (1) a template Definition of Done reused for every module, (2) a stat
 - [ ] Logging/audit: Not applicable — decided 2026-12-09 by the owner (no audit log of live requests).
 - [ ] Backend tests: `go test ./...` passes and covers the module's server logic (for example moving/stationary, dwell time, retention, pause).
 - [ ] Android: the module's manual test steps were run on a real phone and the result is written in the work log. For location work, confirm precise tracking does not run outside a live session.
-- [ ] Automatic checks on the pull request are green (Phase 0 sets them up).
+- [ ] Automatic checks on the pull request are green (Phase 0 sets them up): formatting, linters, Android Lint, and the dependency vulnerability scan.
+- [ ] Code follows the [engineering standards](../architecture/00-tech-stack-adr.md#engineering-standards): layered structure, parameterized queries with input validation, rate limiting where codes or sign-in are involved, and no secrets in code.
 - [ ] Sample data is used only in local or test environments, never on the real server.
 - [ ] Every requirement and acceptance criterion in the module PRD is checked one by one.
 - [ ] Any deviation from documents is logged in [revision-log.md](revision-log.md) BEFORE the change is handed over.

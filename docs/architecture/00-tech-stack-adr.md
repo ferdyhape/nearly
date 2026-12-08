@@ -46,6 +46,27 @@ Only these are confirmed:
 
 Proposed, to be confirmed when setting up the code `(assumed, confirm)`: the official Firebase Admin library for Go and a MySQL driver for Go. Generic needs (such as password hashing or request routing) must use proven libraries and must not be hand-rolled; the specific libraries are chosen at setup and recorded here.
 
+## Engineering Standards
+
+Confirmed by the owner on 2026-12-09. They apply to all code and are checked in review and in the checklist.
+
+**Code structure**
+- Android: MVVM with a repository layer (Google's official app architecture guidance). Screens show data from a ViewModel; the ViewModel calls repositories; repositories talk to the network and storage.
+- Go backend: handler → service → storage, with dependencies pointing one way only. Handlers stay thin; rules (moving/stationary, dwell, retention, pause) live in the service layer so they can be tested alone.
+
+**Automatic checks on every pull request (all must pass before merge)**
+- Go: formatting check, `go vet`, and a linter.
+- Android: ktlint, detekt, and Android Lint.
+- A dependency vulnerability scan for both sides.
+- The specific tools are chosen in Phase 0 and recorded here.
+
+**Security basics**
+- Database queries are parameterized and every input from the app is validated.
+- Link codes and sign-in attempts are rate limited, so a 6-character code cannot be guessed by repeated tries.
+- Secrets (keys, tokens, database passwords) come from the environment, never from code or the repository.
+
+Not adopted as a rule yet: a rule that logs never contain coordinates or tokens (the owner did not select it). Decide when logging is designed.
+
 ## Consequences & Action Items
 
 - **Server memory is tight.** VPS Personal has about 957 MB RAM with roughly 210 MB available and active swap. Nearly's Go service is small, but the box also runs about 29 other sites. Watch memory; the fallback is a separate small VPS. Decided by the owner on 2026-12-08: use this VPS first.
@@ -54,4 +75,5 @@ Proposed, to be confirmed when setting up the code `(assumed, confirm)`: the off
 - **Foreground-service and location permissions on Android 10+** need to be reviewed against current Android documentation when the app is built.
 - **Backend runs as a binary behind Nginx** (aaPanel). The exact setup (process manager, reverse proxy) is decided when the backend is built.
 - **Libraries** for the Go backend are chosen at setup and recorded in this file.
+- **Pending:** the Android UI toolkit and dependency-injection approach are not decided; record them here when chosen in Phase 0.
 - Revisions go in a `> Revision YYYY-MM-DD` block at the top.

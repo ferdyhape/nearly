@@ -16,11 +16,11 @@ Phases are ordered by **module dependency**, not by business priority. The relea
 
 - [ ] Create the Android project in `android/` (Kotlin, Android 10 minimum).
 - [ ] Create the Go backend skeleton in `backend/`.
-- [ ] Choose the Go libraries (push, database driver, routing) and record them in [the ADR](../architecture/00-tech-stack-adr.md).
+- [ ] Choose the Go libraries (push, database driver, routing) and the Android UI toolkit and dependency-injection approach, and record them in [the ADR](../architecture/00-tech-stack-adr.md).
 - [ ] On the VPS: check the firewall for port 3306, create the Nearly database with its own limited user (not yet done, see ADR action items).
 - [ ] Create `nearly.ferdyhape.com` and set how Cloudflare connects to the server (decision pending in the ADR).
 - [ ] Create the FCM project and send a test push to a phone.
-- [ ] Add GitHub Actions: `go test` and an Android build on every PR.
+- [ ] Add GitHub Actions on every PR: `go test`, an Android build, formatters and linters (Go: gofmt, `go vet`, a linter; Android: ktlint, detekt, Android Lint), and a dependency vulnerability scan. Choose the tools and record them in the ADR.
 - [ ] Decide how sample/test data is created (local or test environment only, never the real server).
 
 **Dependency:** none · **Definition of Done:** a request from the app reaches the backend at `nearly.ferdyhape.com` over HTTPS, a test push arrives on a real phone, and a pull request shows the automatic checks passing.
