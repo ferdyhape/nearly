@@ -26,6 +26,27 @@ Chronological record of progress: "what was done", not "what was decided" (that 
 
 ---
 
+## 2026-12-09 — Agent — Phase 0 Setup (Android quality tools and Hilt)
+
+**Done:**
+- Added Hilt 2.61 with KSP 2.3.15 (`NearlyApplication`, `@AndroidEntryPoint` on `MainActivity`); confirmed Hilt generated its classes.
+- Added ktlint (plugin 15.0.0, ktlint 1.7.0) and detekt (2.0.0-alpha.7), with Compose-friendly naming exceptions; formatted the template code and removed two wildcard imports.
+- Added the Android job to the CI workflow.
+
+**Files changed:**
+- `android/gradle/libs.versions.toml`, `android/build.gradle.kts`, `android/app/build.gradle.kts` — plugins and dependencies.
+- `android/app/src/main/...` — `NearlyApplication.kt`, `MainActivity.kt`, manifest, formatted theme files; tests formatted.
+- `android/.editorconfig`, `android/config/detekt/detekt.yml` — style configuration.
+- `.github/workflows/ci.yml`, ADR, roadmap, codebase map.
+
+**Status:** 🟡 In progress
+
+**Verification:** `./gradlew ktlintCheck detekt testDebugUnitTest lintDebug assembleDebug` passes locally with the JDK bundled in Android Studio (JDK 25). Not verified: the CI workflow on GitHub, the app on a real phone, the instrumented test.
+
+**Blockers/notes:**
+- KSP `2.2.10-2.0.2` (pinned by AGP 9.5) failed with built-in Kotlin; KSP 2.3.15 works. detekt 1.23.8 failed on JDK 25; the 2.0 alpha is used (alpha release, flagged to the owner).
+- Still open in Phase 0: Android dependency vulnerability scan tool, VPS firewall and database, `nearly.ferdyhape.com` with Cloudflare, FCM, sample-data approach.
+
 ## 2026-12-09 — Agent — Phase 0 Setup (Android project)
 
 **Done:**

@@ -14,13 +14,13 @@ Phases are ordered by **module dependency**, not by business priority. The relea
 
 **Goal:** the app, the backend, and the server can talk to each other over HTTPS, and every pull request is checked automatically.
 
-- [x] Create the Android project in `android/` (Kotlin, Android 10 minimum) — created with Android Studio and builds (`./gradlew assembleDebug`), 2026-12-09. Hilt, quality tools, and the MVVM structure are still to be added.
+- [x] Create the Android project in `android/` (Kotlin, Android 10 minimum) — created with Android Studio, builds, and has Hilt, ktlint, and detekt wired in (2026-12-09). The MVVM package structure grows with the modules.
 - [x] Create the Go backend skeleton in `backend/` (health endpoint, configuration from the environment, tests) — 2026-12-09.
 - [x] Choose the Go libraries, Android UI toolkit, and dependency injection, and record them in [the ADR](../architecture/00-tech-stack-adr.md) — 2026-12-09.
 - [ ] On the VPS: check the firewall for port 3306, create the Nearly database with its own limited user (not yet done, see ADR action items).
 - [ ] Create `nearly.ferdyhape.com` and set how Cloudflare connects to the server (decision pending in the ADR).
 - [ ] Create the FCM project and send a test push to a phone.
-- [ ] Add GitHub Actions on every PR: backend part written (`.github/workflows/ci.yml`: gofmt, `go vet`, `go test`, golangci-lint, govulncheck), not yet run on GitHub; the Android part (build, ktlint, detekt, Android Lint, vulnerability scan) waits for the Android project.
+- [ ] Add GitHub Actions on every PR: written in `.github/workflows/ci.yml` — backend job (gofmt, `go vet`, `go test`, golangci-lint, govulncheck) and Android job (ktlint, detekt, unit tests, Android Lint, build). Not yet run on GitHub; the Android dependency vulnerability scan is still to choose.
 - [ ] Decide how sample/test data is created (local or test environment only, never the real server).
 
 **Dependency:** none · **Definition of Done:** a request from the app reaches the backend at `nearly.ferdyhape.com` over HTTPS, a test push arrives on a real phone, and a pull request shows the automatic checks passing.

@@ -1,0 +1,5 @@
+# Project overrides; everything else uses detekt's defaults (buildUponDefaultConfig).
+naming:
+  FunctionNaming:
+    ignoreAnnotated:
+      - Composable

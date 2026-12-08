@@ -44,6 +44,15 @@ This file is a chronological INDEX pointing to those changes, not a substitute f
 **Documents updated:** [spec](../spec/specification.md), [PRD modules 01–08](../prd/README.md), [open-questions log](../prd/99-open-questions-and-assumptions.md).
 **Code impact:** none yet.
 
+## 2026-12-09 — Android quality tooling versions
+
+**Type:** decision
+**Context:** Adding the confirmed Hilt, ktlint, and detekt to the Android project on AGP 9.5.3 (built-in Kotlin) and JDK 25.
+**Statement/revision:** Hilt needs KSP, not kapt. KSP 2.2.10-2.0.2 failed and 2.3.15 works. The stable detekt 1.23.8 cannot run on JDK 25, so the detekt 2.0 alpha is used instead.
+**Decision:** Use detekt 2.0.0-alpha.7 and KSP 2.3.15. The alpha status of detekt is a known trade-off; revisit when a stable 2.x exists.
+**Documents updated:** [ADR](../architecture/00-tech-stack-adr.md), [roadmap](roadmap.md), [codebase-map](codebase-map.md), [work-log](work-log.md).
+**Code impact:** `android/` build files and `.github/workflows/ci.yml`.
+
 ## 2026-12-09 — Success criteria and checkpoint after Release 1
 
 **Type:** scope change
