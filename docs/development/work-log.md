@@ -26,6 +26,24 @@ Chronological record of progress: "what was done", not "what was decided" (that 
 
 ---
 
+## 2026-12-09 — Agent — Phase 0 Setup (first CI run)
+
+**Done:**
+- Read the first CI run on pull request 1 through the public GitHub API. The Android job passed all steps. The backend job passed formatting, vet, tests, and lint; only the vulnerability scan failed.
+- Cause: `govulncheck` found vulnerabilities in the Go standard library of the Go version CI used (reproduced locally on Go 1.24.1: 33 affecting the code). It is not a defect in Nearly's code.
+- Changed the backend job to use the latest stable Go (`go-version: stable`) instead of the version in `go.mod`.
+
+**Files changed:**
+- `.github/workflows/ci.yml` — backend job Go version.
+
+**Status:** 🟡 In progress
+
+**Verification:** the Android job result is from GitHub. The fix has NOT been verified yet: it needs a new CI run (no newer Go is installed locally to test it).
+
+**Blockers/notes:**
+- The development computer has Go 1.24.1, which has known standard-library vulnerabilities; the owner should update it.
+- GitHub warns that Node.js 20 actions are deprecated (checkout, setup-go, golangci-lint-action); harmless for now.
+
 ## 2026-12-09 — Agent — Phase 0 Setup (Android quality tools and Hilt)
 
 **Done:**
