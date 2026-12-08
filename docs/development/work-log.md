@@ -25,3 +25,114 @@ Chronological record of progress: "what was done", not "what was decided" (that 
 ```
 
 ---
+
+## 2026-12-09 — Agent — Phase 0 Setup (third CI run)
+
+**Done:**
+- Third CI run: the Lint step now passes with golangci-lint v2.15. The Android job passed earlier; this run it was still running when checked.
+- The vulnerability scan failed with exit code 1 (the tool failed, not a vulnerability finding). Cause (inferred, the log could not be read): `govulncheck` v1.1.4 is from December 2024 and the latest stable Go is now 1.27.5.
+- Updated `govulncheck` to v1.10.0 (the current release).
+
+**Files changed:**
+- `.github/workflows/ci.yml` — govulncheck version.
+
+**Status:** 🟡 In progress
+
+**Verification:** not verified; needs another CI run.
+
+**Blockers/notes:**
+- The development computer still has Go 1.24.1; the owner should update it.
+
+## 2026-12-09 — Agent — Phase 0 Setup (second CI run)
+
+**Done:**
+- Second CI run (after switching the backend to the latest stable Go): the vulnerability scan problem was addressed, but the Lint step failed with golangci-lint exit code 3. Cause (inferred from the exit code and the timing, not from the full log): golangci-lint v1.64 was built with an older Go than the one CI now uses, so it cannot analyze the project.
+- Moved the backend lint step to golangci-lint v2.15 with action v9 (the current releases).
+
+**Files changed:**
+- `.github/workflows/ci.yml` — golangci-lint action and version.
+
+**Status:** 🟡 In progress
+
+**Verification:** not verified; needs another CI run. The golangci-lint log itself could not be read (job logs need a login), so the cause above is an inference.
+
+## 2026-12-09 — Agent — Phase 0 Setup (first CI run)
+
+**Done:**
+- Read the first CI run on pull request 1 through the public GitHub API. The Android job passed all steps. The backend job passed formatting, vet, tests, and lint; only the vulnerability scan failed.
+- Cause: `govulncheck` found vulnerabilities in the Go standard library of the Go version CI used (reproduced locally on Go 1.24.1: 33 affecting the code). It is not a defect in Nearly's code.
+- Changed the backend job to use the latest stable Go (`go-version: stable`) instead of the version in `go.mod`.
+
+**Files changed:**
+- `.github/workflows/ci.yml` — backend job Go version.
+
+**Status:** 🟡 In progress
+
+**Verification:** the Android job result is from GitHub. The fix has NOT been verified yet: it needs a new CI run (no newer Go is installed locally to test it).
+
+**Blockers/notes:**
+- The development computer has Go 1.24.1, which has known standard-library vulnerabilities; the owner should update it.
+- GitHub warns that Node.js 20 actions are deprecated (checkout, setup-go, golangci-lint-action); harmless for now.
+
+## 2026-12-09 — Agent — Phase 0 Setup (Android quality tools and Hilt)
+
+**Done:**
+- Added Hilt 2.61 with KSP 2.3.15 (`NearlyApplication`, `@AndroidEntryPoint` on `MainActivity`); confirmed Hilt generated its classes.
+- Added ktlint (plugin 15.0.0, ktlint 1.7.0) and detekt (2.0.0-alpha.7), with Compose-friendly naming exceptions; formatted the template code and removed two wildcard imports.
+- Added the Android job to the CI workflow.
+
+**Files changed:**
+- `android/gradle/libs.versions.toml`, `android/build.gradle.kts`, `android/app/build.gradle.kts` — plugins and dependencies.
+- `android/app/src/main/...` — `NearlyApplication.kt`, `MainActivity.kt`, manifest, formatted theme files; tests formatted.
+- `android/.editorconfig`, `android/config/detekt/detekt.yml` — style configuration.
+- `.github/workflows/ci.yml`, ADR, roadmap, codebase map.
+
+**Status:** 🟡 In progress
+
+**Verification:** `./gradlew ktlintCheck detekt testDebugUnitTest lintDebug assembleDebug` passes locally with the JDK bundled in Android Studio (JDK 25). Not verified: the CI workflow on GitHub, the app on a real phone, the instrumented test.
+
+**Blockers/notes:**
+- KSP `2.2.10-2.0.2` (pinned by AGP 9.5) failed with built-in Kotlin; KSP 2.3.15 works. detekt 1.23.8 failed on JDK 25; the 2.0 alpha is used (alpha release, flagged to the owner).
+- Still open in Phase 0: Android dependency vulnerability scan tool, VPS firewall and database, `nearly.ferdyhape.com` with Cloudflare, FCM, sample-data approach.
+
+## 2026-12-09 — Agent — Phase 0 Setup (Android project)
+
+**Done:**
+- The owner installed Android Studio Rabbit 3 (archive checksum matched the official page) and the Android SDK (platform 37.0, build-tools 36.0.0).
+- The owner generated the `android/` project (Empty Activity, Compose, package `com.ferdyhape.nearly`, minimum SDK 29).
+- Built it from the terminal with the owner's permission to download build dependencies: `./gradlew assembleDebug` succeeds (APK about 29 MB).
+
+**Files changed:**
+- `android/` — new generated project (Gradle wrapper, version catalog, `app` module with template code).
+- `docs/development/roadmap.md`, `docs/development/codebase-map.md`, `docs/architecture/00-tech-stack-adr.md`, `docs/development/work-log.md`.
+
+**Status:** 🟡 In progress
+
+**Verification:** `./gradlew assembleDebug` with Studio's JDK 25: BUILD SUCCESSFUL in 3m 17s. Not run: the app on a phone, unit tests, Android Lint, ktlint, detekt.
+
+**Blockers/notes:**
+- Gradle needs JDK 25 (the system JDK is 17); local builds use the JDK bundled with Android Studio.
+- Gradle cache is now about 1.8 GB in `~/.gradle`.
+- Still to add: Hilt, ktlint, detekt, MVVM structure, the Android CI job, and the vulnerability scan tool.
+
+## 2026-12-09 — Agent — Phase 0 Setup
+
+**Done:**
+- Created branch `feat/phase-0-setup` and marked Phase 0 in progress.
+- Added the Go backend skeleton in `backend/` (health endpoint, environment configuration, graceful shutdown).
+- Added the GitHub Actions workflow for the backend (formatting, vet, tests, lint, vulnerability scan).
+- Extended `.gitignore` for Go, Android, and secrets.
+- Recorded the Phase 0 technology choices in the ADR.
+
+**Files changed:**
+- `backend/` — new Go module with config and httpapi packages and tests.
+- `.github/workflows/ci.yml` — new CI workflow (backend job only).
+- `.gitignore`, `docs/architecture/00-tech-stack-adr.md`, `docs/development/roadmap.md`, `docs/development/codebase-map.md`, `docs/development/checklist.md`, `docs/development/revision-log.md`.
+
+**Status:** 🟡 In progress
+
+**Verification:** `gofmt -l`, `go vet ./...`, and `go test ./...` pass locally (Go 1.24.1). The workflow has NOT run on GitHub yet; golangci-lint and govulncheck are not installed locally and were not run.
+
+**Blockers/notes:**
+- Android SDK and Gradle are not on this computer; the owner installs Android Studio, then the Android project is created.
+- Still open in Phase 0: VPS firewall and database user, `nearly.ferdyhape.com` with Cloudflare, FCM project and test push, Android project and Android CI job, sample-data approach.

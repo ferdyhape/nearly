@@ -14,13 +14,13 @@ Phases are ordered by **module dependency**, not by business priority. The relea
 
 **Goal:** the app, the backend, and the server can talk to each other over HTTPS, and every pull request is checked automatically.
 
-- [ ] Create the Android project in `android/` (Kotlin, Android 10 minimum).
-- [ ] Create the Go backend skeleton in `backend/`.
-- [ ] Choose the Go libraries (push, database driver, routing) and the Android UI toolkit and dependency-injection approach, and record them in [the ADR](../architecture/00-tech-stack-adr.md).
+- [x] Create the Android project in `android/` (Kotlin, Android 10 minimum) — created with Android Studio, builds, and has Hilt, ktlint, and detekt wired in (2026-12-09). The MVVM package structure grows with the modules.
+- [x] Create the Go backend skeleton in `backend/` (health endpoint, configuration from the environment, tests) — 2026-12-09.
+- [x] Choose the Go libraries, Android UI toolkit, and dependency injection, and record them in [the ADR](../architecture/00-tech-stack-adr.md) — 2026-12-09.
 - [ ] On the VPS: check the firewall for port 3306, create the Nearly database with its own limited user (not yet done, see ADR action items).
 - [ ] Create `nearly.ferdyhape.com` and set how Cloudflare connects to the server (decision pending in the ADR).
 - [ ] Create the FCM project and send a test push to a phone.
-- [ ] Add GitHub Actions on every PR: `go test`, an Android build, formatters and linters (Go: gofmt, `go vet`, a linter; Android: ktlint, detekt, Android Lint), and a dependency vulnerability scan. Choose the tools and record them in the ADR.
+- [ ] Add GitHub Actions on every PR: written in `.github/workflows/ci.yml` — backend job (gofmt, `go vet`, `go test`, golangci-lint, govulncheck) and Android job (ktlint, detekt, unit tests, Android Lint, build). Not yet run on GitHub; the Android dependency vulnerability scan is still to choose.
 - [ ] Decide how sample/test data is created (local or test environment only, never the real server).
 
 **Dependency:** none · **Definition of Done:** a request from the app reaches the backend at `nearly.ferdyhape.com` over HTTPS, a test push arrives on a real phone, and a pull request shows the automatic checks passing.
@@ -38,6 +38,8 @@ Phases are ordered by **module dependency**, not by business priority. The relea
 
 **Dependency:** Phase 0 · **Definition of Done:** two real phones are paired; each sees the other's location with its age and accuracy; crossing a marked place sends an arrive or leave notification to the partner; a partner's battery at 15% sends an alert.
 
+**Checkpoint after Phase 1 (decided 2026-12-09):** both partners use Release 1 for a few days. Then the owner judges the success criteria in [PRD overview](../prd/00-overview.md) (easy to use, no hotter phone or faster battery drain, accurate location, reliable arrive/leave alerts, partner willing to use it) and decides to continue to Phase 2, adjust, or stop. Phase 2 and Phase 3 do not start before this decision. Possible adjustments: a shorter update interval, a longer live session, or a simpler off-the-shelf tracker as a fallback.
+
 ## Phase 2 — Release 2: Live Mode, Status, Privacy Controls
 
 **PRD modules:** [04 Live Mode](../prd/04-live-mode.md), rest of [05 Status](../prd/05-status.md), [08 Privacy Controls](../prd/08-privacy-controls.md).
@@ -48,7 +50,7 @@ Phases are ordered by **module dependency**, not by business priority. The relea
 - [ ] "Phone last used" (the phone was unlocked).
 - [ ] Pause sharing: 1 hour, 3 hours, until tomorrow, or manual; everything stops; the partner sees "paused"; a 12-hour reminder to the paused partner.
 
-**Dependency:** Phase 1 · **Definition of Done:** a live request makes the partner's phone track precisely for 5 minutes and then return to power-saving mode; status and dwell time appear; pausing stops all data and the partner sees "paused"; resuming works for timed and manual pauses.
+**Dependency:** Phase 1 and its checkpoint · **Definition of Done:** a live request makes the partner's phone track precisely for 5 minutes and then return to power-saving mode; status and dwell time appear; pausing stops all data and the partner sees "paused"; resuming works for timed and manual pauses.
 
 ## Phase 3 — Release 3: History and Widget
 

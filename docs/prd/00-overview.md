@@ -9,7 +9,15 @@
 
 **Proposed Solution:** A lightweight, ad-free Android app that shares location, battery, and status between two partners. It is power-saving by default, shows how fresh and how accurate each location is, and uses precise tracking only during short on-demand live sessions.
 
-**Success Metrics:** Not baselined. The owner chose not to measure battery against Love8 (decided 2026-12-08); success is judged by felt use. `[hunch]`: the app should not make the phone noticeably warm or drain the battery noticeably faster.
+**Success Metrics:** Not measured against numeric targets (decided 2026-12-08: no battery baseline against Love8). Nearly is judged successful, by the owner and the partner after the checkpoint following Release 1, when (spec Decision #43):
+
+- it is easy to use (UI/UX);
+- the phone does not feel hotter and the battery does not drain faster than with Love8;
+- the partner's location is accurate enough and does not mislead;
+- arrive and leave notifications are reliable;
+- the partner feels it is enough and is willing to use it.
+
+`[hunch]` for the heat and battery claim: it is inferred from how Love8 is built, not measured.
 
 ## 2. Context & Background
 
@@ -29,4 +37,4 @@ Out of scope: virtual pets and games, iOS, ads and third-party advertising/analy
 
 - Android 10 or newer (decided 2026-12-08).
 - Mobile connectivity may drop. While a phone is offline, its location points are kept on the phone and sent when it is online again (decided 2026-12-08).
-- Two users, one or two phones in total.
+- Two users, one or two phones in total. Both partners use Android phones (owner, 2026-12-09).

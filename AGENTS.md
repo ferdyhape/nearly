@@ -25,7 +25,7 @@ This text is a snapshot and is not auto-updated. The real status is the tracker 
 
 ## 3. Working Flow
 
-1. Pick a task from the roadmap in order; check its dependencies.
+1. Pick a task from the roadmap in order; check its dependencies. Do not start Phase 2 before the owner has passed the checkpoint after Phase 1.
 2. Mark the tracker in progress BEFORE coding.
 3. If the project uses branches, follow [git-workflow.md](docs/development/git-workflow.md); otherwise skip.
 4. Work through the module checklist in [checklist.md](docs/development/checklist.md) part 1 (only items the user confirmed apply).
@@ -37,7 +37,7 @@ This text is a snapshot and is not auto-updated. The real status is the tracker 
 
 Confirmed by the owner on 2026-12-09:
 
-1. Never add ads, analytics, or tracking SDKs. FCM is the only outside service allowed (spec Decision #7).
+1. Never add ads, analytics, or tracking SDKs. The only outside services allowed are FCM, the map library with its OpenStreetMap-based tile provider, and the address lookup service called from the backend (spec Decisions #7, #41, #42).
 2. Never run precise location tracking outside a live-mode session (spec Decision #6).
 3. Never add constant polling or unnecessary background work; the widget and sync update only when data changes (spec Decisions #6, #30).
 4. Never keep or show a record of live requests; there is no audit log (spec Decisions #14, #20).

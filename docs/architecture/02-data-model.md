@@ -39,6 +39,8 @@ Not drawn: how a user signs in and how a pair is created, because those are stil
 
 **STATUS_SNAPSHOT** — battery level and, when decided, last phone use, at a time. Battery 15% or lower triggers an alert (spec Decision #17). Retention follows the same setting. `(assumed, confirm)`
 
+**ADDRESS_CACHE** — looked-up street addresses for coordinates, so the same place is not asked twice. `(assumed, confirm)` Removed with the location data it relates to.
+
 **PAUSE** — whether a user's sharing is paused, until when, or manual. While active, no points or status are recorded (spec Decisions #18, #19).
 
 **Principles on the data:**

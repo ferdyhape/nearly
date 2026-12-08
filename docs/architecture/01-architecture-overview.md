@@ -12,6 +12,9 @@ flowchart LR
     N --> API[Go backend]
     API --> DB[(MySQL / MariaDB)]
     API -- push request --> FCM[FCM]
+    API -- address lookup --> GEO[Address service]
+    A -- map tiles --> TILES[Tile provider]
+    B -- map tiles --> TILES
     FCM -- wake / notify --> A
     FCM -- wake / notify --> B
 ```
@@ -19,6 +22,7 @@ flowchart LR
 - **Nearly app (Kotlin, Android):** collects location in power-saving mode, runs geofences for marked places, receives pushes, shows the map and status, and provides the widget.
 - **Backend (Go):** receives points and status, stores them, computes "moving or stationary" and dwell time from recorded points, decides which partner to notify, and sends pushes. Retention cleanup runs here.
 - **Database (MySQL / MariaDB):** accounts, pairs, places, points, status, pause state.
+- **Map tile provider and address service:** outside services for the map and for street addresses. The address lookup is called from the backend (spec Decision #42).
 - **FCM:** delivers pushes to wake the partner's phone for live mode and to deliver notifications.
 - **Cloudflare / Nginx:** public entry point at `nearly.ferdyhape.com` and TLS.
 

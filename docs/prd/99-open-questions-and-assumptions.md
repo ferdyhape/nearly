@@ -35,7 +35,15 @@
 | 29 | 04 | Second live request during an active session? | Ignored (owner, 2026-12-09; spec #38) |
 | 30 | 06 | Every point or a simplified trail? | Every point that is sent (owner, 2026-12-09; spec #39) |
 | 31 | 08 | Reminder for a long manual pause? | Yes, to the paused partner after 12 hours; the other partner is not notified (owner, 2026-12-09; spec #40) |
+| 32 | 02 | Which map provider? | OpenStreetMap data with MapLibre and a free tile provider (owner, 2026-12-09; spec #41) |
+| 33 | 02 | Show street addresses, and from which location? | Yes, from the exact location with no rounding (owner, 2026-12-09; spec #42) |
+| 36 | Overview | What makes Nearly a successful replacement for Love8? | Easy to use, not hotter or faster battery drain, accurate location, reliable arrive/leave alerts, partner willing to use it; judged by feel (owner, 2026-12-09; spec #43) |
+| 37 | Overview | Is there a checkpoint before Releases 2 and 3? | Yes, after Release 1 (owner, 2026-12-09; spec #44) |
+| 38 | Overview | Which phone does the partner use? | Android (owner, 2026-12-09; spec #45) |
 
 ## Still Open
 
-None. Questions the owner leaves unanswered later are recorded here.
+| # | Module | Question | Why it matters |
+| --- | --- | --- | --- |
+| 34 | 02 | Is the address lookup done from the backend with caching and only for the latest point and displayed stops? Assumed yes `(assumed, confirm)` | The owner chose no rounding; the other limits were part of the recommendation they did not explicitly confirm |
+| 35 | 02 | Which tile provider, and does its free plan fit the use? Chosen in Phase 1 | The free plan has monthly limits `[hunch]` |

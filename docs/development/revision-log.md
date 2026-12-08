@@ -44,6 +44,42 @@ This file is a chronological INDEX pointing to those changes, not a substitute f
 **Documents updated:** [spec](../spec/specification.md), [PRD modules 01–08](../prd/README.md), [open-questions log](../prd/99-open-questions-and-assumptions.md).
 **Code impact:** none yet.
 
+## 2026-12-09 — Android quality tooling versions
+
+**Type:** decision
+**Context:** Adding the confirmed Hilt, ktlint, and detekt to the Android project on AGP 9.5.3 (built-in Kotlin) and JDK 25.
+**Statement/revision:** Hilt needs KSP, not kapt. KSP 2.2.10-2.0.2 failed and 2.3.15 works. The stable detekt 1.23.8 cannot run on JDK 25, so the detekt 2.0 alpha is used instead.
+**Decision:** Use detekt 2.0.0-alpha.7 and KSP 2.3.15. The alpha status of detekt is a known trade-off; revisit when a stable 2.x exists.
+**Documents updated:** [ADR](../architecture/00-tech-stack-adr.md), [roadmap](roadmap.md), [codebase-map](codebase-map.md), [work-log](work-log.md).
+**Code impact:** `android/` build files and `.github/workflows/ci.yml`.
+
+## 2026-12-09 — Success criteria and checkpoint after Release 1
+
+**Type:** scope change
+**Context:** The owner asked what happens if Nearly does not meet its original purpose of being an alternative to Love8. The PRD had no definition of success.
+**Statement/revision:** Success criteria: easy UI/UX, no hotter phone or faster battery drain, accurate and non-misleading location, reliable arrive/leave notifications, and the partner willing to use it. The partner uses Android. A checkpoint after Release 1 decides continue, adjust, or stop.
+**Decision:** Spec Decisions #43–#45; success metrics in the PRD overview; checkpoint added to the roadmap and tracker; AGENTS.md says not to start Phase 2 before the checkpoint passes.
+**Documents updated:** [spec](../spec/specification.md), [PRD overview](../prd/00-overview.md), [open-questions log](../prd/99-open-questions-and-assumptions.md), [roadmap](roadmap.md), [checklist](checklist.md), [design system](../architecture/04-design-system.md), [AGENTS.md](../../AGENTS.md).
+**Code impact:** none.
+
+## 2026-12-09 — Map and street address decided
+
+**Type:** decision
+**Context:** The owner asked whether Nearly shows a map and address details; neither the map provider nor addresses were decided.
+**Statement/revision:** Map uses OpenStreetMap data with MapLibre and a free tile provider. The street address of the partner's latest location is shown, looked up from the exact location; the owner chose this over the recommended rounded lookup.
+**Decision:** Spec Decisions #41 and #42; AGENTS.md constraint 1 now names the allowed outside services (FCM, map tiles, address lookup). The exact-coordinate lookup is recorded as a privacy trade-off.
+**Documents updated:** [spec](../spec/specification.md), [PRD 02](../prd/02-location-and-map.md), [PRD 04](../prd/04-live-mode.md), [open-questions log](../prd/99-open-questions-and-assumptions.md), [ADR](../architecture/00-tech-stack-adr.md), [overview](../architecture/01-architecture-overview.md), [data model](../architecture/02-data-model.md), [AGENTS.md](../../AGENTS.md).
+**Code impact:** none yet.
+
+## 2026-12-09 — Phase 0 technology choices
+
+**Type:** decision
+**Context:** Phase 0 needed library and toolkit choices before code, as required for new dependencies.
+**Statement/revision:** Go backend uses the standard library for routing plus `go-sql-driver/mysql`, `goose`, and the Firebase Admin SDK; Android uses Jetpack Compose, Glance, and Hilt; the owner installs Android Studio for the Android build environment.
+**Decision:** Recorded in the ADR; dependencies are added when the code that needs them is written.
+**Documents updated:** [ADR](../architecture/00-tech-stack-adr.md), [roadmap](roadmap.md), [codebase-map](codebase-map.md), [work-log](work-log.md).
+**Code impact:** `backend/` skeleton and `.github/workflows/ci.yml` added.
+
 ## 2026-12-09 — Engineering standards adopted
 
 **Type:** decision

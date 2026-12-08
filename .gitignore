@@ -1,3 +1,26 @@
 
 # Server access notes (never commit)
 docs/development/server-access.md
+
+# Go
+backend/bin/
+*.test
+*.out
+
+# Android / Gradle
+.gradle/
+build/
+local.properties
+*.apk
+*.aab
+.idea/
+*.iml
+captures/
+
+# Environment files and secrets
+.env
+.env.*
+*.pem
+*.key
+google-services.json
+service-account*.json
