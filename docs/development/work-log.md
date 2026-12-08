@@ -26,6 +26,23 @@ Chronological record of progress: "what was done", not "what was decided" (that 
 
 ---
 
+## 2026-12-09 — Agent — Phase 0 Setup (third CI run)
+
+**Done:**
+- Third CI run: the Lint step now passes with golangci-lint v2.15. The Android job passed earlier; this run it was still running when checked.
+- The vulnerability scan failed with exit code 1 (the tool failed, not a vulnerability finding). Cause (inferred, the log could not be read): `govulncheck` v1.1.4 is from December 2024 and the latest stable Go is now 1.27.5.
+- Updated `govulncheck` to v1.10.0 (the current release).
+
+**Files changed:**
+- `.github/workflows/ci.yml` — govulncheck version.
+
+**Status:** 🟡 In progress
+
+**Verification:** not verified; needs another CI run.
+
+**Blockers/notes:**
+- The development computer still has Go 1.24.1; the owner should update it.
+
 ## 2026-12-09 — Agent — Phase 0 Setup (second CI run)
 
 **Done:**
