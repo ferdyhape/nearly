@@ -26,6 +26,24 @@ Chronological record of progress: "what was done", not "what was decided" (that 
 
 ---
 
+## 2026-12-09 — Agent — Phase 0 Setup (pull request 1 merged)
+
+**Done:**
+- Pull request 1 (`feat/phase-0-setup`) was merged into `main` by the owner as a merge commit (`d174d43`); the git workflow expects a squash merge, so this is a one-time deviation.
+- The last CI run on the pull request branch (`14757c3`) was green on both jobs: backend (format, vet, tests, golangci-lint v2.15, govulncheck v1.10.0) and Android (ktlint, detekt, tests, lint, build).
+- Updated the roadmap and tracker to show what Phase 0 has and has not finished.
+
+**Files changed:**
+- `docs/development/roadmap.md`, `docs/development/checklist.md`, `docs/development/work-log.md`.
+
+**Status:** 🟡 In progress (Phase 0)
+
+**Verification:** CI result read from the GitHub API for the pull request run. The run on `main` after the merge was still running when checked.
+
+**Blockers/notes:**
+- Phase 0 is not finished. Open: firewall check for port 3306 and a database with its own user on the VPS; the subdomain `nearly.ferdyhape.com` and how Cloudflare connects to the server; the FCM project and a test push; the Android vulnerability scan; the sample-data approach.
+- The first three of those touch accounts or the shared server, so they need the owner's action or approval.
+
 ## 2026-12-09 — Agent — Phase 0 Setup (third CI run)
 
 **Done:**
