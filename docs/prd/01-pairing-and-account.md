@@ -37,7 +37,7 @@ Every other module depends on this one: [02](02-location-and-map.md), [03](03-na
 
 ## 6. Open Questions
 
-None — answered by the owner (resolved 2026-12-09).
+None — answered by the owner (resolved 2026-12-09). Including: after unlink, either former partner can link with someone new right away (spec Decision #46).
 
 ## Assumptions and gaps
 

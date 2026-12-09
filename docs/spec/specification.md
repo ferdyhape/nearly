@@ -168,3 +168,4 @@ Numbered, append-only. A correction is a new entry that cites the old one.
 43. 2026-12-09 — **Success criteria for replacing Love8:** easy to use (UI/UX), no hotter phone or faster battery drain, accurate and non-misleading location, reliable arrive/leave notifications, and the partner is willing to use it. Judged by feel, not numeric targets. Affects §1.
 44. 2026-12-09 — **Checkpoint after the first release:** both partners use Release 1 for a few days, then the owner decides to continue to Releases 2 and 3, adjust, or stop. Affects the roadmap.
 45. 2026-12-09 — **Both partners use Android phones.** Android-only is therefore workable. Affects §2.
+46. 2026-12-09 — **After unlinking, either former partner can link with someone new right away.** The old pair's data is unaffected and stays readable by both former partners until retention ends (#32, #36). Affects §2.

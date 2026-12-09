@@ -137,6 +137,53 @@ func (h *pairingHandlers) getPair(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, pairResponse{PairID: pairID})
 }
 
+// unlinkPair handles F4: end the authenticated user's active pair. Both
+// former partners keep their own access to the pair's data elsewhere; this
+// endpoint only answers "is my pair still active".
+func (h *pairingHandlers) unlinkPair(w http.ResponseWriter, r *http.Request) {
+	userID := userIDFromContext(r.Context())
+	err := h.service.Unlink(r.Context(), userID)
+	if errors.Is(err, pairing.ErrNotPaired) {
+		writeError(w, http.StatusNotFound, "not paired")
+		return
+	}
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "internal error")
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
+type recoverDeviceRequest struct {
+	RecoveryKey string `json:"recovery_key"`
+}
+
+type recoverDeviceResponse struct {
+	DeviceToken string `json:"device_token"`
+}
+
+// recoverDevice handles F5: add a new device to an existing account using
+// its recovery key (moving to a new phone). Not authenticated by a device
+// token — the recovery key is the credential here.
+func (h *pairingHandlers) recoverDevice(w http.ResponseWriter, r *http.Request) {
+	var req recoverDeviceRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.RecoveryKey == "" {
+		writeError(w, http.StatusBadRequest, "recovery_key is required")
+		return
+	}
+
+	device, err := h.service.RecoverDevice(r.Context(), req.RecoveryKey)
+	if errors.Is(err, pairing.ErrUnauthorized) {
+		writeError(w, http.StatusUnauthorized, "invalid recovery key")
+		return
+	}
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "internal error")
+		return
+	}
+	writeJSON(w, http.StatusCreated, recoverDeviceResponse{DeviceToken: device.DeviceToken})
+}
+
 func writeJSON(w http.ResponseWriter, status int, body any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)

@@ -52,8 +52,9 @@ One repository, `android/` and `backend/` (decided in Phase 0). The backend foll
   - `POST /accounts` (no auth) → `{device_token, recovery_key}`. The recovery key is shown once and never again; the device token authenticates this device from then on.
   - `POST /pairs/links` (authenticated) → `{code, expires_at}`. Creates a 10-minute, single-use link code for the caller's partner to redeem.
   - `POST /pairs/links/redeem` (authenticated) `{code}` → links the caller with the code's creator into a pair.
-  - `GET /pairs/me` (authenticated) → `{pair_id}`, or 404 if not yet paired. A user can only ever read their own pair this way, never an arbitrary one.
-  - Moving to a new phone (F5, via the recovery key) and unlinking (F4) are not built yet.
+  - `GET /pairs/me` (authenticated) → `{pair_id}`, or 404 once unlinked or if never paired.
+  - `DELETE /pairs/me` (authenticated) → 204. Ends the caller's active pair (F4); the pair's data stays accessible to both former partners (spec Decisions #32, #36), and either may link with someone new right away (spec Decision #46).
+  - `POST /devices/recovery` (no device-token auth; the recovery key itself is the credential) `{recovery_key}` → `{device_token}`. Adds a new device to the account the key belongs to (F5, moving to a new phone). The recovery key is not rotated — it stays usable if the phone is replaced again later.
 - Backend → partner's phone via FCM push (decided).
 - No other interface is decided.
 

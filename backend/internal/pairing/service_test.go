@@ -30,7 +30,7 @@ func newTestService(t *testing.T) *Service {
 		t.Fatalf("migrate test database: %v", err)
 	}
 
-	for _, table := range []string{"link_codes", "devices", "users", "pairs"} {
+	for _, table := range []string{"link_codes", "devices", "pair_members", "users", "pairs"} {
 		if _, err := db.Exec("DELETE FROM " + table); err != nil {
 			t.Fatalf("clean table %s: %v", table, err)
 		}
@@ -190,5 +190,108 @@ func TestPairNotPairedYet(t *testing.T) {
 
 	if _, err := svc.Pair(ctx, userA); err != ErrNotPaired {
 		t.Fatalf("got %v, want ErrNotPaired", err)
+	}
+}
+
+func TestUnlinkThenRePairWithSomeoneNew(t *testing.T) {
+	svc := newTestService(t)
+	ctx := context.Background()
+
+	a, _ := svc.CreateAccount(ctx)
+	b, _ := svc.CreateAccount(ctx)
+	c, _ := svc.CreateAccount(ctx)
+	userA, _ := svc.Authenticate(ctx, a.DeviceToken)
+	userB, _ := svc.Authenticate(ctx, b.DeviceToken)
+	userC, _ := svc.Authenticate(ctx, c.DeviceToken)
+
+	code1, _, _ := svc.CreateLinkCode(ctx, userA)
+	if err := svc.RedeemLinkCode(ctx, code1, userB); err != nil {
+		t.Fatalf("redeem a+b: %v", err)
+	}
+	oldPair, err := svc.Pair(ctx, userA)
+	if err != nil {
+		t.Fatalf("Pair(userA) before unlink: %v", err)
+	}
+
+	if err := svc.Unlink(ctx, userA); err != nil {
+		t.Fatalf("Unlink(userA): %v", err)
+	}
+
+	// Both former partners see "not paired" (an active pair), but neither
+	// loses the ability to be the one who initiates a new pairing.
+	if _, err := svc.Pair(ctx, userA); err != ErrNotPaired {
+		t.Fatalf("Pair(userA) after unlink: got %v, want ErrNotPaired", err)
+	}
+	if _, err := svc.Pair(ctx, userB); err != ErrNotPaired {
+		t.Fatalf("Pair(userB) after unlink: got %v, want ErrNotPaired", err)
+	}
+
+	// Spec Decision #46: either former partner can link with someone new
+	// right away.
+	code2, _, err := svc.CreateLinkCode(ctx, userA)
+	if err != nil {
+		t.Fatalf("CreateLinkCode after unlink: %v", err)
+	}
+	if err := svc.RedeemLinkCode(ctx, code2, userC); err != nil {
+		t.Fatalf("RedeemLinkCode after unlink: %v", err)
+	}
+	newPair, err := svc.Pair(ctx, userA)
+	if err != nil {
+		t.Fatalf("Pair(userA) after re-pairing: %v", err)
+	}
+	if newPair == oldPair {
+		t.Fatal("expected a new pair id, got the old (unlinked) one")
+	}
+}
+
+func TestUnlinkWhenNotPaired(t *testing.T) {
+	svc := newTestService(t)
+	ctx := context.Background()
+
+	a, _ := svc.CreateAccount(ctx)
+	userA, _ := svc.Authenticate(ctx, a.DeviceToken)
+
+	if err := svc.Unlink(ctx, userA); err != ErrNotPaired {
+		t.Fatalf("got %v, want ErrNotPaired", err)
+	}
+}
+
+func TestRecoverDevice(t *testing.T) {
+	svc := newTestService(t)
+	ctx := context.Background()
+
+	account, err := svc.CreateAccount(ctx)
+	if err != nil {
+		t.Fatalf("CreateAccount: %v", err)
+	}
+
+	recovered, err := svc.RecoverDevice(ctx, account.RecoveryKey)
+	if err != nil {
+		t.Fatalf("RecoverDevice: %v", err)
+	}
+	if recovered.DeviceToken == "" || recovered.DeviceToken == account.DeviceToken {
+		t.Fatalf("expected a new, distinct device token, got %q", recovered.DeviceToken)
+	}
+
+	userID, err := svc.Authenticate(ctx, recovered.DeviceToken)
+	if err != nil {
+		t.Fatalf("Authenticate with recovered token: %v", err)
+	}
+
+	originalUserID, err := svc.Authenticate(ctx, account.DeviceToken)
+	if err != nil {
+		t.Fatalf("Authenticate with original token: %v", err)
+	}
+	if userID != originalUserID {
+		t.Fatalf("recovered device belongs to %q, want %q", userID, originalUserID)
+	}
+}
+
+func TestRecoverDeviceRejectsUnknownKey(t *testing.T) {
+	svc := newTestService(t)
+	ctx := context.Background()
+
+	if _, err := svc.RecoverDevice(ctx, "not-a-real-recovery-key"); err != ErrUnauthorized {
+		t.Fatalf("got %v, want ErrUnauthorized", err)
 	}
 }

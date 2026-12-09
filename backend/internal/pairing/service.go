@@ -127,17 +127,65 @@ func (s *Service) RedeemLinkCode(ctx context.Context, code, redeemerUserID strin
 	return nil
 }
 
-// Pair returns userID's current pair id (F3: used only to answer "what is
-// my own pair", never to look up an arbitrary pair).
+// Pair returns userID's current, active pair id (F3: used only to answer
+// "what is my own pair", never to look up an arbitrary pair). It returns
+// ErrNotPaired once the pair has been unlinked, even though both former
+// partners keep access to that pair's historical data elsewhere.
 func (s *Service) Pair(ctx context.Context, userID string) (string, error) {
-	pairID, err := s.store.PairIDForUser(ctx, userID)
+	pair, err := s.store.ActivePairForUser(ctx, userID)
 	if errors.Is(err, storage.ErrNotFound) {
 		return "", ErrNotPaired
 	}
 	if err != nil {
 		return "", fmt.Errorf("get pair: %w", err)
 	}
-	return pairID, nil
+	return pair.ID, nil
+}
+
+// Unlink ends userID's active pair (F4). The pair and its membership are
+// kept, not deleted, so both former partners can still read its data until
+// retention ends (spec Decisions #32, #36); either may link with someone
+// new right away (spec Decision #46).
+func (s *Service) Unlink(ctx context.Context, userID string) error {
+	err := s.store.Unlink(ctx, userID)
+	if errors.Is(err, storage.ErrNotFound) {
+		return ErrNotPaired
+	}
+	if err != nil {
+		return fmt.Errorf("unlink: %w", err)
+	}
+	return nil
+}
+
+// RecoveredDevice is what RecoverDevice returns: a new device token for the
+// account the recovery key belongs to.
+type RecoveredDevice struct {
+	DeviceToken string
+}
+
+// RecoverDevice issues a new device for the account identified by
+// recoveryKey (F5: move to a new phone). The recovery key itself is not
+// rotated: it is a high-entropy backup secret meant to be used more than
+// once if the owner replaces their phone again later.
+func (s *Service) RecoverDevice(ctx context.Context, recoveryKey string) (RecoveredDevice, error) {
+	userID, err := s.store.UserIDByRecoveryKeyHash(ctx, hashToken(recoveryKey))
+	if errors.Is(err, storage.ErrNotFound) {
+		return RecoveredDevice{}, ErrUnauthorized
+	}
+	if err != nil {
+		return RecoveredDevice{}, fmt.Errorf("look up recovery key: %w", err)
+	}
+
+	deviceID := uuid.NewString()
+	deviceToken, deviceTokenHash, err := newSecret(32)
+	if err != nil {
+		return RecoveredDevice{}, fmt.Errorf("generate device token: %w", err)
+	}
+	if err := s.store.CreateDevice(ctx, deviceID, userID, deviceTokenHash); err != nil {
+		return RecoveredDevice{}, fmt.Errorf("create device: %w", err)
+	}
+
+	return RecoveredDevice{DeviceToken: deviceToken}, nil
 }
 
 // newSecret returns a random secret of n bytes, base32-encoded for display,

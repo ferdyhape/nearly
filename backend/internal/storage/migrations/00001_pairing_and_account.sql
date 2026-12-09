@@ -1,11 +1,10 @@
 -- +goose Up
 CREATE TABLE users (
     id CHAR(36) NOT NULL,
-    recovery_key_hash VARCHAR(255) NOT NULL,
-    pair_id CHAR(36) NULL,
+    recovery_key_hash CHAR(64) NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
-    INDEX idx_users_pair_id (pair_id)
+    UNIQUE KEY uk_users_recovery_key_hash (recovery_key_hash)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE pairs (
@@ -16,8 +15,20 @@ CREATE TABLE pairs (
     PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-ALTER TABLE users
-    ADD CONSTRAINT fk_users_pair_id FOREIGN KEY (pair_id) REFERENCES pairs (id);
+-- Append-only: every pair a user has ever been part of, so unlinking and
+-- re-pairing with someone new (spec Decision #46) never loses a user's
+-- access to an earlier, now-unlinked pair's data (spec Decisions #32, #36).
+-- "Is this user currently, actively paired" is answered by joining to
+-- pairs.unlinked_at, not by a mutable pair_id on users.
+CREATE TABLE pair_members (
+    pair_id CHAR(36) NOT NULL,
+    user_id CHAR(36) NOT NULL,
+    joined_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (pair_id, user_id),
+    INDEX idx_pair_members_user_id (user_id),
+    CONSTRAINT fk_pair_members_pair_id FOREIGN KEY (pair_id) REFERENCES pairs (id),
+    CONSTRAINT fk_pair_members_user_id FOREIGN KEY (user_id) REFERENCES users (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE devices (
     id CHAR(36) NOT NULL,
@@ -46,6 +57,6 @@ CREATE TABLE link_codes (
 -- +goose Down
 DROP TABLE link_codes;
 DROP TABLE devices;
-ALTER TABLE users DROP FOREIGN KEY fk_users_pair_id;
+DROP TABLE pair_members;
 DROP TABLE pairs;
 DROP TABLE users;

@@ -35,6 +35,24 @@ This file is a chronological INDEX pointing to those changes, not a substitute f
 
 ---
 
+## 2026-12-09 — Pairing & Account schema reworked for F4/F5
+
+**Type:** decision
+**Context:** Building F4 (unlink) and F5 (move to a new phone) on the schema from the earlier entry (`users.pair_id`) could not express "both former partners keep access to a pair after unlinking, and either can join a new pair right away" (spec Decision #46) — a mutable `pair_id` on `users` can only ever point at one pair.
+**Statement/revision:** Replaced `users.pair_id` with an append-only `pair_members (pair_id, user_id, joined_at)` table. A user's current, active pair is found by joining to `pairs` where `unlinked_at IS NULL`; unlinking sets `unlinked_at` and leaves the membership row in place. This was a pre-merge schema edit (migration `00001` rewritten in place, local dev/test databases dropped and recreated), not a new migration, since nothing outside this development machine depended on the earlier version yet. Also added `UNIQUE` on `users.recovery_key_hash` (needed for F5's lookup) and dropped the unused `BINARY`/`pair_id` leftovers.
+**Decision:** Proceed with F4 (`DELETE /pairs/me`) and F5 (`POST /devices/recovery`) on this schema. Documented a forward-looking note in the data model for Location & Map and History: store `pair_id` on each data row at write time, not derived later through a user's current pair.
+**Documents updated:** [02-data-model.md](../architecture/02-data-model.md), [01-architecture-overview.md](../architecture/01-architecture-overview.md), [codebase-map.md](codebase-map.md), [roadmap.md](roadmap.md), [checklist.md](checklist.md).
+**Code impact:** `backend/internal/storage/migrations/00001_pairing_and_account.sql` (rewritten), `backend/internal/storage/pairing.go`, `backend/internal/pairing/service.go`, `backend/internal/httpapi/pairing.go`, `backend/internal/httpapi/server.go`.
+
+## 2026-12-09 — Re-pairing after unlink answered
+
+**Type:** decision
+**Context:** F4 (unlink) could not be built without knowing whether a former partner may link with someone new right away, or must wait out the retention period.
+**Statement/revision:** The owner answered: either former partner can link with someone new right away. The old pair's data is unaffected and stays readable by both former partners until retention ends (unchanged, spec Decisions #32, #36).
+**Decision:** Spec Decision #46 added; proceed to build F4 on this basis.
+**Documents updated:** [spec](../spec/specification.md), [PRD 01](../prd/01-pairing-and-account.md), [open-questions log](../prd/99-open-questions-and-assumptions.md).
+**Code impact:** `backend/internal/storage`, `backend/internal/pairing`, `backend/internal/httpapi` (F4/F5, next entry).
+
 ## 2026-12-09 — Pairing & Account (PRD 01) schema and API designed
 
 **Type:** decision

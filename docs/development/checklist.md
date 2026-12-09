@@ -24,7 +24,7 @@ Two parts: (1) a template Definition of Done reused for every module, (2) a stat
 | Phase | Module | Status | PR | Notes |
 | --- | --- | --- | --- | --- |
 | 0 | Setup | 🟡 In progress | #1 merged, #3 open | Backend skeleton, Android project, CI, Android vulnerability scan, and sample-data policy done; open: server database and firewall, subdomain and Cloudflare, FCM, NVD API key (blocks PR #3) |
-| 1 | 01 Pairing & Account | 🟡 In progress | | Backend F1–F3 done (create account, link code, redeem, isolated pair read) against a local MySQL database; open: F4 unlink, F5 recovery-key device restore, Android UI |
+| 1 | 01 Pairing & Account | 🟡 In progress | | Backend F1–F5 done (create account, link code/redeem, isolated pair read, unlink, recovery-key device restore) against a local MySQL database; open: Android UI, manual real-phone test, VPS deployment |
 | 1 | 02 Location & Map | ⬜ Not started | | |
 | 1 | 03 Named Places & Alerts | ⬜ Not started | | |
 | 1 | 05 Status (battery part) | ⬜ Not started | | |

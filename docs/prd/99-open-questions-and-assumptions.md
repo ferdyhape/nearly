@@ -40,6 +40,7 @@
 | 36 | Overview | What makes Nearly a successful replacement for Love8? | Easy to use, not hotter or faster battery drain, accurate location, reliable arrive/leave alerts, partner willing to use it; judged by feel (owner, 2026-12-09; spec #43) |
 | 37 | Overview | Is there a checkpoint before Releases 2 and 3? | Yes, after Release 1 (owner, 2026-12-09; spec #44) |
 | 38 | Overview | Which phone does the partner use? | Android (owner, 2026-12-09; spec #45) |
+| 39 | 01 | After unlink, can a former partner link with someone new right away? | Yes (owner, 2026-12-09; spec #46). Needed to build F4 (unlink) |
 
 ## Still Open
 

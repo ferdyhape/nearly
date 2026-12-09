@@ -26,6 +26,27 @@ Chronological record of progress: "what was done", not "what was decided" (that 
 
 ---
 
+## 2026-12-09 — Agent — Phase 1 Pairing & Account (F4–F5, backend)
+
+**Done:**
+- Got the owner's answer on re-pairing after unlink (yes, right away); logged as spec Decision #46.
+- Reworked the schema: `users.pair_id` → append-only `pair_members`, so unlinking and re-pairing don't lose a user's access to their old pair. Dropped and recreated the local dev/test databases to apply this (pre-merge edit to migration `00001`, not a new migration).
+- Added F4 (`DELETE /pairs/me`, unlink) and F5 (`POST /devices/recovery`, add a device via the recovery key; the key is not rotated).
+- Added tests: unlink then re-pair with a third account (different pair id than before), unlink when not paired, recover a device and confirm it authenticates as the same user, reject an unknown recovery key.
+- Updated docs (data model, architecture overview, codebase map, roadmap, checklist, revision log) and the spec/PRD/open-questions log for the re-pairing decision.
+
+**Files changed:**
+- `backend/internal/storage/migrations/00001_pairing_and_account.sql`, `backend/internal/storage/pairing.go`, `backend/internal/pairing/service.go` + test, `backend/internal/httpapi/pairing.go`, `backend/internal/httpapi/server.go`.
+- `docs/spec/specification.md`, `docs/prd/01-pairing-and-account.md`, `docs/prd/99-open-questions-and-assumptions.md`, `docs/architecture/01-architecture-overview.md`, `docs/architecture/02-data-model.md`, `docs/development/codebase-map.md`, `docs/development/roadmap.md`, `docs/development/checklist.md`, `docs/development/revision-log.md`.
+
+**Status:** 🟡 In progress (Phase 1, 01 Pairing & Account — backend done, Android UI not started)
+
+**Verification:** `gofmt -l .`, `go vet ./...`, `golangci-lint`, `go test ./...` all pass locally against the local test database. Smoke-tested the full flow on a running server: pair two accounts, unlink, confirm `/pairs/me` 404s for both, recover a device with the original recovery key, confirm the recovered device authenticates as the same (still-unlinked) user. Not yet pushed/run in CI.
+
+**Blockers/notes:**
+- No Android UI for this module yet; the module isn't 🟢 Done until that exists and has been manually tested on a real phone (checklist Definition of Done).
+- Still deferred: VPS/Cloudflare/FCM (owner's choice), and the `NVD_API_KEY` secret blocking the Android CI check.
+
 ## 2026-12-09 — Agent — Phase 1 Pairing & Account (F1–F3, backend)
 
 **Done:**

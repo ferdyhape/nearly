@@ -27,6 +27,9 @@ func NewHandler(pairingService *pairing.Service) http.Handler {
 		mux.HandleFunc("POST /pairs/links/redeem",
 			guessLimiter.Middleware(http.HandlerFunc(h.requireAuth(h.redeemLinkCode))).ServeHTTP)
 		mux.HandleFunc("GET /pairs/me", h.requireAuth(h.getPair))
+		mux.HandleFunc("DELETE /pairs/me", h.requireAuth(h.unlinkPair))
+		mux.HandleFunc("POST /devices/recovery",
+			guessLimiter.Middleware(http.HandlerFunc(h.recoverDevice)).ServeHTTP)
 	}
 
 	return mux
