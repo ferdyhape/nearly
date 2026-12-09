@@ -23,6 +23,16 @@ As a partner, I want to link my account with my partner's, so that we see each o
 - [ ] There is no password; at first setup the app gives a recovery key that restores the account on a new phone (resolved 2026-12-09, Decision #22).
 - [ ] When a pair is unlinked, its data is kept until the retention period ends, and both former partners can still read it until then (resolved 2026-12-09, Decisions #32 and #36).
 
+**US2 — Have a profile** (resolved 2026-12-10, Decision #52)
+As a partner, I want a name and photo, so that my partner recognises me on the map.
+
+- [ ] After creating the account and before the link code step, the app asks for a name (required, max 30 characters) and an optional photo.
+- [ ] The photo is chosen with the system photo picker (no extra permission), resized on the phone to 256 px JPEG, and replaces any earlier photo.
+- [ ] The server refuses a photo above 200 KB and any file that is not JPEG. Only the pair can read it.
+- [ ] Without a photo, the initials of the name are shown in a coloured circle.
+- [ ] Name and photo can be changed later on the Connection page.
+- [ ] Photo storage on the VPS (writable folder, size limit at the web server) is prepared in documents only; the server is not touched without asking (hard constraint #10).
+
 ## 3. Functional Requirements
 
 **Must-have (P0):** F1 create an account; F2 link two accounts into a pair; F3 restrict all data to the pair.

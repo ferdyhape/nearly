@@ -26,6 +26,72 @@ Chronological record of progress: "what was done", not "what was decided" (that 
 
 ---
 
+## 2026-12-10 — Agent — Phase 1 Location & Map (slice 3: map)
+
+**Done:**
+- Partner map on the Paired screen: MapLibre Native + MapTiler tiles, partner dot with accuracy circle, own dot, distance, "Updated X ago" with an "Old position" label after 30 minutes, "Open in Maps" (`geo:` intent, OSM web fallback) and Refresh. Loads on resume and on tap only, no polling.
+- Client for `GET /locations/partner`; `LocationSource.lastKnownFix()` for the own position; EN and ID strings; distance unit test.
+
+**Files changed:** `ui/map/*`, `data/location/PartnerLocationRepository.kt`, `NearlyApi.kt`, `LocationSource.kt`, `PairingContent.kt`, `build.gradle.kts`, `libs.versions.toml`, strings.
+
+**Status:** 🟡 In progress (slice 4, address, remains)
+
+**Verification:** ktlint, detekt, unit tests and `assembleDebug` pass. On two emulators with mocked locations: 3.2 km apart, tiles with street and station names, both dots, "Updated 1 min ago". Not verified: "Open in Maps" (no maps app or browser on the emulator), the stale label, dark mode, small screens.
+
+**Blockers/notes:**
+- Needs `nearly.mapKey` in `android/local.properties` (gitignored).
+
+---
+
+## 2026-12-10 — Agent — Phase 1 Location & Map (map screen split)
+
+**Done:**
+- The map is now a full-screen page with one bottom panel; the "You're linked" content (debug tools, Unlink) moved to a separate "Connection" page opened from a pill, with a Back button (spec Decision #51, design rule one focus per screen). `PartnerMapCard` replaced by `PartnerMapScreen`.
+- MapLibre logo hidden; the attribution button stays above the panel (OSM and MapTiler attribution is required).
+- Docs only: profile, richer map and idea backlog recorded (spec #52–#53, PRD 01 US2, PRD 02 US3, proposals in PRD 03–08). No code yet for these.
+
+**Files changed:** `ui/map/PartnerMapScreen.kt`, `PartnerMapView.kt`, `ui/pairing/PairingScreen.kt`, `PairingContent.kt`, strings.
+
+**Status:** 🟡 In progress (next: profile, map polish, then address)
+
+**Verification:** ktlint, detekt, unit tests and `assembleDebug` pass; checked by screenshot on an emulator. Not verified: tapping the attribution button, dark mode, small screens.
+
+---
+
+## 2026-12-10 — Agent — Phase 1 Location & Map (slice 2: Android collection)
+
+**Done:**
+- Android collection (PRD 02 F5–F6): `LocationWorker` runs every 15 minutes only while paired (`LocationScheduler`, started and stopped from `PairingViewModel`); one balanced-power reading per run through `FusedLocationSource`; points queue in Room (`PendingPoint`) and are sent oldest first by `LocationRepository`. Accepted or rejected (400) batches are dropped; offline, 401, 409 and 5xx keep the points. Unlinking cancels the work and clears the queue.
+- Two-step location permission card on the Paired screen (while using, then all the time), re-read on resume.
+- Debug-only helpers: "[debug] Send location now" button on the Paired screen and `SyncNowReceiver` (`am broadcast`), both running the same worker code path.
+- Unit tests for `LocationRepository` (send, offline retry, 401/409/5xx, 400, queue clear).
+
+**Files changed:** `android/app/src/main/.../data/location`, `ui/location`, `ui/pairing`, `src/debug`, `src/test/.../data/location`, `build.gradle.kts` (unit tests return default values for `Log`), docs.
+
+**Status:** 🟡 In progress (map, distance, old label, address still to do)
+
+**Verification:** ktlint, detekt, unit tests, debug build pass. Manual on three emulators against the real backend and database: points from changing mock locations reached `location_points`; backend stopped → `IOException`, point kept, then sent with its original time; unlink emptied the queue; revoked permission → no point sent, no crash; regranted → sends again. Emulator mock tip: see [local-testing.md](local-testing.md).
+
+**Notes:** not yet tested on a real phone.
+
+---
+
+## 2026-12-09 — Agent — Phase 1 Location & Map (slice 1: backend)
+
+
+**Done:**
+- Table `location_points` (migration 00002), `storage.LocationStore`, `location.Service`, and endpoints `POST /locations` (batch of 1–100 points, idempotent retry) and `GET /locations/partner` (partner's latest point; 404 if none). Points are stored under the active pair's id; unpaired upload → 409.
+- Hourly server-side purge of points older than the pair's `retention_days`.
+- HTTP flow tests (`location_flow_test.go`): share/read, offline batch + retry, validation, auth, unlink, retention.
+
+**Files changed:** `backend/internal/{location,storage,httpapi}`, `backend/cmd/server/main.go`, docs.
+
+**Status:** 🟡 In progress (Android collection, map/distance/old label, address still to do)
+
+**Verification:** `go vet ./...` and `go test ./... -p 1` on `nearly_test`: pass.
+
+**Notes:** no "together"/"on a trip" inference; only raw points are stored.
+
 ## 2026-12-09 — Agent — Phase 1 Pairing & Account (automated flow tests)
 
 **Done:**

@@ -45,6 +45,8 @@ As a partner, I want a way to back up the history and a reminder to do so, so th
 
 Depends on [01](01-pairing-and-account.md) and [02](02-location-and-map.md). Pause in [08](08-privacy-controls.md) leaves a gap in the trail.
 
+- Proposed, not scheduled (spec Decision #53): a thin trail of today's points only, not a second-by-second track.
+
 ## 6. Open Questions
 
 None — answered by the owner (resolved 2026-12-09).

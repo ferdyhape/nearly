@@ -17,11 +17,23 @@ As a partner, I want to see my partner's location on a map, so that I know rough
 - [ ] The location shows when it was last updated (for example "updated 12 minutes ago").
 - [ ] The location shows an accuracy radius.
 - [ ] The distance between the two partners is shown.
-- [ ] The map is based on OpenStreetMap data (resolved 2026-12-09, Decision #41).
+- [ ] The map is based on OpenStreetMap data (resolved 2026-12-09, Decision #41), drawn with MapLibre Native and MapTiler tiles, and shows street and place names.
+- [ ] An "Open in Maps" button opens the partner's point in the maps app on the phone (Android `geo:` intent; OpenStreetMap web link if no maps app exists). Nearly sends nothing itself (resolved 2026-12-10, Decision #50).
 - [ ] The street address of the partner's latest location is shown next to the point, looked up from the exact location (resolved 2026-12-09, Decision #42).
-- [ ] At a marked place the place name is shown; elsewhere the address is shown. `(assumed, confirm)`
+- [x] At a marked place the place name is shown; elsewhere the address is shown. (confirmed 2026-12-09)
 - [ ] A location more than 30 minutes old is labelled as old instead of being presented as current (resolved 2026-12-09, Decision #24; spec Decision #8).
 - [ ] The app does not state "together" or "on a trip" from a single point (spec Decision #8).
+
+**US3 — A map that is clear at a glance** (resolved 2026-12-10, Decisions #51 and #52)
+As a partner, I want the map to be the main screen and show who is where, so that I understand it without reading.
+
+- [ ] After linking, the app opens a full-screen map with one bottom panel; account and permission details are on a separate Connection page.
+- [ ] Each person is shown by their photo, or initials in a coloured circle, with their name.
+- [ ] A dashed line joins the two points with the distance on it.
+- [ ] Tapping a point opens a detail card (name, accuracy, age of position, address when available) and focuses the camera on it.
+- [ ] Buttons focus the map on me, my partner, or both.
+- [ ] The map style follows the phone's light or dark theme.
+- [ ] Proposed, not scheduled (Decision #53): a short note on the map; "meet in the middle"; walking and driving distance estimates from straight-line distance, with no routing.
 
 **US2 — Keep location current without draining the battery**
 As a partner, I want my phone to share location in a power-saving way by default, so that my battery and temperature are not affected.
@@ -39,7 +51,7 @@ As a partner, I want my phone to share location in a power-saving way by default
 - Power-saving by default; precise tracking only in live sessions (see [04](04-live-mode.md)).
 - Update interval in power-saving mode: about every 15 minutes (resolved 2026-12-09, Decision #23).
 - Works on Android 10 and newer.
-- Outside services used by this module: a map tile provider and an address lookup service. The address lookup is called from the backend; the owner chose exact coordinates (no rounding) on 2026-12-09, accepting that the address service receives the partner's exact location. Caching of looked-up addresses and limiting lookups to displayed points are assumed `(assumed, confirm)`.
+- Outside services used by this module: a map tile provider and an address lookup service. The address lookup is called from the backend; the owner chose exact coordinates (no rounding) on 2026-12-09, accepting that the address service receives the partner's exact location. Caching of looked-up addresses and limiting lookups to displayed points are confirmed (2026-12-09).
 
 ## 5. Dependencies
 

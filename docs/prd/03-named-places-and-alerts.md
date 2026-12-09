@@ -40,6 +40,8 @@ As a partner, I want a notification when my partner arrives at or leaves a place
 
 Depends on [01 Pairing](01-pairing-and-account.md) and [02 Location](02-location-and-map.md). Alerts are suppressed while sharing is paused ([08](08-privacy-controls.md)).
 
+- Proposed, not scheduled (spec Decision #53): a "partner is near" notification (below a chosen distance), using system geofences with no new tracking. Arrive and leave alerts already exist in US2.
+
 ## 6. Open Questions
 
 None — answered by the owner (resolved 2026-12-09).

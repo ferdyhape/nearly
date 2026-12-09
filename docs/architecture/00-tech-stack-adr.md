@@ -28,7 +28,7 @@ Constraints imposed by the owner (these are constraints, not options):
 | Location | FusedLocationProvider with a balanced power/accuracy setting, plus the Geofencing API | `PROJECT_BRIEF.md` |
 | Hosting | existing VPS Personal, aaPanel, Nginx | owner, 2026-12-08 |
 | Transport security | HTTPS only; TLS via Cloudflare | owner, 2026-12-08 |
-| Map | OpenStreetMap data with MapLibre and a free tile provider (MapTiler suggested; provider chosen in Phase 1) | owner, 2026-12-09 |
+| Map | OpenStreetMap data with MapLibre Native; MapTiler as tile/style provider (free plan, API key in `local.properties`); "Open in Maps" hands a point to the phone's maps app via `geo:` | owner, 2026-12-09 and 2026-12-10 |
 | Street address | Reverse geocoding from the backend using the exact location (public OpenStreetMap-based service suggested) | owner, 2026-12-09 |
 
 ## Options Considered

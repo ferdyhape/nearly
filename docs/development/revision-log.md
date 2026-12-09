@@ -35,6 +35,48 @@ This file is a chronological INDEX pointing to those changes, not a substitute f
 
 ---
 
+## 2026-12-10 — Richer map, profile, idea backlog (owner-directed)
+
+**Type:** decision
+**Context:** After seeing the full-screen map the owner asked for a line and distance between points, per-person icons, tappable points and a richer main screen, comparable to Love8 and its premium tier. A feature survey of Love8, Life360, Google Location Sharing, Between and Locket was done.
+**Decision:** Spec Decisions #52 and #53. Profile (required name, optional photo, initials fallback) is made after account creation, before the link code (PRD 01 US2). Map gets line, distance label, detail cards, focus buttons, dark style (PRD 02 US3). Photos: 256 px JPEG, server limit 200 KB, stored as files on the VPS, documented only for now. Other ideas are proposals in the PRD of the module that owns the data. "Approximate location" declined. Duplicate check (2026-12-10): low-battery reminder and live-mode speed already exist in PRD 05, and the widget already shows distance, so they were removed or reduced (widget photo only).
+**Docs updated:** spec #52 and #53, PRD 01 US2, PRD 02 US3, proposals in PRD 03, 04, 05, 07, 08.
+
+## 2026-12-10 — Linked screen split: full-screen map, Connection page
+
+**Type:** decision (owner-directed)
+**Context:** Slice 3 stacked the header, map, distance, buttons, permission card, debug and Unlink on one page. The owner asked for the design-principles split (one focal point per screen).
+**Decision:** Once linked, the app opens a full-screen map with one bottom panel (distance, age, Open in Maps, Refresh). A "Connection" pill opens the previous "You're linked" page (permission card, Unlink, debug) with "Back to map". Plain in-memory state, no new navigation dependency. Reload on resume and Refresh only; no new polling.
+
+## 2026-12-10 — Module 02 map: MapLibre Native, MapTiler, "Open in Maps"
+
+**Type:** decision
+**Context:** Starting slice 3 (map). The owner wants a light, cool-running map with street and place names like Google Maps, and asked whether a link could open the point in a maps app to cover OpenStreetMap's thinner place data.
+**Statement/revision:** Owner approved: (1) MapLibre Native as the map library (new dependency) with OpenStreetMap data and MapTiler as the tile/style provider (free plan; API key kept in `local.properties`, never in the repository); (2) an "Open in Maps" button that hands the partner's point to the maps app installed on the phone through the Android `geo:` intent, with an OpenStreetMap web link as fallback when no maps app exists. Nothing is sent by Nearly itself; the coordinates go only to the app the user picks, only when the button is tapped.
+**Decision:** Adopted as stated. Refines spec #41 (provider chosen); adds spec #50. No Google Maps SDK, no analytics, no polling on the map. The map redraws only on interaction or when new data arrives.
+**Documents updated:** [specification.md](../spec/specification.md) (#50), [02-location-and-map.md](../prd/02-location-and-map.md), [00-tech-stack-adr.md](../architecture/00-tech-stack-adr.md), [99-open-questions-and-assumptions.md](../prd/99-open-questions-and-assumptions.md).
+**Code impact:** `android/gradle/libs.versions.toml`, `android/app/build.gradle.kts`, `local.properties` key `nearly.mapKey` (gitignored), new map screen and `GET /locations/partner` client.
+
+---
+
+## 2026-12-09 — Module 02 Android: location, scheduling, queue, permission
+
+**Type:** decision
+**Context:** Slice 2 (power-saving collection) needs new Android dependencies, which require owner approval.
+**Statement/revision:** Owner approved: FusedLocationProvider (`play-services-location`, free to use; needs Google Play services on the phone), WorkManager for the ~15-minute schedule, Room for the offline point queue, and a permission flow that asks "while using the app" first, then "Allow all the time" (background) from an explanation screen.
+**Decision:** Adopted as stated. No analytics/ads SDKs added; the only Google dependency is the location API already named in the ADR.
+**Documents updated:** this log (ADR already lists FusedLocationProvider).
+**Code impact:** `android/gradle/libs.versions.toml`, `android/app/build.gradle.kts`, manifest permissions, new location collection and queue code.
+
+## 2026-12-09 — Module 02: confirmed assumptions and build order
+
+**Type:** decision
+**Context:** Starting Phase 1 module 02 (Location & Map); PRD 02 had three `(assumed, confirm)` items.
+**Statement/revision:** Owner confirmed (1) at a marked place the place name is shown, elsewhere the address; (2) looked-up addresses are cached and looked up only for displayed points; (3) build order: backend store/read of location plus tests, then Android power-saving collection, then map with distance and old label, then address.
+**Decision:** All three adopted as assumed. The "(assumed, confirm)" markers in PRD 02 and the data model are resolved.
+**Documents updated:** [02-location-and-map.md](../prd/02-location-and-map.md), [02-data-model.md](../architecture/02-data-model.md).
+**Code impact:** new backend location store/API (next), then Android.
+
 ## 2026-12-09 — Visual direction: indigo, soft gradient, rounded cards
 
 **Type:** decision

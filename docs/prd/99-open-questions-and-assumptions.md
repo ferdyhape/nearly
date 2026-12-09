@@ -47,4 +47,4 @@
 | # | Module | Question | Why it matters |
 | --- | --- | --- | --- |
 | 34 | 02 | Is the address lookup done from the backend with caching and only for the latest point and displayed stops? Assumed yes `(assumed, confirm)` | The owner chose no rounding; the other limits were part of the recommendation they did not explicitly confirm |
-| 35 | 02 | Which tile provider, and does its free plan fit the use? Chosen in Phase 1 | The free plan has monthly limits `[hunch]` |
+| 35 | 02 | Which tile provider, and does its free plan fit the use? | MapTiler chosen (owner, 2026-12-10; spec #50); whether its free monthly limit fits two users is still to be checked `[hunch]` |
