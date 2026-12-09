@@ -16,14 +16,14 @@ plugins {
 // deferred); point this at your own machine for local testing. Set
 // nearly.baseUrl in local.properties (gitignored, never the repo) to your
 // development machine's LAN IP for a real phone, e.g.
-// nearly.baseUrl=http://192.168.1.23:8080/. Defaults to the Android
+// nearly.baseUrl=http://192.168.1.23:8085/. Defaults to the Android
 // emulator's alias for its host machine.
 val localProperties =
     Properties().apply {
         val file = rootProject.file("local.properties")
         if (file.exists()) load(FileInputStream(file))
     }
-val nearlyBaseUrl: String = localProperties.getProperty("nearly.baseUrl") ?: "http://10.0.2.2:8080/"
+val nearlyBaseUrl: String = localProperties.getProperty("nearly.baseUrl") ?: "http://10.0.2.2:8085/"
 
 android {
     namespace = "com.ferdyhape.nearly"

@@ -9,8 +9,8 @@ func TestLoadDefault(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cfg.Addr != ":8080" {
-		t.Fatalf("Addr = %q, want :8080", cfg.Addr)
+	if cfg.Addr != ":8085" {
+		t.Fatalf("Addr = %q, want :8085", cfg.Addr)
 	}
 }
 

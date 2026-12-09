@@ -10,7 +10,7 @@ import (
 
 // Config holds the settings the server needs to start.
 type Config struct {
-	// Addr is the address the HTTP server listens on, for example ":8080".
+	// Addr is the address the HTTP server listens on, for example ":8085".
 	Addr string
 	// DatabaseURL is the go-sql-driver/mysql DSN for the backend's
 	// database. Always read from the environment; never hold a default or
@@ -22,7 +22,7 @@ type Config struct {
 func Load() (Config, error) {
 	addr := os.Getenv("NEARLY_ADDR")
 	if addr == "" {
-		addr = ":8080"
+		addr = ":8085"
 	}
 	if _, _, err := net.SplitHostPort(addr); err != nil {
 		return Config{}, fmt.Errorf("invalid NEARLY_ADDR %q: %w", addr, err)
