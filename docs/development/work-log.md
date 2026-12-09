@@ -31,6 +31,7 @@ Chronological record of progress: "what was done", not "what was decided" (that 
 **Done:**
 - Design pass on the Pairing screen: keyboard-safe snackbar and scrollable content, skeleton while loading, a "Try again" error state, inline errors under the code and recovery-key fields, busy buttons (no double submit), copy buttons, a local expiry countdown for the link code, and an unlink confirmation sheet.
 - Restyle (owner choice): indigo palette, no dynamic color, soft gradient background, hero icon, pill buttons, flat layout without per-section cards; recovery key shown in 4×4 groups; global theme in `ui/theme/`. Checked at 720×1500 with 1.6× font; dark mode and the other states are not yet verified.
+- Restyle revised (owner reference image): soft plum/orchid palette, white code card with countdown caption, vertically centered content, centered unlink dialog (replaces the bottom sheet), small red Unlink text button.
 - UI text moved to `strings.xml` (English) and `values-in/strings.xml` (Indonesian).
 
 **Files changed (if any):**

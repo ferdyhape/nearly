@@ -2,9 +2,11 @@ package com.ferdyhape.nearly.ui.pairing
 
 import android.content.ClipData
 import android.os.PersistableBundle
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -12,12 +14,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,7 +53,7 @@ private const val IS_SENSITIVE_EXTRA = "android.content.extra.IS_SENSITIVE"
 private const val KEY_GROUP_SIZE = 4
 private const val KEY_GROUPS_PER_LINE = 4
 
-/** Hero icon, title and optional subtitle, centered: the one focal point at the top of a screen. */
+/** The mark, title and optional subtitle, centered: the one focal point at the top of a screen. */
 @Composable
 fun ScreenHeader(
     kind: HeroKind,
@@ -59,7 +61,7 @@ fun ScreenHeader(
     subtitle: String? = null,
 ) {
     Column(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().padding(top = Dimens.GapField),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Dimens.GapHeader),
     ) {
@@ -68,7 +70,7 @@ fun ScreenHeader(
             title,
             style = MaterialTheme.typography.titleLarge,
             textAlign = TextAlign.Center,
-            modifier = Modifier.semantics { heading() },
+            modifier = Modifier.padding(top = Dimens.GapField).semantics { heading() },
         )
         if (subtitle != null) {
             Text(
@@ -112,10 +114,21 @@ fun BusyButton(
     }
     val buttonModifier = modifier.fillMaxWidth().heightIn(min = Dimens.ButtonHeight)
     // While busy the button stays in place but ignores taps (also blocked in the ViewModel).
+    val shape = CircleShape
     if (outlined) {
-        OutlinedButton(onClick, buttonModifier, enabled = enabled && !busy, shape = CircleShape) { content() }
+        FilledTonalButton(
+            onClick,
+            buttonModifier,
+            enabled = enabled && !busy,
+            shape = shape,
+            colors =
+                ButtonDefaults.filledTonalButtonColors(
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                ),
+        ) { content() }
     } else {
-        Button(onClick, buttonModifier, enabled = enabled && !busy, shape = CircleShape) { content() }
+        Button(onClick, buttonModifier, enabled = enabled && !busy, shape = shape) { content() }
     }
 }
 
@@ -123,63 +136,73 @@ fun BusyButton(
 private fun String.groupedForReading(): String =
     chunked(KEY_GROUP_SIZE).chunked(KEY_GROUPS_PER_LINE).joinToString("\n") { it.joinToString(" ") }
 
-/** A code in the display style, selectable, with a copy button; wraps instead of clipping. */
+/** A code as the focal point: white panel with a hairline border, code on top, caption and copy below. */
 @Composable
 fun CodeCard(
     code: String,
     sensitive: Boolean = false,
+    caption: String? = null,
 ) {
-    val clipboard = LocalClipboard.current
-    val scope = rememberCoroutineScope()
-    var copied by remember(code) { mutableStateOf(false) }
-
     Surface(
-        color = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surface,
+        shape = MaterialTheme.shapes.large,
+        border = BorderStroke(Dimens.Hairline, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(Dimens.CardPadding),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(Dimens.GapTight),
+            verticalArrangement = Arrangement.spacedBy(Dimens.GapField),
         ) {
             val shown = if (sensitive) code.groupedForReading() else code
             SelectionContainer {
                 Text(
                     shown,
                     style = if (sensitive) RecoveryKeyTextStyle else CodeTextStyle,
+                    color = MaterialTheme.colorScheme.primary,
                     textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(top = Dimens.GapTight),
                 )
             }
-            TextButton(
-                onClick = {
-                    scope.launch {
-                        val clip = ClipData.newPlainText("code", code)
-                        if (sensitive) {
-                            clip.description.extras = PersistableBundle().apply { putBoolean(IS_SENSITIVE_EXTRA, true) }
-                        }
-                        clipboard.setClipEntry(ClipEntry(clip))
-                        copied = true
-                    }
-                },
-                modifier = Modifier.heightIn(min = Dimens.MinTouch),
-            ) {
-                Text(stringResource(if (copied) R.string.pairing_copied else R.string.pairing_copy))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    caption.orEmpty(),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                )
+                CopyButton(code, sensitive)
             }
         }
     }
 }
 
-/** A small pill for a short status such as the time left on a code. */
 @Composable
-fun StatusChip(text: String) {
-    Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = CircleShape) {
-        Text(
-            text,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSecondaryContainer,
-            modifier = Modifier.padding(horizontal = Dimens.GapField, vertical = Dimens.GapTight),
-        )
+private fun CopyButton(
+    code: String,
+    sensitive: Boolean,
+) {
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
+    var copied by remember(code) { mutableStateOf(false) }
+    FilledTonalButton(
+        onClick = {
+            scope.launch {
+                val clip = ClipData.newPlainText("code", code)
+                if (sensitive) {
+                    clip.description.extras = PersistableBundle().apply { putBoolean(IS_SENSITIVE_EXTRA, true) }
+                }
+                clipboard.setClipEntry(ClipEntry(clip))
+                copied = true
+            }
+        },
+        modifier = Modifier.heightIn(min = Dimens.MinTouch),
+        shape = CircleShape,
+        colors =
+            ButtonDefaults.filledTonalButtonColors(
+                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            ),
+    ) {
+        Text(stringResource(if (copied) R.string.pairing_copied else R.string.pairing_copy))
     }
 }
 

@@ -44,6 +44,15 @@ This file is a chronological INDEX pointing to those changes, not a substitute f
 **Documents updated:** [04-design-system.md](../architecture/04-design-system.md).
 **Code impact:** `ui/theme/*`, `ui/pairing/*` (split into screen, content, components, hero icon), `res/values*/strings.xml` (`pairing_or`).
 
+## 2026-12-09 — Visual direction revised: soft plum/orchid, centered content, dialog
+
+**Type:** decision
+**Context:** The indigo look was still rejected; the owner supplied a reference image (soft plum and orchid on a pale lilac background) and then asked why content hugged the top and why the unlink confirmation came from the bottom.
+**Statement/revision:** Replaces the indigo/gradient entry above. Owner chose: plum primary with orchid accents on a pale petal background (no gradient), pill buttons, a white code panel with a hairline border, content centered vertically, and a centered AlertDialog for unlink confirmation instead of a bottom sheet.
+**Decision:** Palette and tokens in `ui/theme/` updated; the countdown moved into the code card caption (no separate chip); Unlink is a small red text button. No behavior or polling change. A partner name/avatar on the linked screen was proposed but not built: it needs data the backend does not return (would change PRD 01).
+**Documents updated:** [04-design-system.md](../architecture/04-design-system.md).
+**Code impact:** `ui/theme/*`, `ui/pairing/*`.
+
 ## 2026-12-09 — Pairing screen design pass and two UI languages
 
 **Type:** decision

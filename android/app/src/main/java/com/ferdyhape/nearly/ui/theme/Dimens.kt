@@ -16,14 +16,10 @@ object Dimens {
     val SpinnerSize = 18.dp
     val SpinnerStroke = 2.dp
     val ButtonHeight = 56.dp
-    val GapHeader = 12.dp
-    val HeroSize = 80.dp
-    val HeroIconSize = 44.dp
-    val CardElevation = 2.dp
+    val GapHeader = 8.dp
+    val Hairline = 1.dp
+    val HeroIconSize = 112.dp
     val RadiusSmall = 12.dp
     val RadiusMedium = 20.dp
     val RadiusLarge = 28.dp
 }
-
-/** How strongly the brand tint shows at the top of the screen background. */
-const val BACKGROUND_TINT_ALPHA = 0.5f

@@ -14,11 +14,11 @@ The owner has not decided any visual direction. Sections are marked "Not decided
 
 ## 2. Layout
 
-Owner-confirmed 2026-12-09 (implemented on the Pairing screen): faint brand-tinted gradient background; a centered header (icon in a circle, title, optional subtitle); flat sections directly on the background (no per-section cards; cards only for highlighted content such as codes); full-width pill buttons. Other screens: Not decided.
+Owner-confirmed 2026-12-09 (implemented on the Pairing screen): plain pale background; content centered vertically; a centered header (icon in a circle, title, optional subtitle); flat sections directly on the background (cards only for highlighted content such as codes); full-width pill buttons; confirmations are centered dialogs, not bottom sheets. Other screens: Not decided.
 
 ## 3. Visual Tokens
 
-Owner-confirmed 2026-12-09 (implemented): indigo as the single accent, soft neutral base, light and dark following the system, no dynamic color; shapes 12/20/28dp. Values live in `ui/theme/` (`Color.kt`, `Theme.kt`, `Dimens.kt`, `Type.kt`). Fonts beyond the system default: Not decided.
+Owner-confirmed 2026-12-09 (implemented): soft plum primary with orchid accents on a pale petal base (revised after the owner's reference image), light and dark following the system, no dynamic color; shapes 12/20/28dp. Values live in `ui/theme/` (`Color.kt`, `Theme.kt`, `Dimens.kt`, `Type.kt`). Fonts beyond the system default: Not decided.
 
 ## 4. Core Components and Reuse Rules
 

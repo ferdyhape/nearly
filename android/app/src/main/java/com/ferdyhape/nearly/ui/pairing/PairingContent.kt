@@ -13,10 +13,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -68,7 +68,8 @@ fun PairingSkeleton() {
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
     ) {
-        Box(Modifier.size(Dimens.HeroSize).background(MaterialTheme.colorScheme.surfaceVariant, CircleShape))
+        val block = MaterialTheme.colorScheme.surfaceVariant
+        Box(Modifier.size(Dimens.HeroIconSize).background(block, CircleShape))
         SkeletonBar(Dimens.SkeletonTitle, SKELETON_TITLE_WIDTH)
         SkeletonBar(Dimens.SkeletonLine, SKELETON_LINE_WIDTH)
         SectionCard {
@@ -190,10 +191,10 @@ fun NotPairedContent(
     SectionCard {
         if (state.linkCode != null && !expired) {
             Text(stringResource(R.string.pairing_link_your_code), style = MaterialTheme.typography.titleMedium)
-            CodeCard(state.linkCode)
-            secondsLeft?.let {
-                StatusChip(stringResource(R.string.pairing_link_expires_in, formatCountdown(it)))
-            }
+            CodeCard(
+                state.linkCode,
+                caption = secondsLeft?.let { stringResource(R.string.pairing_link_expires_in, formatCountdown(it)) },
+            )
             Text(
                 stringResource(R.string.pairing_link_share_hint),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -254,44 +255,32 @@ fun PairedContent(
         stringResource(R.string.pairing_paired_title),
         stringResource(R.string.pairing_paired_body),
     )
-    SectionCard {
-        BusyButton(
-            text = stringResource(R.string.pairing_unlink),
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+        TextButton(
             onClick = { confirming = true },
-            busy = busy,
-            outlined = true,
-        )
+            enabled = !busy,
+            modifier = Modifier.heightIn(min = Dimens.MinTouch),
+        ) {
+            Text(stringResource(R.string.pairing_unlink), color = MaterialTheme.colorScheme.error)
+        }
     }
 
     if (confirming) {
-        ModalBottomSheet(onDismissRequest = { confirming = false }) {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(Dimens.ScreenPadding),
-                verticalArrangement = Arrangement.spacedBy(Dimens.GapField),
-            ) {
-                Text(
-                    stringResource(R.string.pairing_unlink_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.semantics { heading() },
-                )
-                Text(stringResource(R.string.pairing_unlink_body))
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(Dimens.GapTight),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    TextButton(
-                        onClick = { confirming = false },
-                        modifier = Modifier.heightIn(min = Dimens.MinTouch),
-                    ) { Text(stringResource(R.string.pairing_cancel)) }
-                    Button(
-                        onClick = {
-                            confirming = false
-                            viewModel.unlink()
-                        },
-                        modifier = Modifier.heightIn(min = Dimens.MinTouch),
-                    ) { Text(stringResource(R.string.pairing_unlink)) }
-                }
-            }
-        }
+        AlertDialog(
+            onDismissRequest = { confirming = false },
+            title = { Text(stringResource(R.string.pairing_unlink_title)) },
+            text = { Text(stringResource(R.string.pairing_unlink_body)) },
+            dismissButton = {
+                TextButton(onClick = { confirming = false }) { Text(stringResource(R.string.pairing_cancel)) }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirming = false
+                        viewModel.unlink()
+                    },
+                ) { Text(stringResource(R.string.pairing_unlink), color = MaterialTheme.colorScheme.error) }
+            },
+        )
     }
 }

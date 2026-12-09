@@ -18,6 +18,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -27,7 +28,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.ferdyhape.nearly.R
-import com.ferdyhape.nearly.ui.theme.BACKGROUND_TINT_ALPHA
 import com.ferdyhape.nearly.ui.theme.Dimens
 import kotlinx.coroutines.delay
 import java.time.Instant
@@ -82,12 +82,9 @@ fun PairingScreen(viewModel: PairingViewModel = hiltViewModel()) {
     }
 
     // The keyboard inset is applied to the snackbar and the content so neither is covered.
-    val tint = MaterialTheme.colorScheme.primaryContainer.copy(alpha = BACKGROUND_TINT_ALPHA)
-    val background = MaterialTheme.colorScheme.background
     Scaffold(
-        containerColor = Color.Transparent,
+        containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState, Modifier.imePadding()) },
-        modifier = Modifier.background(Brush.verticalGradient(listOf(tint, background))),
     ) { innerPadding ->
         Column(
             modifier =
@@ -98,7 +95,7 @@ fun PairingScreen(viewModel: PairingViewModel = hiltViewModel()) {
                     .imePadding()
                     .verticalScroll(rememberScrollState())
                     .padding(Dimens.ScreenPadding),
-            verticalArrangement = Arrangement.spacedBy(Dimens.GapField),
+            verticalArrangement = Arrangement.spacedBy(Dimens.GapField, Alignment.CenterVertically),
         ) {
             PairingStateContent(uiState, viewModel, busy, fieldError)
         }
