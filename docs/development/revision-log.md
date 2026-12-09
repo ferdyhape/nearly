@@ -53,6 +53,15 @@ This file is a chronological INDEX pointing to those changes, not a substitute f
 **Documents updated:** [PRD 01](../prd/01-pairing-and-account.md), spec Decision #48.
 **Code impact:** `PairingScreen.kt`, `PairingViewModel.kt` (`checkStillPaired`).
 
+## 2026-12-09 — Polling rule clarified
+
+**Type:** decision
+**Context:** The owner explained what the "no constant polling" rule is meant to cover.
+**Statement/revision:** "proses polling ini diperbolehkan jika memang itu berpotensi untuk kemudahan user, aku melarang polling terus terusan adalah pada menu utama app nya ... sebaiknya hal polling ini selalu ditanyakan ke user/developer/aku".
+**Decision:** The ban covers the main screen (location, widget, sync). Light polling on other screens is allowed while the screen is visible, but must always be asked to the owner first.
+**Documents updated:** [AGENTS.md](../../AGENTS.md) constraint 3, spec Decision #49.
+**Code impact:** none.
+
 ## 2026-12-09 — Pairing & Account schema reworked for F4/F5
 
 **Type:** decision
