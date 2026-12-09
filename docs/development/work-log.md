@@ -40,10 +40,10 @@ Chronological record of progress: "what was done", not "what was decided" (that 
 
 **Status:** 🟡 In progress (Phase 0)
 
-**Verification:** not yet run (needs a CI run on GitHub; Gradle builds from an agent-driven terminal fail locally for an unrelated reason, see the entry above).
+**Verification:** CI ran on pull request #3. Fixed two bugs found there: an unresolved `carthageEnabled` Kotlin DSL property, and an empty-string `NVD_API_KEY` being rejected as an invalid key. The scan itself (`:app:dependencyCheckAnalyze`) still fails: NVD now refuses unauthenticated requests outright (`NvdApiException: Invalid API Key, length of 0`), so a real key is mandatory, not just faster.
 
 **Blockers/notes:**
-- Owner action still open: register a free NVD API key at nvd.nist.gov and add it as the `NVD_API_KEY` GitHub Actions secret. Not required for the scan to work, but speeds it up and avoids NVD rate limiting.
+- 🔴 Blocking: the owner must register a free NVD API key at nvd.nist.gov and set it as the `NVD_API_KEY` GitHub Actions secret (`gh secret set NVD_API_KEY --repo ferdyhape/nearly`) before the Android CI check can pass.
 - Still open in Phase 0: VPS firewall and database user, `nearly.ferdyhape.com` with Cloudflare, FCM project and test push, sample-data approach.
 
 ## 2026-12-09 — Agent — Dev environment moved to Windows
