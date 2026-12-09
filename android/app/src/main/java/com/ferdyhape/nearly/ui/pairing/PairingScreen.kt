@@ -1,0 +1,146 @@
+package com.ferdyhape.nearly.ui.pairing
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+
+/**
+ * The whole Pairing & Account module (F1–F5) as one state-driven screen.
+ * It does not decide what the app shows once paired — that is Location &
+ * Map's screen (PRD 02, not built yet); this screen only decides whether
+ * the user needs to create an account, link, or is already paired.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PairingScreen(viewModel: PairingViewModel = hiltViewModel()) {
+    val uiState by viewModel.uiState.collectAsState()
+    val errorMessage by viewModel.errorMessage.collectAsState()
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(errorMessage) {
+        errorMessage?.let {
+            snackbarHostState.showSnackbar(it)
+            viewModel.dismissError()
+        }
+    }
+
+    Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { innerPadding ->
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            when (val state = uiState) {
+                is PairingUiState.Loading -> Text("Loading…")
+                is PairingUiState.NoAccount -> NoAccountContent(viewModel)
+                is PairingUiState.ShowRecoveryKey -> ShowRecoveryKeyContent(state, viewModel)
+                is PairingUiState.NotPaired -> NotPairedContent(state, viewModel)
+                is PairingUiState.Paired -> PairedContent(state, viewModel)
+            }
+        }
+    }
+}
+
+@Composable
+private fun NoAccountContent(viewModel: PairingViewModel) {
+    var recoveryKeyInput by remember { mutableStateOf("") }
+
+    Text("Welcome to Nearly")
+    Text("Create an account to get started, or restore one on a new phone.")
+    Button(onClick = viewModel::createAccount, modifier = Modifier.fillMaxWidth()) {
+        Text("Create account")
+    }
+    OutlinedTextField(
+        value = recoveryKeyInput,
+        onValueChange = { recoveryKeyInput = it },
+        label = { Text("Recovery key") },
+        modifier = Modifier.fillMaxWidth(),
+    )
+    OutlinedButton(
+        onClick = { viewModel.recoverDevice(recoveryKeyInput) },
+        enabled = recoveryKeyInput.isNotBlank(),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Text("Restore with recovery key")
+    }
+}
+
+@Composable
+private fun ShowRecoveryKeyContent(
+    state: PairingUiState.ShowRecoveryKey,
+    viewModel: PairingViewModel,
+) {
+    Text("Save your recovery key")
+    Text("This is shown only once. Write it down or save it somewhere safe —")
+    Text("it is the only way to restore your account on a new phone.")
+    Text(state.recoveryKey)
+    Button(onClick = viewModel::confirmRecoveryKeySaved, modifier = Modifier.fillMaxWidth()) {
+        Text("I've saved it")
+    }
+}
+
+@Composable
+private fun NotPairedContent(
+    state: PairingUiState.NotPaired,
+    viewModel: PairingViewModel,
+) {
+    var codeInput by remember { mutableStateOf("") }
+
+    Text("Link with your partner")
+    if (state.linkCode != null) {
+        Text("Your code (valid 10 minutes): ${state.linkCode}")
+        Text("Share it with your partner; they enter it below.")
+    } else {
+        Button(onClick = viewModel::createLinkCode, modifier = Modifier.fillMaxWidth()) {
+            Text("Create a code for my partner")
+        }
+    }
+    OutlinedTextField(
+        value = codeInput,
+        onValueChange = { codeInput = it.uppercase() },
+        label = { Text("Partner's code") },
+        modifier = Modifier.fillMaxWidth(),
+    )
+    Button(
+        onClick = { viewModel.redeemLinkCode(codeInput) },
+        enabled = codeInput.isNotBlank(),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Text("Link")
+    }
+}
+
+@Composable
+private fun PairedContent(
+    state: PairingUiState.Paired,
+    viewModel: PairingViewModel,
+) {
+    Text("You're paired", modifier = Modifier.fillMaxWidth())
+    Text("Pair: ${state.pairId}")
+    OutlinedButton(onClick = viewModel::unlink, modifier = Modifier.fillMaxWidth()) {
+        Text("Unlink")
+    }
+}
