@@ -12,6 +12,8 @@ import (
 
 	"github.com/ferdyhape/nearly/backend/internal/config"
 	"github.com/ferdyhape/nearly/backend/internal/httpapi"
+	"github.com/ferdyhape/nearly/backend/internal/pairing"
+	"github.com/ferdyhape/nearly/backend/internal/storage"
 )
 
 func main() {
@@ -20,9 +22,20 @@ func main() {
 		log.Fatalf("config: %v", err)
 	}
 
+	db, err := storage.Open(context.Background(), cfg.DatabaseURL)
+	if err != nil {
+		log.Fatalf("database: %v", err)
+	}
+	defer func() { _ = db.Close() }()
+	if err := storage.Migrate(db); err != nil {
+		log.Fatalf("migrate: %v", err)
+	}
+
+	pairingService := pairing.NewService(storage.NewPairingStore(db))
+
 	srv := &http.Server{
 		Addr:              cfg.Addr,
-		Handler:           httpapi.NewHandler(),
+		Handler:           httpapi.NewHandler(pairingService),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 

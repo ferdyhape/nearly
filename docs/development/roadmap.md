@@ -30,7 +30,7 @@ Phases are ordered by **module dependency**, not by business priority. The relea
 
 **PRD modules:** [01 Pairing & Account](../prd/01-pairing-and-account.md), [02 Location & Map](../prd/02-location-and-map.md), [03 Named Places & Alerts](../prd/03-named-places-and-alerts.md), battery part of [05 Status](../prd/05-status.md).
 
-- [ ] Accounts and pairs: link code (10 minutes, single use), no password, recovery key, data visible only inside the pair.
+- [x] Accounts and pairs: link code (10 minutes, single use), no password, recovery key, data visible only inside the pair (backend F1–F3, 2026-12-09; F4 unlink and F5 move to a new phone not built yet). Local-only so far: developed and tested against a local MySQL database, not yet deployed to the VPS (that part of Phase 0 is deferred, owner's choice 2026-12-09).
 - [ ] Power-saving location collection (about every 15 minutes) with points kept on the phone while offline.
 - [ ] Map showing the partner's location with last-update time, accuracy radius, distance, and an "old" label after 30 minutes.
 - [ ] Shared list of marked places (150 m default area) and arrive/leave detection.

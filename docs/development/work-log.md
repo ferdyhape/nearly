@@ -26,6 +26,31 @@ Chronological record of progress: "what was done", not "what was decided" (that 
 
 ---
 
+## 2026-12-09 — Agent — Phase 1 Pairing & Account (F1–F3, backend)
+
+**Done:**
+- Set up a local MySQL 8 database for development (dedicated `nearly_dev` user/database, not root, not the VPS); owner provided the local root password once to create it.
+- Added `backend/internal/storage`: goose SQL migration creating `users`, `devices`, `pairs`, `link_codes`; `PairingStore` with parameterized queries, including a transactional `RedeemLinkCode` that cannot double-use a code or double-pair a user.
+- Added `backend/internal/pairing`: `Service` for F1 (create account), F2 (create/redeem link code), F3 (read only your own pair); device tokens, link codes, and recovery keys are random, SHA-256-hashed secrets.
+- Added `backend/internal/ratelimit`: per-IP rate limiting on `POST /accounts` and `POST /pairs/links/redeem`.
+- Added `backend/internal/httpapi/pairing.go`: `POST /accounts`, `POST /pairs/links`, `POST /pairs/links/redeem`, `GET /pairs/me`, with bearer-token auth middleware.
+- `backend/internal/config` now requires `DATABASE_URL`; `cmd/server/main.go` opens and migrates the database at startup.
+- Added a `mysql:8.0` CI service container so `internal/pairing`'s database-backed tests run in CI, not just locally.
+- Updated docs: architecture overview (interfaces, code structure), data model (deviations: merged `pair_settings` into `pairs`, `CHAR(36)` ids, new `LINK_CODE` entity), codebase map, roadmap, checklist.
+
+**Files changed:**
+- `backend/internal/storage/` (new), `backend/internal/pairing/` (new), `backend/internal/ratelimit/` (new), `backend/internal/httpapi/pairing.go`, `backend/internal/httpapi/context.go`, `backend/internal/httpapi/server.go` + test, `backend/internal/config/config.go` + test, `backend/cmd/server/main.go`, `backend/go.mod`, `.github/workflows/ci.yml`.
+- `docs/architecture/01-architecture-overview.md`, `docs/architecture/02-data-model.md`, `docs/development/codebase-map.md`, `docs/development/roadmap.md`, `docs/development/checklist.md`, `docs/development/revision-log.md`.
+
+**Status:** 🟡 In progress (Phase 1, 01 Pairing & Account)
+
+**Verification:** `gofmt -l .`, `go vet ./...`, `go test ./...` all pass locally against the local test database (`nearly_test`), including the full create-account → link-code → redeem → shared pair flow and its rejection cases (reused code, self-pairing, already paired, unknown code). Also smoke-tested by running the real server and calling every endpoint with `curl`/`Invoke-RestMethod`, confirming `/pairs/me` requires auth and only shows the caller's own pair. Not yet run in CI (not pushed yet).
+
+**Blockers/notes:**
+- F4 (unlink) and F5 (move to a new phone via the recovery key) are not built; F4 needs an owner decision first (can a user re-pair after unlinking? — not in the PRD or open-questions log).
+- No Android UI yet for this module.
+- VPS/Cloudflare/FCM Phase 0 items remain deferred (owner's choice, see the revision log); this module was built and tested only against a local database.
+
 ## 2026-12-09 — Agent — Phase 0 Setup (Android dependency vulnerability scan)
 
 **Done:**

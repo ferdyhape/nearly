@@ -5,12 +5,30 @@ package httpapi
 import (
 	"encoding/json"
 	"net/http"
+
+	"github.com/ferdyhape/nearly/backend/internal/pairing"
+	"github.com/ferdyhape/nearly/backend/internal/ratelimit"
 )
 
-// NewHandler returns the HTTP handler for the backend.
-func NewHandler() http.Handler {
+// NewHandler returns the HTTP handler for the backend. pairingService is
+// nil in tests that only exercise /healthz.
+func NewHandler(pairingService *pairing.Service) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", healthz)
+
+	if pairingService != nil {
+		h := &pairingHandlers{service: pairingService}
+		// Guessable secrets (a link code, eventually a recovery key) are
+		// rate limited per the engineering standards.
+		guessLimiter := ratelimit.New(1, 5)
+
+		mux.HandleFunc("POST /accounts", guessLimiter.Middleware(http.HandlerFunc(h.createAccount)).ServeHTTP)
+		mux.HandleFunc("POST /pairs/links", h.requireAuth(h.createLinkCode))
+		mux.HandleFunc("POST /pairs/links/redeem",
+			guessLimiter.Middleware(http.HandlerFunc(h.requireAuth(h.redeemLinkCode))).ServeHTTP)
+		mux.HandleFunc("GET /pairs/me", h.requireAuth(h.getPair))
+	}
+
 	return mux
 }
 

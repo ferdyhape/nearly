@@ -35,6 +35,24 @@ This file is a chronological INDEX pointing to those changes, not a substitute f
 
 ---
 
+## 2026-12-09 — Pairing & Account (PRD 01) schema and API designed
+
+**Type:** decision
+**Context:** Implementing F1–F3 of PRD 01. [01-architecture-overview.md](../architecture/01-architecture-overview.md) said the request/response shapes were "not decided yet", and [02-data-model.md](../architecture/02-data-model.md)'s entities were only a proposal (no PAIR_SETTINGS detail, no code/token storage).
+**Statement/revision:** Designed and built: `POST /accounts` (create account, F1), `POST /pairs/links` + `POST /pairs/links/redeem` (link by code, F2), `GET /pairs/me` (a user can only read their own pair, F3). Device token, link code, and recovery key are all high-entropy random secrets, stored as a SHA-256 hash (not bcrypt — that is for user-chosen passwords, which these are not). `pair_settings` was merged into `pairs.retention_days` rather than kept as a separate 1:1 table. User/device/pair ids are `CHAR(36)` UUID strings, not `BINARY(16)`. F4 (unlink) and F5 (move to a new phone via the recovery key) were left out of this change — F4 raises an undecided question (can a user who unlinks pair with someone new?) that is not in the PRD or open-questions log, and F5 is a separable, self-contained addition; both are better as a focused follow-up than folded into an already-large first slice.
+**Decision:** Proceed as above; ask the owner about re-pairing-after-unlink when F4 is built, rather than guessing now.
+**Documents updated:** [01-architecture-overview.md](../architecture/01-architecture-overview.md), [02-data-model.md](../architecture/02-data-model.md), [codebase-map.md](codebase-map.md), [roadmap.md](roadmap.md), [checklist.md](checklist.md).
+**Code impact:** `backend/internal/storage` (migration + `PairingStore`), `backend/internal/pairing` (`Service`), `backend/internal/ratelimit`, `backend/internal/httpapi/pairing.go`, `backend/internal/config`, `backend/cmd/server/main.go`.
+
+## 2026-12-09 — VPS deployment deferred; develop against a local database
+
+**Type:** scope change
+**Context:** Phase 0's remaining items (VPS firewall/database user, `nearly.ferdyhape.com`/Cloudflare, FCM) all need the owner's server/account access and were blocking further backend work.
+**Statement/revision:** The owner chose to skip the VPS/Cloudflare/FCM setup for now and develop against a local MySQL 8 database instead, so backend modules (starting with Pairing & Account) can proceed without waiting on server access.
+**Decision:** Phase 0's VPS/Cloudflare/FCM tasks stay open and deferred, not abandoned. Phase 1 backend work proceeds locally in the meantime. `backend/.env` (gitignored) holds the local `DATABASE_URL`; a dedicated `nearly_dev` MySQL user and database were created on the development machine (never the shared root account, never the production VPS).
+**Documents updated:** [roadmap.md](roadmap.md), [checklist.md](checklist.md).
+**Code impact:** none directly; enables the Pairing & Account work below.
+
 ## 2026-12-09 — Sample/test data approach decided
 
 **Type:** decision

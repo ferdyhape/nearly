@@ -13,25 +13,25 @@ Structured data lives in the MySQL-compatible database on the VPS. Points that h
 ```mermaid
 erDiagram
     USER ||--o{ DEVICE : has
+    USER ||--o| LINK_CODE : creates
     PAIR ||--|{ USER : "links exactly two"
     PAIR ||--o{ PLACE : shares
     USER ||--o{ LOCATION_POINT : produces
     USER ||--o{ STATUS_SNAPSHOT : produces
     USER ||--o| PAUSE : "may have"
-    PAIR ||--|| PAIR_SETTINGS : has
 ```
 
-Not drawn: how a user signs in and how a pair is created, because those are still open ([PRD 01](../prd/01-pairing-and-account.md)).
+Built so far (Pairing & Account, PRD 01): USER, DEVICE, PAIR, LINK_CODE, in `backend/internal/storage/migrations/00001_pairing_and_account.sql`. Everything else below is still only a proposal.
 
 ## 3. Details per Entity
 
-**USER** — one partner. Belongs to exactly one pair. `(assumed, confirm)` fields such as display name; sign-in data depends on the open sign-in question.
+**USER** — one partner. `id` (`CHAR(36)` UUID, not `BINARY(16)` — simpler to read and debug for a two-row table; deviation from the original proposal), `recovery_key_hash` (SHA-256 of the recovery key: high-entropy and random, not a user-chosen password, so a fast deterministic hash is appropriate, unlike a password hash), `pair_id` (nullable until linked). No display name or other profile field exists; none is required by PRD 01.
 
-**DEVICE** — a phone of a user, holding the push token needed to reach it. `(assumed, confirm)` a user may have more than one device (for example after replacing a phone).
+**DEVICE** — a phone of a user. `id`, `user_id`, `token_hash` (SHA-256 of the bearer token every authenticated request presents), `push_token` (nullable; set once FCM is wired up), `last_seen_at`. A user may have more than one device (confirmed by building it this way: nothing makes `user_id` unique on `devices`).
 
-**PAIR** — links exactly two users (spec Decision #10, `(assumed, confirm)`).
+**LINK_CODE** — a short-lived, single-use code a user creates for their partner to redeem (F2). Not in the original proposal; added because the 6-character code needs somewhere to live, with an expiry and a used/unused state. `code_hash` (SHA-256; same reasoning as device tokens), `user_id` (the creator), `expires_at` (created + 10 minutes, spec Decision #37), `used_at` (nullable).
 
-**PAIR_SETTINGS** — settings shared by both partners. Holds the retention setting: default 30 days, maximum 6 months (spec Decisions #4, #15, #16).
+**PAIR** — links exactly two users (spec Decision #10). `id`, `retention_days` (default 30; spec Decisions #4, #15, #16), `unlinked_at` (nullable; set when the pair is unlinked — F4, not yet built). The retention setting lives directly on `pairs` rather than a separate PAIR_SETTINGS table, since it is the only pair-wide setting so far and a 1:1 table would only add a join (deviation from the original proposal; revisit if more pair-wide settings are added).
 
 **PLACE** — a named place with a location and an area. One shared list per pair; either partner can edit (spec Decision #12).
 
