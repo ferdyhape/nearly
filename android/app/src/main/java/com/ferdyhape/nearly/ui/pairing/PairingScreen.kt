@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedButton
@@ -21,6 +22,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -30,6 +32,10 @@ import kotlinx.coroutines.delay
 import java.time.Instant
 
 private const val LINK_POLL_INTERVAL_MS = 3_000L
+
+// Must match the backend's link code (6 characters, Crockford-style alphabet).
+private const val LINK_CODE_LENGTH = 6
+private const val LINK_CODE_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
 
 /**
  * The whole Pairing & Account module (F1–F5) as one state-driven screen.
@@ -152,13 +158,15 @@ private fun NotPairedContent(
     }
     OutlinedTextField(
         value = codeInput,
-        onValueChange = { codeInput = it.uppercase() },
+        onValueChange = { codeInput = it.uppercase().filter { c -> c in LINK_CODE_ALPHABET }.take(LINK_CODE_LENGTH) },
         label = { Text("Partner's code") },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
         modifier = Modifier.fillMaxWidth(),
     )
     Button(
         onClick = { viewModel.redeemLinkCode(codeInput) },
-        enabled = codeInput.isNotBlank(),
+        enabled = codeInput.length == LINK_CODE_LENGTH,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Text("Link")
