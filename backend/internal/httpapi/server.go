@@ -5,12 +5,40 @@ package httpapi
 import (
 	"encoding/json"
 	"net/http"
+
+	"github.com/ferdyhape/nearly/backend/internal/location"
+	"github.com/ferdyhape/nearly/backend/internal/pairing"
+	"github.com/ferdyhape/nearly/backend/internal/ratelimit"
 )
 
-// NewHandler returns the HTTP handler for the backend.
-func NewHandler() http.Handler {
+// NewHandler returns the HTTP handler for the backend. pairingService is
+// nil in tests that only exercise /healthz.
+func NewHandler(pairingService *pairing.Service, locationService *location.Service) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", healthz)
+
+	if pairingService != nil {
+		h := &pairingHandlers{service: pairingService}
+		// Guessable secrets (a link code, eventually a recovery key) are
+		// rate limited per the engineering standards.
+		guessLimiter := ratelimit.New(1, 5)
+
+		mux.HandleFunc("POST /accounts", guessLimiter.Middleware(http.HandlerFunc(h.createAccount)).ServeHTTP)
+		mux.HandleFunc("POST /pairs/links", h.requireAuth(h.createLinkCode))
+		mux.HandleFunc("POST /pairs/links/redeem",
+			guessLimiter.Middleware(http.HandlerFunc(h.requireAuth(h.redeemLinkCode))).ServeHTTP)
+		mux.HandleFunc("GET /pairs/me", h.requireAuth(h.getPair))
+		mux.HandleFunc("DELETE /pairs/me", h.requireAuth(h.unlinkPair))
+		mux.HandleFunc("POST /devices/recovery",
+			guessLimiter.Middleware(http.HandlerFunc(h.recoverDevice)).ServeHTTP)
+
+		if locationService != nil {
+			l := &locationHandlers{service: locationService}
+			mux.HandleFunc("POST /locations", h.requireAuth(l.record))
+			mux.HandleFunc("GET /locations/partner", h.requireAuth(l.partner))
+		}
+	}
+
 	return mux
 }
 

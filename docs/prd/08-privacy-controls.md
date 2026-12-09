@@ -40,6 +40,9 @@ As a partner, I want to delete my data, so that it does not remain stored.
 
 Depends on [01](01-pairing-and-account.md). Affects [02](02-location-and-map.md), [03](03-named-places-and-alerts.md), [04](04-live-mode.md), [05](05-status.md), [06](06-history.md), [07](07-widget.md).
 
+
+- Proposed, not scheduled (spec Decision #53): export my own data (profile and my location points) as a file.
+
 ## 6. Open Questions
 
 None — answered by the owner (resolved 2026-12-09).

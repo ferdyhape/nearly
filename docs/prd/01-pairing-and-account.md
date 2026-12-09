@@ -18,8 +18,20 @@ As a partner, I want to link my account with my partner's, so that we see each o
 - [ ] A person outside the pair can never see the pair's data.
 - [ ] Both partners have equal rights after linking (resolved 2026-12-08: no roles).
 - [ ] One partner creates a 6-character code and the other enters it to link; the code is valid for 10 minutes and single use (resolved 2026-12-09, Decisions #21 and #37).
+- [ ] While the creator's code screen is visible, the app checks every ~3 seconds whether the partner has redeemed the code and then shows "paired" by itself; it stops when the screen is hidden or the code expires (resolved 2026-12-09, Decision #47).
+- [ ] While the paired screen is visible, the app checks every ~3 seconds whether the partner has unlinked and then returns to the link screen by itself; it stops when the screen is hidden (resolved 2026-12-09, Decision #48).
 - [ ] There is no password; at first setup the app gives a recovery key that restores the account on a new phone (resolved 2026-12-09, Decision #22).
 - [ ] When a pair is unlinked, its data is kept until the retention period ends, and both former partners can still read it until then (resolved 2026-12-09, Decisions #32 and #36).
+
+**US2 — Have a profile** (resolved 2026-12-10, Decision #52)
+As a partner, I want a name and photo, so that my partner recognises me on the map.
+
+- [ ] After creating the account and before the link code step, the app asks for a name (required, max 30 characters) and an optional photo.
+- [ ] The photo is chosen with the system photo picker (no extra permission), resized on the phone to 256 px JPEG, and replaces any earlier photo.
+- [ ] The server refuses a photo above 200 KB and any file that is not JPEG. Only the pair can read it.
+- [ ] Without a photo, the initials of the name are shown in a coloured circle.
+- [ ] Name and photo can be changed later on the Connection page.
+- [ ] Photo storage on the VPS (writable folder, size limit at the web server) is prepared in documents only; the server is not touched without asking (hard constraint #10).
 
 ## 3. Functional Requirements
 
@@ -37,7 +49,7 @@ Every other module depends on this one: [02](02-location-and-map.md), [03](03-na
 
 ## 6. Open Questions
 
-None — answered by the owner (resolved 2026-12-09).
+None — answered by the owner (resolved 2026-12-09). Including: after unlink, either former partner can link with someone new right away (spec Decision #46).
 
 ## Assumptions and gaps
 

@@ -1,3 +1,65 @@
-<resources>
+﻿<resources>
     <string name="app_name">Nearly</string>
+
+    <string name="pairing_loading">Loading</string>
+    <string name="pairing_load_failed_title">Couldn\'t load your account</string>
+    <string name="pairing_load_failed_body">Check your connection, then try again.</string>
+    <string name="pairing_retry">Try again</string>
+    <string name="pairing_copy">Copy</string>
+    <string name="pairing_copied">Copied</string>
+    <string name="pairing_cancel">Cancel</string>
+
+    <string name="pairing_welcome_title">Welcome to Nearly</string>
+    <string name="pairing_welcome_body">Create an account to get started, or restore one on a new phone.</string>
+    <string name="pairing_create_account">Create account</string>
+    <string name="pairing_recovery_key_label">Recovery key</string>
+    <string name="pairing_restore">Restore with recovery key</string>
+
+    <string name="pairing_save_key_title">Save your recovery key</string>
+    <string name="pairing_save_key_body">Shown only once. Write it down or save it somewhere safe. It is the only way to restore your account on a new phone.</string>
+    <string name="pairing_saved_it">I\'ve saved it</string>
+
+    <string name="pairing_link_title">Link with your partner</string>
+    <string name="pairing_link_create_code">Create a code for my partner</string>
+    <string name="pairing_link_your_code">Your code</string>
+    <string name="pairing_link_share_hint">Share it with your partner, who enters it below.</string>
+    <string name="pairing_link_expires_in">Valid for %1$s more</string>
+    <string name="pairing_link_expired">This code has expired.</string>
+    <string name="pairing_link_new_code">Create a new code</string>
+    <string name="pairing_partner_code_label">Partner\'s code</string>
+    <string name="pairing_link_button">Link</string>
+
+    <string name="pairing_paired_title">You\'re linked</string>
+    <string name="pairing_unlink">Unlink</string>
+    <string name="pairing_unlink_title">Unlink from your partner?</string>
+    <string name="pairing_unlink_body">You will stop seeing each other. Shared data is kept until the retention period ends, and either of you can link with someone new right away.</string>
+
+    <string name="pairing_error_invalid_code">That code is invalid, expired, or already used.</string>
+    <string name="pairing_error_already_paired">One of you is already linked.</string>
+    <string name="pairing_error_recovery_key">That recovery key isn\'t recognized. Check how it was written.</string>
+    <string name="pairing_error_unauthorized">This device is no longer recognized.</string>
+    <string name="pairing_error_server">Something went wrong on the server. Try again in a moment.</string>
+    <string name="pairing_error_network">Couldn\'t reach the server. Check your connection and try again.</string>
+    <string name="pairing_or">or</string>
+    <string name="location_none_body">To show where you are to your partner, Nearly needs access to your location.</string>
+    <string name="location_none_action">Allow location</string>
+    <string name="location_background_action">Allow all the time</string>
+    <string name="location_sharing">Your partner can see where you are.</string>
+
+    <string name="map_empty">Your partner hasn\'t shared a location yet.</string>
+    <string name="map_load_failed">Couldn\'t load your partner\'s location.</string>
+    <string name="map_key_missing">The map needs a MapTiler key (nearly.mapKey in local.properties).</string>
+    <string name="map_distance_unknown">Distance unknown</string>
+    <string name="map_distance_m">%1$d m apart</string>
+    <string name="map_distance_km">%1$s km apart</string>
+    <string name="map_updated_just_now">Updated just now</string>
+    <string name="map_updated_minutes">Updated %1$d min ago</string>
+    <string name="map_updated_hours">Updated %1$d h ago</string>
+    <string name="map_old_position">Old position</string>
+    <string name="map_partner_label">Partner</string>
+    <string name="map_open_in_maps">Open in Maps</string>
+    <string name="map_refresh">Refresh</string>
+    <string name="map_connection">Connection</string>
+    <string name="map_back">Back to map</string>
 </resources>
+

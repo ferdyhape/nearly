@@ -32,6 +32,10 @@ As a partner, I want a home-screen widget, so that I see my partner's distance, 
 
 Depends on [02](02-location-and-map.md) and [05 Status](05-status.md). Shows "paused" while sharing is paused ([08](08-privacy-controls.md)).
 
+- Proposed, not scheduled (spec Decision #53): show the partner's photo on the widget (distance, status and battery already exist).
+
+- Proposed, not scheduled (spec Decision #53): a one-tap SOS widget that triggers the SOS in [04](04-live-mode.md).
+
 ## 6. Open Questions
 
 None — answered by the owner (resolved 2026-12-09).

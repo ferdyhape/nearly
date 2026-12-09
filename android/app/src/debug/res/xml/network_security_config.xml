@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Debug builds only: allows plain HTTP to the local development backend
+    (BASE_URL in build.gradle.kts). The real backend is HTTPS-only (spec);
+    this file is not part of the release build.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

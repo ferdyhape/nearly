@@ -1,0 +1,65 @@
+﻿<resources>
+    <string name="app_name">Nearly</string>
+
+    <string name="pairing_loading">Memuat</string>
+    <string name="pairing_load_failed_title">Akunmu belum bisa dimuat</string>
+    <string name="pairing_load_failed_body">Periksa koneksi, lalu coba lagi.</string>
+    <string name="pairing_retry">Coba lagi</string>
+    <string name="pairing_copy">Salin</string>
+    <string name="pairing_copied">Tersalin</string>
+    <string name="pairing_cancel">Batal</string>
+
+    <string name="pairing_welcome_title">Selamat datang di Nearly</string>
+    <string name="pairing_welcome_body">Buat akun untuk mulai, atau pulihkan akun di ponsel baru.</string>
+    <string name="pairing_create_account">Buat akun</string>
+    <string name="pairing_recovery_key_label">Kunci pemulihan</string>
+    <string name="pairing_restore">Pulihkan dengan kunci pemulihan</string>
+
+    <string name="pairing_save_key_title">Simpan kunci pemulihanmu</string>
+    <string name="pairing_save_key_body">Hanya ditampilkan sekali. Catat atau simpan di tempat aman. Ini satu-satunya cara memulihkan akunmu di ponsel baru.</string>
+    <string name="pairing_saved_it">Sudah kusimpan</string>
+
+    <string name="pairing_link_title">Tautkan dengan pasanganmu</string>
+    <string name="pairing_link_create_code">Buat kode untuk pasanganku</string>
+    <string name="pairing_link_your_code">Kodemu</string>
+    <string name="pairing_link_share_hint">Bagikan ke pasanganmu, lalu dia memasukkannya di bawah.</string>
+    <string name="pairing_link_expires_in">Berlaku %1$s lagi</string>
+    <string name="pairing_link_expired">Kode ini sudah kedaluwarsa.</string>
+    <string name="pairing_link_new_code">Buat kode baru</string>
+    <string name="pairing_partner_code_label">Kode dari pasanganmu</string>
+    <string name="pairing_link_button">Tautkan</string>
+
+    <string name="pairing_paired_title">Kalian sudah tertaut</string>
+    <string name="pairing_unlink">Putuskan tautan</string>
+    <string name="pairing_unlink_title">Putuskan tautan dengan pasanganmu?</string>
+    <string name="pairing_unlink_body">Kalian tidak lagi saling melihat. Data bersama tetap tersimpan sampai masa simpan berakhir, dan kalian bisa langsung menautkan akun baru.</string>
+
+    <string name="pairing_error_invalid_code">Kode ini tidak valid, sudah kedaluwarsa, atau sudah dipakai.</string>
+    <string name="pairing_error_already_paired">Salah satu dari kalian sudah tertaut.</string>
+    <string name="pairing_error_recovery_key">Kunci pemulihan ini tidak dikenali. Periksa lagi penulisannya.</string>
+    <string name="pairing_error_unauthorized">Perangkat ini tidak lagi dikenali.</string>
+    <string name="pairing_error_server">Terjadi masalah di server. Coba lagi sebentar lagi.</string>
+    <string name="pairing_error_network">Tidak bisa menjangkau server. Periksa koneksi, lalu coba lagi.</string>
+    <string name="pairing_or">atau</string>
+    <string name="location_none_body">Agar lokasimu tampil untuk pasangan, Nearly perlu akses ke lokasi.</string>
+    <string name="location_none_action">Izinkan lokasi</string>
+    <string name="location_background_action">Selalu izinkan</string>
+    <string name="location_sharing">Pasanganmu bisa melihat posisimu.</string>
+
+    <string name="map_empty">Pasanganmu belum membagikan lokasi.</string>
+    <string name="map_load_failed">Tidak bisa memuat lokasi pasanganmu.</string>
+    <string name="map_key_missing">Peta butuh kunci MapTiler (nearly.mapKey di local.properties).</string>
+    <string name="map_distance_unknown">Jarak belum diketahui</string>
+    <string name="map_distance_m">Berjarak %1$d m</string>
+    <string name="map_distance_km">Berjarak %1$s km</string>
+    <string name="map_updated_just_now">Diperbarui baru saja</string>
+    <string name="map_updated_minutes">Diperbarui %1$d menit lalu</string>
+    <string name="map_updated_hours">Diperbarui %1$d jam lalu</string>
+    <string name="map_old_position">Posisi lama</string>
+    <string name="map_partner_label">Pasangan</string>
+    <string name="map_open_in_maps">Buka di Maps</string>
+    <string name="map_refresh">Segarkan</string>
+    <string name="map_connection">Koneksi</string>
+    <string name="map_back">Kembali ke peta</string>
+</resources>
+

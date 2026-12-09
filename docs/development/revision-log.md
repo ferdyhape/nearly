@@ -35,6 +35,156 @@ This file is a chronological INDEX pointing to those changes, not a substitute f
 
 ---
 
+## 2026-12-10 — Richer map, profile, idea backlog (owner-directed)
+
+**Type:** decision
+**Context:** After seeing the full-screen map the owner asked for a line and distance between points, per-person icons, tappable points and a richer main screen, comparable to Love8 and its premium tier. A feature survey of Love8, Life360, Google Location Sharing, Between and Locket was done.
+**Decision:** Spec Decisions #52 and #53. Profile (required name, optional photo, initials fallback) is made after account creation, before the link code (PRD 01 US2). Map gets line, distance label, detail cards, focus buttons, dark style (PRD 02 US3). Photos: 256 px JPEG, server limit 200 KB, stored as files on the VPS, documented only for now. Other ideas are proposals in the PRD of the module that owns the data. "Approximate location" declined. Duplicate check (2026-12-10): low-battery reminder and live-mode speed already exist in PRD 05, and the widget already shows distance, so they were removed or reduced (widget photo only).
+**Docs updated:** spec #52 and #53, PRD 01 US2, PRD 02 US3, proposals in PRD 03, 04, 05, 07, 08.
+
+## 2026-12-10 — Linked screen split: full-screen map, Connection page
+
+**Type:** decision (owner-directed)
+**Context:** Slice 3 stacked the header, map, distance, buttons, permission card, debug and Unlink on one page. The owner asked for the design-principles split (one focal point per screen).
+**Decision:** Once linked, the app opens a full-screen map with one bottom panel (distance, age, Open in Maps, Refresh). A "Connection" pill opens the previous "You're linked" page (permission card, Unlink, debug) with "Back to map". Plain in-memory state, no new navigation dependency. Reload on resume and Refresh only; no new polling.
+
+## 2026-12-10 — Module 02 map: MapLibre Native, MapTiler, "Open in Maps"
+
+**Type:** decision
+**Context:** Starting slice 3 (map). The owner wants a light, cool-running map with street and place names like Google Maps, and asked whether a link could open the point in a maps app to cover OpenStreetMap's thinner place data.
+**Statement/revision:** Owner approved: (1) MapLibre Native as the map library (new dependency) with OpenStreetMap data and MapTiler as the tile/style provider (free plan; API key kept in `local.properties`, never in the repository); (2) an "Open in Maps" button that hands the partner's point to the maps app installed on the phone through the Android `geo:` intent, with an OpenStreetMap web link as fallback when no maps app exists. Nothing is sent by Nearly itself; the coordinates go only to the app the user picks, only when the button is tapped.
+**Decision:** Adopted as stated. Refines spec #41 (provider chosen); adds spec #50. No Google Maps SDK, no analytics, no polling on the map. The map redraws only on interaction or when new data arrives.
+**Documents updated:** [specification.md](../spec/specification.md) (#50), [02-location-and-map.md](../prd/02-location-and-map.md), [00-tech-stack-adr.md](../architecture/00-tech-stack-adr.md), [99-open-questions-and-assumptions.md](../prd/99-open-questions-and-assumptions.md).
+**Code impact:** `android/gradle/libs.versions.toml`, `android/app/build.gradle.kts`, `local.properties` key `nearly.mapKey` (gitignored), new map screen and `GET /locations/partner` client.
+
+---
+
+## 2026-12-09 — Module 02 Android: location, scheduling, queue, permission
+
+**Type:** decision
+**Context:** Slice 2 (power-saving collection) needs new Android dependencies, which require owner approval.
+**Statement/revision:** Owner approved: FusedLocationProvider (`play-services-location`, free to use; needs Google Play services on the phone), WorkManager for the ~15-minute schedule, Room for the offline point queue, and a permission flow that asks "while using the app" first, then "Allow all the time" (background) from an explanation screen.
+**Decision:** Adopted as stated. No analytics/ads SDKs added; the only Google dependency is the location API already named in the ADR.
+**Documents updated:** this log (ADR already lists FusedLocationProvider).
+**Code impact:** `android/gradle/libs.versions.toml`, `android/app/build.gradle.kts`, manifest permissions, new location collection and queue code.
+
+## 2026-12-09 — Module 02: confirmed assumptions and build order
+
+**Type:** decision
+**Context:** Starting Phase 1 module 02 (Location & Map); PRD 02 had three `(assumed, confirm)` items.
+**Statement/revision:** Owner confirmed (1) at a marked place the place name is shown, elsewhere the address; (2) looked-up addresses are cached and looked up only for displayed points; (3) build order: backend store/read of location plus tests, then Android power-saving collection, then map with distance and old label, then address.
+**Decision:** All three adopted as assumed. The "(assumed, confirm)" markers in PRD 02 and the data model are resolved.
+**Documents updated:** [02-location-and-map.md](../prd/02-location-and-map.md), [02-data-model.md](../architecture/02-data-model.md).
+**Code impact:** new backend location store/API (next), then Android.
+
+## 2026-12-09 — Visual direction: indigo, soft gradient, rounded cards
+
+**Type:** decision
+**Context:** The Pairing screen looked plain white; the owner asked for a more modern but still simple look.
+**Statement/revision:** Owner chose: indigo as the one accent color, "soft" style (faint gradient background, icon in a circle, flat layout with no per-section cards; only the code display is a card), no dynamic color, and a global theme that other screens will reuse.
+**Decision:** Fixed brand palette (light and dark, following the system) in `ui/theme/Color.kt` and `Theme.kt`; shapes 12/20/28dp; pill buttons 56dp high; a centered header (icon, title, subtitle) on each screen. Split cards looked like a web dashboard on mobile, so sections sit directly on the background. Dynamic color is turned off.
+**Documents updated:** [04-design-system.md](../architecture/04-design-system.md).
+**Code impact:** `ui/theme/*`, `ui/pairing/*` (split into screen, content, components, hero icon), `res/values*/strings.xml` (`pairing_or`).
+
+## 2026-12-09 — Visual direction revised: soft plum/orchid, centered content, dialog
+
+**Type:** decision
+**Context:** The indigo look was still rejected; the owner supplied a reference image (soft plum and orchid on a pale lilac background) and then asked why content hugged the top and why the unlink confirmation came from the bottom.
+**Statement/revision:** Replaces the indigo/gradient entry above. Owner chose: plum primary with orchid accents on a pale petal background (no gradient), pill buttons, a white code panel with a hairline border, content centered vertically, and a centered AlertDialog for unlink confirmation instead of a bottom sheet.
+**Decision:** Palette and tokens in `ui/theme/` updated; the countdown moved into the code card caption (no separate chip); Unlink is a small red text button. No behavior or polling change. A partner name/avatar on the linked screen was proposed but not built: it needs data the backend does not return (would change PRD 01).
+**Documents updated:** [04-design-system.md](../architecture/04-design-system.md).
+**Code impact:** `ui/theme/*`, `ui/pairing/*`.
+
+## 2026-12-09 — Pairing screen design pass and two UI languages
+
+**Type:** decision
+**Context:** The owner asked for a design pass on the Pairing screen; the design system document is still "Not decided".
+**Statement/revision:** Owner chose: apply all findings, UI in both English and Indonesian ("dual bahasa"), and show a local expiry countdown.
+**Decision:** Use Material theme roles with no new colors (visual direction stays undecided); UI text goes through `strings.xml` with `values-in` for Indonesian. The countdown is local only (no polling change). Unlinking asks for confirmation. The raw pair id is no longer shown.
+**Documents updated:** [04-design-system.md](../architecture/04-design-system.md) §5.
+**Code impact:** `ui/pairing/*`, `ui/theme/Dimens.kt`, `ui/theme/Type.kt`, `res/values*/strings.xml`.
+
+## 2026-12-09 — Auto-update of the link-code screen
+
+**Type:** decision
+**Context:** Manual emulator test: after the partner redeemed the code, the creator's screen stayed on "Link with your partner" until the app was reopened. The owner asked for it to update by itself.
+**Statement/revision:** "seharusnya itu otomatis ... toh itu kan tidak memakan banyak resource saat di layar itu". Owner chose: light polling only while the code screen is visible.
+**Decision:** Poll `GET /pairs/me` every ~3 s only while the code screen is visible (app in foreground) and the code is valid; stop on background or expiry. Narrow exception to Decisions #6/#30.
+**Documents updated:** [PRD 01](../prd/01-pairing-and-account.md), spec Decision #47.
+**Code impact:** `PairingScreen.kt`, `PairingViewModel.kt` (`checkRedeemed`).
+
+## 2026-12-09 — Auto-update of the paired screen after the partner unlinks
+
+**Type:** decision
+**Context:** Manual emulator test 1 (unlink): B unlinked and returned to the link screen, but A stayed on "You're paired" until the app was reopened.
+**Statement/revision:** "harusnya juga polling teratur seperti konsep tadi saat satunya paired tadi lho". The owner wants the same light polling as Decision #47.
+**Decision:** Poll `GET /pairs/me` every ~3 s only while the paired screen is visible (app in foreground); on "no pair" return to the link screen. Stops in the background. Extends the exception in Decision #47.
+**Documents updated:** [PRD 01](../prd/01-pairing-and-account.md), spec Decision #48.
+**Code impact:** `PairingScreen.kt`, `PairingViewModel.kt` (`checkStillPaired`).
+
+## 2026-12-09 — Polling rule clarified
+
+**Type:** decision
+**Context:** The owner explained what the "no constant polling" rule is meant to cover.
+**Statement/revision:** "proses polling ini diperbolehkan jika memang itu berpotensi untuk kemudahan user, aku melarang polling terus terusan adalah pada menu utama app nya ... sebaiknya hal polling ini selalu ditanyakan ke user/developer/aku".
+**Decision:** The ban covers the main screen (location, widget, sync). Light polling on other screens is allowed while the screen is visible, but must always be asked to the owner first.
+**Documents updated:** [AGENTS.md](../../AGENTS.md) constraint 3, spec Decision #49.
+**Code impact:** none.
+
+## 2026-12-09 — Pairing & Account schema reworked for F4/F5
+
+**Type:** decision
+**Context:** Building F4 (unlink) and F5 (move to a new phone) on the schema from the earlier entry (`users.pair_id`) could not express "both former partners keep access to a pair after unlinking, and either can join a new pair right away" (spec Decision #46) — a mutable `pair_id` on `users` can only ever point at one pair.
+**Statement/revision:** Replaced `users.pair_id` with an append-only `pair_members (pair_id, user_id, joined_at)` table. A user's current, active pair is found by joining to `pairs` where `unlinked_at IS NULL`; unlinking sets `unlinked_at` and leaves the membership row in place. This was a pre-merge schema edit (migration `00001` rewritten in place, local dev/test databases dropped and recreated), not a new migration, since nothing outside this development machine depended on the earlier version yet. Also added `UNIQUE` on `users.recovery_key_hash` (needed for F5's lookup) and dropped the unused `BINARY`/`pair_id` leftovers.
+**Decision:** Proceed with F4 (`DELETE /pairs/me`) and F5 (`POST /devices/recovery`) on this schema. Documented a forward-looking note in the data model for Location & Map and History: store `pair_id` on each data row at write time, not derived later through a user's current pair.
+**Documents updated:** [02-data-model.md](../architecture/02-data-model.md), [01-architecture-overview.md](../architecture/01-architecture-overview.md), [codebase-map.md](codebase-map.md), [roadmap.md](roadmap.md), [checklist.md](checklist.md).
+**Code impact:** `backend/internal/storage/migrations/00001_pairing_and_account.sql` (rewritten), `backend/internal/storage/pairing.go`, `backend/internal/pairing/service.go`, `backend/internal/httpapi/pairing.go`, `backend/internal/httpapi/server.go`.
+
+## 2026-12-09 — Re-pairing after unlink answered
+
+**Type:** decision
+**Context:** F4 (unlink) could not be built without knowing whether a former partner may link with someone new right away, or must wait out the retention period.
+**Statement/revision:** The owner answered: either former partner can link with someone new right away. The old pair's data is unaffected and stays readable by both former partners until retention ends (unchanged, spec Decisions #32, #36).
+**Decision:** Spec Decision #46 added; proceed to build F4 on this basis.
+**Documents updated:** [spec](../spec/specification.md), [PRD 01](../prd/01-pairing-and-account.md), [open-questions log](../prd/99-open-questions-and-assumptions.md).
+**Code impact:** `backend/internal/storage`, `backend/internal/pairing`, `backend/internal/httpapi` (F4/F5, next entry).
+
+## 2026-12-09 — Pairing & Account (PRD 01) schema and API designed
+
+**Type:** decision
+**Context:** Implementing F1–F3 of PRD 01. [01-architecture-overview.md](../architecture/01-architecture-overview.md) said the request/response shapes were "not decided yet", and [02-data-model.md](../architecture/02-data-model.md)'s entities were only a proposal (no PAIR_SETTINGS detail, no code/token storage).
+**Statement/revision:** Designed and built: `POST /accounts` (create account, F1), `POST /pairs/links` + `POST /pairs/links/redeem` (link by code, F2), `GET /pairs/me` (a user can only read their own pair, F3). Device token, link code, and recovery key are all high-entropy random secrets, stored as a SHA-256 hash (not bcrypt — that is for user-chosen passwords, which these are not). `pair_settings` was merged into `pairs.retention_days` rather than kept as a separate 1:1 table. User/device/pair ids are `CHAR(36)` UUID strings, not `BINARY(16)`. F4 (unlink) and F5 (move to a new phone via the recovery key) were left out of this change — F4 raises an undecided question (can a user who unlinks pair with someone new?) that is not in the PRD or open-questions log, and F5 is a separable, self-contained addition; both are better as a focused follow-up than folded into an already-large first slice.
+**Decision:** Proceed as above; ask the owner about re-pairing-after-unlink when F4 is built, rather than guessing now.
+**Documents updated:** [01-architecture-overview.md](../architecture/01-architecture-overview.md), [02-data-model.md](../architecture/02-data-model.md), [codebase-map.md](codebase-map.md), [roadmap.md](roadmap.md), [checklist.md](checklist.md).
+**Code impact:** `backend/internal/storage` (migration + `PairingStore`), `backend/internal/pairing` (`Service`), `backend/internal/ratelimit`, `backend/internal/httpapi/pairing.go`, `backend/internal/config`, `backend/cmd/server/main.go`.
+
+## 2026-12-09 — VPS deployment deferred; develop against a local database
+
+**Type:** scope change
+**Context:** Phase 0's remaining items (VPS firewall/database user, `nearly.ferdyhape.com`/Cloudflare, FCM) all need the owner's server/account access and were blocking further backend work.
+**Statement/revision:** The owner chose to skip the VPS/Cloudflare/FCM setup for now and develop against a local MySQL 8 database instead, so backend modules (starting with Pairing & Account) can proceed without waiting on server access.
+**Decision:** Phase 0's VPS/Cloudflare/FCM tasks stay open and deferred, not abandoned. Phase 1 backend work proceeds locally in the meantime. `backend/.env` (gitignored) holds the local `DATABASE_URL`; a dedicated `nearly_dev` MySQL user and database were created on the development machine (never the shared root account, never the production VPS).
+**Documents updated:** [roadmap.md](roadmap.md), [checklist.md](checklist.md).
+**Code impact:** none directly; enables the Pairing & Account work below.
+
+## 2026-12-09 — Sample/test data approach decided
+
+**Type:** decision
+**Context:** Phase 0 roadmap task "decide how sample/test data is created" was still open; no database schema exists yet (Phase 1 builds the storage layer).
+**Statement/revision:** Sample/test data will be created by a Go seed command, built alongside the storage layer when Phase 1's Pairing & Account module adds the first schema. The command refuses to run unless the database connection is local (`localhost`/`127.0.0.1`) or an explicitly named test environment, so it can never touch the production VPS database.
+**Decision:** Recorded as an engineering standard in the ADR; no code yet, since there is no schema to seed.
+**Documents updated:** [ADR](../architecture/00-tech-stack-adr.md), [roadmap](roadmap.md), [checklist](checklist.md).
+**Code impact:** none yet; applies when Phase 1 builds the storage layer.
+
+## 2026-12-09 — Android dependency vulnerability scan chosen
+
+**Type:** decision
+**Context:** Phase 0 roadmap task "choose and add the Android dependency vulnerability scan" was still open; backend already has `govulncheck` for the same role.
+**Statement/revision:** Chose the OWASP Dependency-Check Gradle plugin (`org.owasp.dependencycheck` 13.0.0) over GitHub-native alternatives (Dependabot alerts, `actions/dependency-review-action`) because it fails the CI build directly, like `govulncheck`, without requiring GitHub Advanced Security. Configured `failBuildOnCVSS = 7.0` (high/critical only); disabled analyzers for ecosystems the project does not use and the OSS Index analyzer (it needs a separate Sonatype account). CI caches the NVD database between runs; a free `NVD_API_KEY` repo secret speeds it up further but is not required for the scan to run.
+**Decision:** Plugin added to `android/app/build.gradle.kts`; CI runs `dependencyCheckAnalyze` as its own step.
+**Documents updated:** [ADR](../architecture/00-tech-stack-adr.md), [roadmap](roadmap.md), [checklist](checklist.md).
+**Code impact:** `android/gradle/libs.versions.toml`, `android/build.gradle.kts`, `android/app/build.gradle.kts`, `.github/workflows/ci.yml`.
+
 ## 2026-12-09 — PRD open questions answered
 
 **Type:** decision

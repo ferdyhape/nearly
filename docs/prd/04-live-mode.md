@@ -37,6 +37,8 @@ As a partner, I want to request a live view, so that I see my partner's precise,
 
 Depends on [01](01-pairing-and-account.md) and [02](02-location-and-map.md). Blocked by pause in [08](08-privacy-controls.md).
 
+- Proposed, not scheduled (spec Decision #53): one-tap SOS that sends precise location once, with no log.
+
 ## 6. Open Questions
 
 None — answered by the owner (resolved 2026-12-09).

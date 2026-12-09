@@ -47,6 +47,8 @@ As a partner, I want to see when my partner's phone was last used, so that I can
 
 Depends on [01](01-pairing-and-account.md) and [02](02-location-and-map.md). Exact speed relies on [04 Live Mode](04-live-mode.md). All values stop while sharing is paused ([08](08-privacy-controls.md); spec Decision #19).
 
+- Proposed, not scheduled (spec Decision #53): one-tap "miss you"; relationship-day counter.
+
 ## 6. Open Questions
 
 None — answered by the owner (resolved 2026-12-09).

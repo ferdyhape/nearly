@@ -26,6 +26,208 @@ Chronological record of progress: "what was done", not "what was decided" (that 
 
 ---
 
+## 2026-12-10 — Agent — Phase 1 Location & Map (slice 3: map)
+
+**Done:**
+- Partner map on the Paired screen: MapLibre Native + MapTiler tiles, partner dot with accuracy circle, own dot, distance, "Updated X ago" with an "Old position" label after 30 minutes, "Open in Maps" (`geo:` intent, OSM web fallback) and Refresh. Loads on resume and on tap only, no polling.
+- Client for `GET /locations/partner`; `LocationSource.lastKnownFix()` for the own position; EN and ID strings; distance unit test.
+
+**Files changed:** `ui/map/*`, `data/location/PartnerLocationRepository.kt`, `NearlyApi.kt`, `LocationSource.kt`, `PairingContent.kt`, `build.gradle.kts`, `libs.versions.toml`, strings.
+
+**Status:** 🟡 In progress (slice 4, address, remains)
+
+**Verification:** ktlint, detekt, unit tests and `assembleDebug` pass. On two emulators with mocked locations: 3.2 km apart, tiles with street and station names, both dots, "Updated 1 min ago". Not verified: "Open in Maps" (no maps app or browser on the emulator), the stale label, dark mode, small screens.
+
+**Blockers/notes:**
+- Needs `nearly.mapKey` in `android/local.properties` (gitignored).
+
+---
+
+## 2026-12-10 — Agent — Phase 1 Location & Map (map screen split)
+
+**Done:**
+- The map is now a full-screen page with one bottom panel; the "You're linked" content (debug tools, Unlink) moved to a separate "Connection" page opened from a pill, with a Back button (spec Decision #51, design rule one focus per screen). `PartnerMapCard` replaced by `PartnerMapScreen`.
+- MapLibre logo hidden; the attribution button stays above the panel (OSM and MapTiler attribution is required).
+- Docs only: profile, richer map and idea backlog recorded (spec #52–#53, PRD 01 US2, PRD 02 US3, proposals in PRD 03–08). No code yet for these.
+
+**Files changed:** `ui/map/PartnerMapScreen.kt`, `PartnerMapView.kt`, `ui/pairing/PairingScreen.kt`, `PairingContent.kt`, strings.
+
+**Status:** 🟡 In progress (next: profile, map polish, then address)
+
+**Verification:** ktlint, detekt, unit tests and `assembleDebug` pass; checked by screenshot on an emulator. Not verified: tapping the attribution button, dark mode, small screens.
+
+---
+
+## 2026-12-10 — Agent — Phase 1 Location & Map (slice 2: Android collection)
+
+**Done:**
+- Android collection (PRD 02 F5–F6): `LocationWorker` runs every 15 minutes only while paired (`LocationScheduler`, started and stopped from `PairingViewModel`); one balanced-power reading per run through `FusedLocationSource`; points queue in Room (`PendingPoint`) and are sent oldest first by `LocationRepository`. Accepted or rejected (400) batches are dropped; offline, 401, 409 and 5xx keep the points. Unlinking cancels the work and clears the queue.
+- Two-step location permission card on the Paired screen (while using, then all the time), re-read on resume.
+- Debug-only helpers: "[debug] Send location now" button on the Paired screen and `SyncNowReceiver` (`am broadcast`), both running the same worker code path.
+- Unit tests for `LocationRepository` (send, offline retry, 401/409/5xx, 400, queue clear).
+
+**Files changed:** `android/app/src/main/.../data/location`, `ui/location`, `ui/pairing`, `src/debug`, `src/test/.../data/location`, `build.gradle.kts` (unit tests return default values for `Log`), docs.
+
+**Status:** 🟡 In progress (map, distance, old label, address still to do)
+
+**Verification:** ktlint, detekt, unit tests, debug build pass. Manual on three emulators against the real backend and database: points from changing mock locations reached `location_points`; backend stopped → `IOException`, point kept, then sent with its original time; unlink emptied the queue; revoked permission → no point sent, no crash; regranted → sends again. Emulator mock tip: see [local-testing.md](local-testing.md).
+
+**Notes:** not yet tested on a real phone.
+
+---
+
+## 2026-12-09 — Agent — Phase 1 Location & Map (slice 1: backend)
+
+
+**Done:**
+- Table `location_points` (migration 00002), `storage.LocationStore`, `location.Service`, and endpoints `POST /locations` (batch of 1–100 points, idempotent retry) and `GET /locations/partner` (partner's latest point; 404 if none). Points are stored under the active pair's id; unpaired upload → 409.
+- Hourly server-side purge of points older than the pair's `retention_days`.
+- HTTP flow tests (`location_flow_test.go`): share/read, offline batch + retry, validation, auth, unlink, retention.
+
+**Files changed:** `backend/internal/{location,storage,httpapi}`, `backend/cmd/server/main.go`, docs.
+
+**Status:** 🟡 In progress (Android collection, map/distance/old label, address still to do)
+
+**Verification:** `go vet ./...` and `go test ./... -p 1` on `nearly_test`: pass.
+
+**Notes:** no "together"/"on a trip" inference; only raw points are stored.
+
+## 2026-12-09 — Agent — Phase 1 Pairing & Account (automated flow tests)
+
+**Done:**
+- HTTP flow tests for PRD 01 against a real database: link/unlink, wrong/expired/used codes, third account, already-paired (409), recovery, pair isolation, missing/bad token (401). They replace the manual test cases except UI checks.
+
+**Files changed (if any):**
+- `backend/internal/httpapi/pairing_flow_test.go` (new), `docs/development/local-testing.md`.
+
+**Status:** 🟡 In progress
+
+**Verification (if any):** `go test ./... -p 1`, `go vet` pass with `TEST_DATABASE_URL` pointing at `nearly_test`.
+
+**Blockers/notes (optional):**
+- Tests refuse database names not ending in `_test`. Still manual: UI checks and a real phone/VPS run.
+
+## 2026-12-09 — Agent — Phase 1 Pairing & Account (Pairing screen UI polish)
+
+**Done:**
+- Design pass on the Pairing screen: keyboard-safe snackbar and scrollable content, skeleton while loading, a "Try again" error state, inline errors under the code and recovery-key fields, busy buttons (no double submit), copy buttons, a local expiry countdown for the link code, and an unlink confirmation sheet.
+- Restyle (owner choice): indigo palette, no dynamic color, soft gradient background, hero icon, pill buttons, flat layout without per-section cards; recovery key shown in 4×4 groups; global theme in `ui/theme/`. Checked at 720×1500 with 1.6× font; dark mode and the other states are not yet verified.
+- Restyle revised (owner reference image): soft plum/orchid palette, white code card with countdown caption, vertically centered content, centered unlink dialog (replaces the bottom sheet), small red Unlink text button.
+- UI text moved to `strings.xml` (English) and `values-in/strings.xml` (Indonesian).
+
+**Files changed (if any):**
+- `android/app/src/main/java/com/ferdyhape/nearly/ui/pairing/` — `PairingScreen.kt` (host and polling), new `PairingContent.kt`, `PairingViewModel.kt` (`LoadFailed`, `error`/`fieldError`/`busy`).
+- `ui/theme/Dimens.kt` (new), `ui/theme/Type.kt`, `res/values*/strings.xml`.
+
+**Status:** 🟡 In progress
+
+**Verification (if any):** ktlint, detekt, unit tests, Android Lint, and debug build pass. Seen on an emulator: skeleton and the load-failed state. Not yet seen: keyboard with snackbar, code screen, countdown, unlink sheet, dark mode, large font, 320dp width, Indonesian locale.
+
+**Blockers/notes (optional):**
+- No PRD behavior changed; polling is unchanged (Decisions #47–#49). The countdown is a local timer with no network calls.
+
+## 2026-12-09 — Agent — Phase 1 Pairing & Account (Android client)
+
+**Done:**
+- Committed the owner's Android pairing client (`b95ce4c`): Retrofit network layer, encrypted token store, repository, `PairingViewModel` and `PairingScreen` covering create account, recovery key, link code, redeem, unlink, and device recovery. Debug builds allow plain HTTP to a local backend (`nearly.baseUrl` in gitignored `local.properties`).
+- Re-ran the checks on this branch.
+
+**Files changed:**
+- `docs/development/checklist.md`, `docs/development/work-log.md`.
+
+**Status:** 🟡 In progress
+
+**Verification:** `go test ./...` passes; `./gradlew ktlintCheck detekt testDebugUnitTest lintDebug assembleDebug` passes (JDK from Android Studio). Lint shows warnings only (outdated dependency versions, unused template colors, `SharedPreferences.edit` KTX in `TokenStore`, debug-only cleartext config). Not verified: the app on a real phone, the CI run on GitHub.
+
+**Blockers/notes:**
+- The manual real-phone test needs a reachable backend and database (local MySQL or the VPS, which needs the owner's approval).
+- `backend/server.*.log` are untracked and should be gitignored.
+
+## 2026-12-09 — Agent — Phase 1 Pairing & Account (F4–F5, backend)
+
+**Done:**
+- Got the owner's answer on re-pairing after unlink (yes, right away); logged as spec Decision #46.
+- Reworked the schema: `users.pair_id` → append-only `pair_members`, so unlinking and re-pairing don't lose a user's access to their old pair. Dropped and recreated the local dev/test databases to apply this (pre-merge edit to migration `00001`, not a new migration).
+- Added F4 (`DELETE /pairs/me`, unlink) and F5 (`POST /devices/recovery`, add a device via the recovery key; the key is not rotated).
+- Added tests: unlink then re-pair with a third account (different pair id than before), unlink when not paired, recover a device and confirm it authenticates as the same user, reject an unknown recovery key.
+- Updated docs (data model, architecture overview, codebase map, roadmap, checklist, revision log) and the spec/PRD/open-questions log for the re-pairing decision.
+
+**Files changed:**
+- `backend/internal/storage/migrations/00001_pairing_and_account.sql`, `backend/internal/storage/pairing.go`, `backend/internal/pairing/service.go` + test, `backend/internal/httpapi/pairing.go`, `backend/internal/httpapi/server.go`.
+- `docs/spec/specification.md`, `docs/prd/01-pairing-and-account.md`, `docs/prd/99-open-questions-and-assumptions.md`, `docs/architecture/01-architecture-overview.md`, `docs/architecture/02-data-model.md`, `docs/development/codebase-map.md`, `docs/development/roadmap.md`, `docs/development/checklist.md`, `docs/development/revision-log.md`.
+
+**Status:** 🟡 In progress (Phase 1, 01 Pairing & Account — backend done, Android UI not started)
+
+**Verification:** `gofmt -l .`, `go vet ./...`, `golangci-lint`, `go test ./...` all pass locally against the local test database. Smoke-tested the full flow on a running server: pair two accounts, unlink, confirm `/pairs/me` 404s for both, recover a device with the original recovery key, confirm the recovered device authenticates as the same (still-unlinked) user. Not yet pushed/run in CI.
+
+**Blockers/notes:**
+- No Android UI for this module yet; the module isn't 🟢 Done until that exists and has been manually tested on a real phone (checklist Definition of Done).
+- Still deferred: VPS/Cloudflare/FCM (owner's choice), and the `NVD_API_KEY` secret blocking the Android CI check.
+
+## 2026-12-09 — Agent — Phase 1 Pairing & Account (F1–F3, backend)
+
+**Done:**
+- Set up a local MySQL 8 database for development (dedicated `nearly_dev` user/database, not root, not the VPS); owner provided the local root password once to create it.
+- Added `backend/internal/storage`: goose SQL migration creating `users`, `devices`, `pairs`, `link_codes`; `PairingStore` with parameterized queries, including a transactional `RedeemLinkCode` that cannot double-use a code or double-pair a user.
+- Added `backend/internal/pairing`: `Service` for F1 (create account), F2 (create/redeem link code), F3 (read only your own pair); device tokens, link codes, and recovery keys are random, SHA-256-hashed secrets.
+- Added `backend/internal/ratelimit`: per-IP rate limiting on `POST /accounts` and `POST /pairs/links/redeem`.
+- Added `backend/internal/httpapi/pairing.go`: `POST /accounts`, `POST /pairs/links`, `POST /pairs/links/redeem`, `GET /pairs/me`, with bearer-token auth middleware.
+- `backend/internal/config` now requires `DATABASE_URL`; `cmd/server/main.go` opens and migrates the database at startup.
+- Added a `mysql:8.0` CI service container so `internal/pairing`'s database-backed tests run in CI, not just locally.
+- Updated docs: architecture overview (interfaces, code structure), data model (deviations: merged `pair_settings` into `pairs`, `CHAR(36)` ids, new `LINK_CODE` entity), codebase map, roadmap, checklist.
+
+**Files changed:**
+- `backend/internal/storage/` (new), `backend/internal/pairing/` (new), `backend/internal/ratelimit/` (new), `backend/internal/httpapi/pairing.go`, `backend/internal/httpapi/context.go`, `backend/internal/httpapi/server.go` + test, `backend/internal/config/config.go` + test, `backend/cmd/server/main.go`, `backend/go.mod`, `.github/workflows/ci.yml`.
+- `docs/architecture/01-architecture-overview.md`, `docs/architecture/02-data-model.md`, `docs/development/codebase-map.md`, `docs/development/roadmap.md`, `docs/development/checklist.md`, `docs/development/revision-log.md`.
+
+**Status:** 🟡 In progress (Phase 1, 01 Pairing & Account)
+
+**Verification:** `gofmt -l .`, `go vet ./...`, `go test ./...` all pass locally against the local test database (`nearly_test`), including the full create-account → link-code → redeem → shared pair flow and its rejection cases (reused code, self-pairing, already paired, unknown code). Also smoke-tested by running the real server and calling every endpoint with `curl`/`Invoke-RestMethod`, confirming `/pairs/me` requires auth and only shows the caller's own pair. Not yet run in CI (not pushed yet).
+
+**Blockers/notes:**
+- F4 (unlink) and F5 (move to a new phone via the recovery key) are not built; F4 needs an owner decision first (can a user re-pair after unlinking? — not in the PRD or open-questions log).
+- No Android UI yet for this module.
+- VPS/Cloudflare/FCM Phase 0 items remain deferred (owner's choice, see the revision log); this module was built and tested only against a local database.
+
+## 2026-12-09 — Agent — Phase 0 Setup (Android dependency vulnerability scan)
+
+**Done:**
+- Added the OWASP Dependency-Check Gradle plugin (13.0.0) to `android/`, configured to fail on CVSS ≥ 7.0, with unused-ecosystem and OSS Index analyzers disabled.
+- Added a CI step running `./gradlew dependencyCheckAnalyze`, with the NVD database cached between runs.
+- Updated the ADR, roadmap, and checklist tracker.
+
+**Files changed:**
+- `android/gradle/libs.versions.toml`, `android/build.gradle.kts`, `android/app/build.gradle.kts` — plugin and config.
+- `.github/workflows/ci.yml` — cache step and scan step.
+- `docs/architecture/00-tech-stack-adr.md`, `docs/development/roadmap.md`, `docs/development/checklist.md`, `docs/development/revision-log.md`.
+
+**Status:** 🟡 In progress (Phase 0)
+
+**Verification:** CI ran on pull request #3. Fixed two bugs found there: an unresolved `carthageEnabled` Kotlin DSL property, and an empty-string `NVD_API_KEY` being rejected as an invalid key. The scan itself (`:app:dependencyCheckAnalyze`) still fails: NVD now refuses unauthenticated requests outright (`NvdApiException: Invalid API Key, length of 0`), so a real key is mandatory, not just faster.
+
+**Blockers/notes:**
+- 🔴 Blocking: the owner must register a free NVD API key at nvd.nist.gov and set it as the `NVD_API_KEY` GitHub Actions secret (`gh secret set NVD_API_KEY --repo ferdyhape/nearly`) before the Android CI check can pass.
+- Still open in Phase 0: VPS firewall and database user, `nearly.ferdyhape.com` with Cloudflare, FCM project and test push, sample-data approach.
+
+## 2026-12-09 — Agent — Dev environment moved to Windows
+
+**Done:**
+- Development moved from the owner's Ubuntu device to a Windows machine (Windows 11, corporate laptop).
+- Verified `backend/`: Go 1.26.2 is installed; `go build ./...` and `go test ./...` pass unchanged.
+- Installed Android Studio Rabbit 3 on Windows; SDK installed at `%LOCALAPPDATA%\Android\Sdk`. Opened `android/`, Gradle sync succeeded, `local.properties` generated automatically.
+- `assembleDebug` succeeds when run from Android Studio's own Build menu (1m 56s).
+- `gradlew`/`gradlew.bat` run from an agent-driven terminal (outside Android Studio) fail with `java.io.IOException: Unable to establish loopback connection` — traced to the coding-agent tool's sandboxed process spawning, not a project or Windows Firewall issue. Builds and `gradlew` commands going forward are run from Android Studio's own terminal or Build menu, not through the agent's shell.
+
+**Files changed:** none (environment-only; `android/local.properties` is gitignored).
+
+**Status:** 🟡 In progress (Phase 0)
+
+**Verification:** `go test ./...` passed locally. Android `assembleDebug` passed via Android Studio's Build menu on a real Windows machine.
+
+**Blockers/notes:**
+- `android/gradlew` has CRLF line endings on this checkout (`git config core.autocrlf=true`); harmless on Windows (`gradlew.bat` is used), would need `.gitattributes` with `* text=auto` + `gradlew text eol=lf` if the project is ever built from a Unix shell on a Windows checkout.
+- `google-services.json` (gitignored) was not carried over from the Ubuntu device; still needed before FCM-dependent code can run locally.
+
 ## 2026-12-09 — Agent — Phase 0 Setup (pull request 1 merged)
 
 **Done:**

@@ -12,7 +12,24 @@ import (
 
 	"github.com/ferdyhape/nearly/backend/internal/config"
 	"github.com/ferdyhape/nearly/backend/internal/httpapi"
+	"github.com/ferdyhape/nearly/backend/internal/location"
+	"github.com/ferdyhape/nearly/backend/internal/pairing"
+	"github.com/ferdyhape/nearly/backend/internal/storage"
 )
+
+// purgeLoop removes location points past the retention setting once an hour
+// (spec Decisions #4, #9, #15). It is server-side housekeeping, not polling
+// by a client.
+func purgeLoop(svc *location.Service) {
+	for {
+		if n, err := svc.PurgeExpired(context.Background()); err != nil {
+			log.Printf("purge locations: %v", err)
+		} else if n > 0 {
+			log.Printf("purged %d expired location points", n)
+		}
+		time.Sleep(time.Hour)
+	}
+}
 
 func main() {
 	cfg, err := config.Load()
@@ -20,9 +37,24 @@ func main() {
 		log.Fatalf("config: %v", err)
 	}
 
+	db, err := storage.Open(context.Background(), cfg.DatabaseURL)
+	if err != nil {
+		log.Fatalf("database: %v", err)
+	}
+	defer func() { _ = db.Close() }()
+	if err := storage.Migrate(db); err != nil {
+		log.Fatalf("migrate: %v", err)
+	}
+
+	pairingStore := storage.NewPairingStore(db)
+	pairingService := pairing.NewService(pairingStore)
+	locationService := location.NewService(pairingStore, storage.NewLocationStore(db))
+
+	go purgeLoop(locationService)
+
 	srv := &http.Server{
 		Addr:              cfg.Addr,
-		Handler:           httpapi.NewHandler(),
+		Handler:           httpapi.NewHandler(pairingService, locationService),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 

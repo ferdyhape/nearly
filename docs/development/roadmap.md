@@ -21,8 +21,8 @@ Phases are ordered by **module dependency**, not by business priority. The relea
 - [ ] Create `nearly.ferdyhape.com` and set how Cloudflare connects to the server (decision pending in the ADR).
 - [ ] Create the FCM project and send a test push to a phone.
 - [x] Add GitHub Actions on every PR (`.github/workflows/ci.yml`): backend job (gofmt, `go vet`, `go test`, golangci-lint, govulncheck) and Android job (ktlint, detekt, unit tests, Android Lint, build). Both jobs were green on pull request 1 (2026-12-09). Keep the tool versions current whenever Go or the Android toolchain is upgraded.
-- [ ] Choose and add the Android dependency vulnerability scan (not chosen yet).
-- [ ] Decide how sample/test data is created (local or test environment only, never the real server).
+- [x] Choose and add the Android dependency vulnerability scan — OWASP Dependency-Check Gradle plugin 13.0.0, wired into the Android CI job (2026-12-09). Faster/more reliable with an `NVD_API_KEY` repo secret (owner action, not yet set).
+- [x] Decide how sample/test data is created — a Go seed command, built alongside the storage layer in Phase 1 (no schema exists yet to seed), that refuses to run unless the configured database connection is local or a named test environment (2026-12-09).
 
 **Dependency:** none · **Definition of Done:** a request from the app reaches the backend at `nearly.ferdyhape.com` over HTTPS, a test push arrives on a real phone, and a pull request shows the automatic checks passing.
 
@@ -30,7 +30,7 @@ Phases are ordered by **module dependency**, not by business priority. The relea
 
 **PRD modules:** [01 Pairing & Account](../prd/01-pairing-and-account.md), [02 Location & Map](../prd/02-location-and-map.md), [03 Named Places & Alerts](../prd/03-named-places-and-alerts.md), battery part of [05 Status](../prd/05-status.md).
 
-- [ ] Accounts and pairs: link code (10 minutes, single use), no password, recovery key, data visible only inside the pair.
+- [x] Accounts and pairs: link code (10 minutes, single use), no password, recovery key, data visible only inside the pair (backend F1–F5 done, 2026-12-09, including unlink and move-to-a-new-phone). Local-only so far: developed and tested against a local MySQL database, not yet deployed to the VPS (that part of Phase 0 is deferred, owner's choice 2026-12-09). No Android UI yet.
 - [ ] Power-saving location collection (about every 15 minutes) with points kept on the phone while offline.
 - [ ] Map showing the partner's location with last-update time, accuracy radius, distance, and an "old" label after 30 minutes.
 - [ ] Shared list of marked places (150 m default area) and arrive/leave detection.
