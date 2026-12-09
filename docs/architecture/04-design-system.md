@@ -14,11 +14,11 @@ The owner has not decided any visual direction. Sections are marked "Not decided
 
 ## 2. Layout
 
-Not decided.
+Owner-confirmed 2026-12-09 (implemented on the Pairing screen): faint brand-tinted gradient background; a centered header (icon in a circle, title, optional subtitle); flat sections directly on the background (no per-section cards; cards only for highlighted content such as codes); full-width pill buttons. Other screens: Not decided.
 
 ## 3. Visual Tokens
 
-Not decided. No colors, fonts, or spacing values have been chosen. When chosen, mark them `(assumed, confirm)` until confirmed and `(implemented)` once built.
+Owner-confirmed 2026-12-09 (implemented): indigo as the single accent, soft neutral base, light and dark following the system, no dynamic color; shapes 12/20/28dp. Values live in `ui/theme/` (`Color.kt`, `Theme.kt`, `Dimens.kt`, `Type.kt`). Fonts beyond the system default: Not decided.
 
 ## 4. Core Components and Reuse Rules
 
@@ -26,7 +26,7 @@ Not decided. Known screens that will exist, from the PRD: map, status, places li
 
 ## 5. Accessibility and Language
 
-Not decided. The app's display language is not chosen yet (documents are in English).
+The app has two UI languages, English (default) and Indonesian, through `strings.xml` and `values-in/strings.xml` (owner, 2026-12-09). Which one is the product default is still not decided.
 
 ## 6. Not Yet Decided
 

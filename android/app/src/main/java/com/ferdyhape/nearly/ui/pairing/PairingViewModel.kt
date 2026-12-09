@@ -15,6 +15,9 @@ import javax.inject.Inject
 sealed interface PairingUiState {
     data object Loading : PairingUiState
 
+    /** The first read failed (network or server); the screen offers a retry. */
+    data object LoadFailed : PairingUiState
+
     data object NoAccount : PairingUiState
 
     data class ShowRecoveryKey(
@@ -31,6 +34,17 @@ sealed interface PairingUiState {
     ) : PairingUiState
 }
 
+/** What went wrong; the screen maps each to a translated message. */
+enum class PairingError { InvalidOrUsedCode, AlreadyPaired, Unauthorized, Server, Network }
+
+/** A field the error should appear under, instead of a snackbar. */
+enum class PairingField { LinkCode, RecoveryKey }
+
+data class FieldError(
+    val field: PairingField,
+    val error: PairingError,
+)
+
 @HiltViewModel
 class PairingViewModel
     @Inject
@@ -40,8 +54,14 @@ class PairingViewModel
         private val _uiState = MutableStateFlow<PairingUiState>(PairingUiState.Loading)
         val uiState: StateFlow<PairingUiState> = _uiState.asStateFlow()
 
-        private val _errorMessage = MutableStateFlow<String?>(null)
-        val errorMessage: StateFlow<String?> = _errorMessage.asStateFlow()
+        private val _error = MutableStateFlow<PairingError?>(null)
+        val error: StateFlow<PairingError?> = _error.asStateFlow()
+
+        private val _fieldError = MutableStateFlow<FieldError?>(null)
+        val fieldError: StateFlow<FieldError?> = _fieldError.asStateFlow()
+
+        private val _busy = MutableStateFlow(false)
+        val busy: StateFlow<Boolean> = _busy.asStateFlow()
 
         init {
             refresh()
@@ -51,6 +71,7 @@ class PairingViewModel
          * returns to [PairingUiState.NotPaired] after F2/F4 succeed. */
         fun refresh() {
             viewModelScope.launch {
+                if (_uiState.value is PairingUiState.LoadFailed) _uiState.value = PairingUiState.Loading
                 if (!repository.hasAccount) {
                     _uiState.value = PairingUiState.NoAccount
                     return@launch
@@ -63,7 +84,7 @@ class PairingViewModel
                             } else {
                                 PairingUiState.NotPaired()
                             }
-                    }.onFailure(::showError)
+                    }.onFailure { _uiState.value = PairingUiState.LoadFailed }
             }
         }
 
@@ -86,13 +107,10 @@ class PairingViewModel
             }
         }
 
-        fun createAccount() {
-            viewModelScope.launch {
-                runCatching { repository.createAccount() }
-                    .onSuccess { recoveryKey -> _uiState.value = PairingUiState.ShowRecoveryKey(recoveryKey) }
-                    .onFailure(::showError)
+        fun createAccount() =
+            act {
+                _uiState.value = PairingUiState.ShowRecoveryKey(repository.createAccount())
             }
-        }
 
         /** The user has confirmed they saved the recovery key elsewhere;
          * it is never shown again. */
@@ -100,48 +118,65 @@ class PairingViewModel
             _uiState.value = PairingUiState.NotPaired()
         }
 
-        fun createLinkCode() {
-            viewModelScope.launch {
-                runCatching { repository.createLinkCode() }
-                    .onSuccess { result ->
-                        _uiState.value = PairingUiState.NotPaired(result.code, result.expiresAt)
-                    }.onFailure(::showError)
+        fun createLinkCode() =
+            act {
+                val result = repository.createLinkCode()
+                _uiState.value = PairingUiState.NotPaired(result.code, result.expiresAt)
+            }
+
+        fun redeemLinkCode(code: String) =
+            act(PairingField.LinkCode) {
+                repository.redeemLinkCode(code)
+                refresh()
+            }
+
+        fun unlink() =
+            act {
+                repository.unlink()
+                refresh()
+            }
+
+        fun recoverDevice(recoveryKey: String) =
+            act(PairingField.RecoveryKey) {
+                repository.recoverDevice(recoveryKey)
+                refresh()
+            }
+
+        /** Clears the snackbar error, or the error under [field] while the user edits it. */
+        fun dismissError(field: PairingField? = null) {
+            if (field == null) {
+                _error.value = null
+            } else if (_fieldError.value?.field == field) {
+                _fieldError.value = null
             }
         }
 
-        fun redeemLinkCode(code: String) {
+        /** Runs one user action at a time so a double tap cannot submit twice.
+         * A failure shows under [field] when it is about that input, else as a snackbar. */
+        private fun act(
+            field: PairingField? = null,
+            block: suspend () -> Unit,
+        ) {
+            if (_busy.value) return
+            _busy.value = true
+            _error.value = null
+            _fieldError.value = null
             viewModelScope.launch {
-                runCatching { repository.redeemLinkCode(code) }
-                    .onSuccess { refresh() }
-                    .onFailure(::showError)
-            }
-        }
-
-        fun unlink() {
-            viewModelScope.launch {
-                runCatching { repository.unlink() }
-                    .onSuccess { refresh() }
-                    .onFailure(::showError)
-            }
-        }
-
-        fun recoverDevice(recoveryKey: String) {
-            viewModelScope.launch {
-                runCatching { repository.recoverDevice(recoveryKey) }
-                    .onSuccess { refresh() }
-                    .onFailure(::showError)
-            }
-        }
-
-        fun dismissError() {
-            _errorMessage.value = null
-        }
-
-        private fun showError(t: Throwable) {
-            _errorMessage.value =
-                when (t) {
-                    is PairingException -> t.message
-                    else -> "Couldn't reach the server. Check your connection and try again."
+                runCatching { block() }.onFailure { t ->
+                    val error = t.toPairingError()
+                    val inline = error != PairingError.Network && error != PairingError.Server
+                    if (field != null && inline) _fieldError.value = FieldError(field, error) else _error.value = error
                 }
+                _busy.value = false
+            }
         }
+    }
+
+private fun Throwable.toPairingError(): PairingError =
+    when (this) {
+        PairingException.InvalidOrUsedCode -> PairingError.InvalidOrUsedCode
+        PairingException.AlreadyPaired -> PairingError.AlreadyPaired
+        PairingException.Unauthorized -> PairingError.Unauthorized
+        is PairingException -> PairingError.Server
+        else -> PairingError.Network
     }

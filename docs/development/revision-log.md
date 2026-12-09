@@ -35,6 +35,24 @@ This file is a chronological INDEX pointing to those changes, not a substitute f
 
 ---
 
+## 2026-12-09 — Visual direction: indigo, soft gradient, rounded cards
+
+**Type:** decision
+**Context:** The Pairing screen looked plain white; the owner asked for a more modern but still simple look.
+**Statement/revision:** Owner chose: indigo as the one accent color, "soft" style (faint gradient background, icon in a circle, flat layout with no per-section cards; only the code display is a card), no dynamic color, and a global theme that other screens will reuse.
+**Decision:** Fixed brand palette (light and dark, following the system) in `ui/theme/Color.kt` and `Theme.kt`; shapes 12/20/28dp; pill buttons 56dp high; a centered header (icon, title, subtitle) on each screen. Split cards looked like a web dashboard on mobile, so sections sit directly on the background. Dynamic color is turned off.
+**Documents updated:** [04-design-system.md](../architecture/04-design-system.md).
+**Code impact:** `ui/theme/*`, `ui/pairing/*` (split into screen, content, components, hero icon), `res/values*/strings.xml` (`pairing_or`).
+
+## 2026-12-09 — Pairing screen design pass and two UI languages
+
+**Type:** decision
+**Context:** The owner asked for a design pass on the Pairing screen; the design system document is still "Not decided".
+**Statement/revision:** Owner chose: apply all findings, UI in both English and Indonesian ("dual bahasa"), and show a local expiry countdown.
+**Decision:** Use Material theme roles with no new colors (visual direction stays undecided); UI text goes through `strings.xml` with `values-in` for Indonesian. The countdown is local only (no polling change). Unlinking asks for confirmation. The raw pair id is no longer shown.
+**Documents updated:** [04-design-system.md](../architecture/04-design-system.md) §5.
+**Code impact:** `ui/pairing/*`, `ui/theme/Dimens.kt`, `ui/theme/Type.kt`, `res/values*/strings.xml`.
+
 ## 2026-12-09 — Auto-update of the link-code screen
 
 **Type:** decision

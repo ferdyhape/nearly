@@ -26,6 +26,24 @@ Chronological record of progress: "what was done", not "what was decided" (that 
 
 ---
 
+## 2026-12-09 — Agent — Phase 1 Pairing & Account (Pairing screen UI polish)
+
+**Done:**
+- Design pass on the Pairing screen: keyboard-safe snackbar and scrollable content, skeleton while loading, a "Try again" error state, inline errors under the code and recovery-key fields, busy buttons (no double submit), copy buttons, a local expiry countdown for the link code, and an unlink confirmation sheet.
+- Restyle (owner choice): indigo palette, no dynamic color, soft gradient background, hero icon, pill buttons, flat layout without per-section cards; recovery key shown in 4×4 groups; global theme in `ui/theme/`. Checked at 720×1500 with 1.6× font; dark mode and the other states are not yet verified.
+- UI text moved to `strings.xml` (English) and `values-in/strings.xml` (Indonesian).
+
+**Files changed (if any):**
+- `android/app/src/main/java/com/ferdyhape/nearly/ui/pairing/` — `PairingScreen.kt` (host and polling), new `PairingContent.kt`, `PairingViewModel.kt` (`LoadFailed`, `error`/`fieldError`/`busy`).
+- `ui/theme/Dimens.kt` (new), `ui/theme/Type.kt`, `res/values*/strings.xml`.
+
+**Status:** 🟡 In progress
+
+**Verification (if any):** ktlint, detekt, unit tests, Android Lint, and debug build pass. Seen on an emulator: skeleton and the load-failed state. Not yet seen: keyboard with snackbar, code screen, countdown, unlink sheet, dark mode, large font, 320dp width, Indonesian locale.
+
+**Blockers/notes (optional):**
+- No PRD behavior changed; polling is unchanged (Decisions #47–#49). The countdown is a local timer with no network calls.
+
 ## 2026-12-09 — Agent — Phase 1 Pairing & Account (Android client)
 
 **Done:**
