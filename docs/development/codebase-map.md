@@ -9,7 +9,7 @@ Only the backend skeleton and the template Android app exist so far; this file g
 - **Backend:** `backend/cmd/server/main.go` starts the HTTP server, reads configuration, opens and migrates the database, and shuts down gracefully on a stop signal.
 - **Android app:** `android/app/src/main/java/com/ferdyhape/nearly/MainActivity.kt` is the single activity that hosts the Compose screens (template content for now). Build and check from `android/` with `./gradlew ktlintCheck detekt testDebugUnitTest lintDebug assembleDebug`; Gradle needs JDK 25 (see the ADR). `./gradlew ktlintFormat` fixes style automatically.
 
-- **Dev scripts:** `scripts/dev-emulators.ps1` runs the backend and keeps `adb reverse` applied for emulator testing; see [local-testing.md](local-testing.md). `scripts/.env.dev` (gitignored) holds the local `DATABASE_URL`.
+- **Dev scripts:** `scripts/dev-emulators.ps1` is an interactive menu that runs the backend, keeps `adb reverse` applied, installs the app on all devices and offers opt-in resets; see [local-testing.md](local-testing.md). `scripts/.env.dev` (gitignored) holds the local `DATABASE_URL`.
 
 ## Areas and Responsibilities
 

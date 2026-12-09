@@ -12,33 +12,40 @@ How to run the backend and the Android app locally and test with one or two emul
 
 ## Every session
 
-Open one terminal and leave it running:
+Open one terminal, start the menu, and leave it open:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File "<repo>\scripts\dev-emulators.ps1" -Watch
+powershell -ExecutionPolicy Bypass -File "<repo>\scripts\dev-emulators.ps1"
 ```
 
-It starts the backend on `127.0.0.1:8085` (unless one is already running), applies `adb reverse tcp:8085 tcp:8085` to every emulator, and re-applies it after Android Studio reinstalls the app or an emulator restarts. Ctrl+C stops the backend and the watcher.
+(Replace `<repo>` with your checkout, for example `D:\Research\nearly`.) The menu shows the status of the backend and devices, then waits for a number. Press a number, watch the progress lines, and you are back at the menu. While the menu is idle it re-applies `adb reverse tcp:8085 tcp:8085` to every device every few seconds, so it survives Android Studio reinstalling the app or an emulator restarting.
 
-Then Run the app from Android Studio on each emulator (two emulators: create a second one in Device Manager, pick the device in the dropdown, Run).
+Typical start: press **2** (start backend) and **5** (install the app on all devices). Then Run from Android Studio only if you want debugging. For two emulators, create a second one in Device Manager first.
 
-## Other commands
+## Menu
 
-| Command | Effect |
+| Key | Action |
 | --- | --- |
-| `dev-emulators.ps1` | One-off: apply `adb reverse` and check `/healthz`. |
-| `dev-emulators.ps1 -Install` | Build and install the debug app on **all** connected devices (avoids one device keeping an old build). Can be combined with `-Watch`. |
-| `dev-emulators.ps1 -ResetApp` | **Opt-in.** Clear app data (account, token) on all devices. |
-| `dev-emulators.ps1 -ResetDb` | **Opt-in.** Empty the local database's data tables. Needs `MYSQL_PWD` (in `.env.dev` or the shell). |
+| 1 | Status: backend up/down, each device's `adb reverse` state and app build time. |
+| 2 | Start or restart the backend (builds to TEMP, listens on `127.0.0.1:8085`, log in TEMP). |
+| 3 | Stop the backend this menu started (an external backend is left alone). |
+| 4 | Fix `adb reverse` now on all devices. |
+| 5 | Build and install the debug app on **all** connected devices, so none keeps an old build. |
+| 6 | **Reset** app data (account, token) on all devices. Asks to confirm. |
+| 7 | **Reset** the local database's data tables. Asks to confirm. Needs `MYSQL_PWD` in `scripts\.env.dev`. |
+| 8 | **Reset** everything: database and app data (full fresh start). Asks to confirm. |
+| 9 | Show the last lines of the backend log. |
+| 0 | Quit; stops the backend this menu started. |
 
-Nothing is reset unless a reset flag is given.
+Nothing is reset unless you choose 6, 7 or 8 and answer `y`.
 
 ## Manual pairing test (PRD 01)
 
-A creates an account, saves the recovery key and creates a link code; B creates an account and enters A's code. While A's code screen is visible it updates to "paired" by itself within about 3 seconds (spec Decision #47). Also try: wrong, expired and reused codes; a third account using a used code; unlink; recovery with the recovery key after `-ResetApp`.
+A creates an account, saves the recovery key and creates a link code; B creates an account and enters A's code. While A's code screen is visible it updates to "paired" by itself within about 3 seconds (spec Decision #47). Also try: wrong, expired and reused codes; a third account using a used code; unlink; recovery with the recovery key after menu item 6 (reset app data).
 
 ## Troubleshooting
 
-- "Couldn't reach the server": the backend is not running (check `http://localhost:8085/healthz`) or `adb reverse` is missing; run the script again.
-- "Couldn't reach the server" on only one device: that device may have an old build (Android Studio installs only to the selected device). Run the script with `-Install`.
-- Each terminal can run only one long-running command; use a second terminal for anything else.
+- "Couldn't reach the server": the backend is not running (check `http://localhost:8085/healthz`, menu item 1/2) or `adb reverse` is missing (item 4).
+- "Couldn't reach the server" on only one device: that device may have an old build (Android Studio installs only to the selected device). Use item 5.
+- "Port already in use" when starting the backend: another process holds 8085 (for example an old terminal running `go run`); stop it first.
+- `.env.dev` settings: `DATABASE_URL` (start the backend), `MYSQL_PWD` (database reset), optional `NEARLY_DB_USER` and `NEARLY_DB_NAME` (default `nearly_dev`).
