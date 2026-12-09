@@ -60,11 +60,19 @@ All spacing comes from `Dimens` (CORE-4); screens never use raw dp.
 
 Rules: space between items of one group is smaller than space between groups; floating controls keep `GapField` from every screen edge; padding is symmetric unless a keyboard or system bar inset is applied (`imePadding`, system bars); if a spacing is needed that is not in the table, add a token first and list it here.
 
-### 2.4 Consistency status
+### 2.4 Long text and stress tests
+
+- A highlighted value (distance, title) may wrap to at most 2 lines, then ends with an ellipsis; the full text belongs in a detail view.
+- Secondary single-line text that is not highlighted and may be too long (status lines, labels) scrolls sideways with `basicMarquee()` instead of wrapping or clipping.
+- Under a large system font (scale above 1.3) a row of text plus buttons becomes a column: text gets the full width and the buttons go below it (`InfoPanel`).
+- User text fields cap their length (name: 30) and never push other content off screen.
+- Stress checklist per screen (from ferdy-craft S1-S18, mobile subset): 200+ character and unbroken words, empty/1/many items, widths 320/360/412 dp, font scale 1.0/1.5/2.0, light and dark theme, second language (Indonesian is longer), failed network, keyboard open, double tap.
+
+### 2.5 Consistency status
 
 - Tokens: screens under `ui/` use `Dimens`/theme only. Audit 2026-12-10 found one raw value left, `CODE_LETTER_SPACING = 4.sp` in `PairingContent.kt` (to move into `Dimens`).
 - Same role, same style: map icon buttons (Profile, Connection) share `MapIconButton`; panel actions share `FilledTonalIconButton`; every full page uses `ScreenHeader`.
-- Checked by looking on the emulator (2026-12-10): map, profile, linked page and forced location page in light theme at default size; map and profile in dark theme with font scale 1.5; profile with the keyboard open. Notes: the map tiles stay light in dark theme (only the chrome follows the theme). At 360dp width: map and profile fit, and a 30-character name without spaces stays inside the field (capped at 30). Not yet checked: every other form with the keyboard open.
+- Checked by looking on the emulator (2026-12-10): map, profile, linked page and forced location page in light theme at default size; map and profile in dark theme with font scale 1.5; profile with the keyboard open. Notes: the map tiles stay light in dark theme (only the chrome follows the theme). Stress (320 dp, font 2.0, Indonesian): map panel and Connection and Profile pages checked after the large-font layout fix. At 360dp width: map and profile fit, and a 30-character name without spaces stays inside the field (capped at 30). Not yet checked: every other form with the keyboard open.
 - Any new screen must be added here with its check result.
 
 ## 3. Visual Tokens

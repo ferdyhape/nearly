@@ -1,6 +1,7 @@
 package com.ferdyhape.nearly.ui.map
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,8 +36,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -62,6 +65,7 @@ private const val MINUTES_PER_HOUR = 60
  * timer (spec Decisions #6, #30).
  */
 private const val MAP_POLL_INTERVAL_MS = 45_000L
+private const val LARGE_FONT_SCALE = 1.3f
 
 @Composable
 fun PartnerMapScreen(
@@ -172,12 +176,8 @@ private fun InfoPanel(
         shadowElevation = Dimens.GapTight,
         modifier = modifier.fillMaxWidth(),
     ) {
-        Row(
-            modifier = Modifier.padding(Dimens.CardPadding),
-            horizontalArrangement = Arrangement.spacedBy(Dimens.GapTight),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            PanelText(distance, minutes, hasSpot = spot != null, modifier = Modifier.weight(1f))
+        val largeText = LocalDensity.current.fontScale > LARGE_FONT_SCALE
+        val actions: @Composable () -> Unit = {
             if (spot != null) {
                 FilledTonalIconButton(
                     onClick = { openInMaps(context, spot.latitude, spot.longitude, label) },
@@ -188,6 +188,26 @@ private fun InfoPanel(
             }
             FilledTonalIconButton(onClick = onRefresh, modifier = Modifier.size(Dimens.MinTouch)) {
                 Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.map_refresh))
+            }
+        }
+        // With a large system font the text gets the full width and the buttons drop below it.
+        if (largeText) {
+            Column(
+                modifier = Modifier.padding(Dimens.CardPadding),
+                verticalArrangement = Arrangement.spacedBy(Dimens.GapTight),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                PanelText(distance, minutes, hasSpot = spot != null, modifier = Modifier.fillMaxWidth())
+                Row(horizontalArrangement = Arrangement.spacedBy(Dimens.GapTight)) { actions() }
+            }
+        } else {
+            Row(
+                modifier = Modifier.padding(Dimens.CardPadding),
+                horizontalArrangement = Arrangement.spacedBy(Dimens.GapTight),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                PanelText(distance, minutes, hasSpot = spot != null, modifier = Modifier.weight(1f))
+                actions()
             }
         }
     }
@@ -216,12 +236,16 @@ private fun PanelText(
                 text = distance?.let { formatDistance(it) } ?: stringResource(R.string.map_distance_unknown),
                 style = MaterialTheme.typography.headlineMedium,
                 textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
             val stale = minutes >= STALE_AFTER_MINUTES
             Text(
                 text = ageText(minutes),
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
+                maxLines = 1,
+                modifier = Modifier.basicMarquee(),
                 color = if (stale) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
