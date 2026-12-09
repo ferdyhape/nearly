@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/ferdyhape/nearly/backend/internal/location"
 	"github.com/ferdyhape/nearly/backend/internal/pairing"
 	"github.com/ferdyhape/nearly/backend/internal/storage"
 )
@@ -52,13 +53,15 @@ func newFlowEnv(t *testing.T) *flowEnv {
 	if err := storage.Migrate(db); err != nil {
 		t.Fatalf("migrate test database: %v", err)
 	}
-	for _, table := range []string{"link_codes", "devices", "pair_members", "users", "pairs"} {
+	for _, table := range []string{"location_points", "link_codes", "devices", "pair_members", "users", "pairs"} {
 		if _, err := db.Exec("DELETE FROM " + table); err != nil {
 			t.Fatalf("clean table %s: %v", table, err)
 		}
 	}
 
-	server := httptest.NewServer(NewHandler(pairing.NewService(storage.NewPairingStore(db))))
+	pairs := storage.NewPairingStore(db)
+	locations := location.NewService(pairs, storage.NewLocationStore(db))
+	server := httptest.NewServer(NewHandler(pairing.NewService(pairs), locations))
 	t.Cleanup(server.Close)
 	return &flowEnv{t: t, server: server, db: db}
 }

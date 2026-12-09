@@ -6,13 +6,14 @@ import (
 	"encoding/json"
 	"net/http"
 
+	"github.com/ferdyhape/nearly/backend/internal/location"
 	"github.com/ferdyhape/nearly/backend/internal/pairing"
 	"github.com/ferdyhape/nearly/backend/internal/ratelimit"
 )
 
 // NewHandler returns the HTTP handler for the backend. pairingService is
 // nil in tests that only exercise /healthz.
-func NewHandler(pairingService *pairing.Service) http.Handler {
+func NewHandler(pairingService *pairing.Service, locationService *location.Service) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", healthz)
 
@@ -30,6 +31,12 @@ func NewHandler(pairingService *pairing.Service) http.Handler {
 		mux.HandleFunc("DELETE /pairs/me", h.requireAuth(h.unlinkPair))
 		mux.HandleFunc("POST /devices/recovery",
 			guessLimiter.Middleware(http.HandlerFunc(h.recoverDevice)).ServeHTTP)
+
+		if locationService != nil {
+			l := &locationHandlers{service: locationService}
+			mux.HandleFunc("POST /locations", h.requireAuth(l.record))
+			mux.HandleFunc("GET /locations/partner", h.requireAuth(l.partner))
+		}
 	}
 
 	return mux

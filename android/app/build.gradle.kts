@@ -25,6 +25,9 @@ val localProperties =
     }
 val nearlyBaseUrl: String = localProperties.getProperty("nearly.baseUrl") ?: "http://10.0.2.2:8085/"
 
+// MapTiler API key: set nearly.mapKey in local.properties (gitignored). Empty means the map shows a setup hint.
+val nearlyMapKey: String = localProperties.getProperty("nearly.mapKey") ?: ""
+
 android {
     namespace = "com.ferdyhape.nearly"
     compileSdk {
@@ -40,6 +43,7 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "BASE_URL", "\"$nearlyBaseUrl\"")
+        buildConfigField("String", "MAP_KEY", "\"$nearlyMapKey\"")
     }
 
     buildTypes {
@@ -57,6 +61,10 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+    testOptions {
+        // Lets unit tests run code that logs through android.util.Log.
+        unitTests.isReturnDefaultValues = true
     }
 }
 
@@ -102,6 +110,12 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.security.crypto)
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
+    implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.play.services.location)
+    implementation(libs.maplibre.android)
     implementation(libs.retrofit.core)
     implementation(libs.retrofit.converter.kotlinx.serialization)
     implementation(libs.kotlinx.serialization.json)

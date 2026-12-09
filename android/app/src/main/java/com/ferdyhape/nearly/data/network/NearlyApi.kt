@@ -36,7 +36,36 @@ interface NearlyApi {
     suspend fun recoverDevice(
         @Body request: RecoverDeviceRequest,
     ): RecoverDeviceResponse
+
+    @POST("locations")
+    suspend fun postLocations(
+        @Body request: PostLocationsRequest,
+    ): Response<Unit>
+
+    @GET("locations/partner")
+    suspend fun getPartnerLocation(): Response<PartnerPointResponse>
 }
+
+@Serializable
+data class PartnerPointResponse(
+    val latitude: Double,
+    val longitude: Double,
+    @SerialName("accuracy_m") val accuracyM: Float,
+    @SerialName("recorded_at") val recordedAt: String,
+)
+
+@Serializable
+data class PointRequest(
+    val latitude: Double,
+    val longitude: Double,
+    @SerialName("accuracy_m") val accuracyM: Float,
+    @SerialName("recorded_at") val recordedAt: String,
+)
+
+@Serializable
+data class PostLocationsRequest(
+    val points: List<PointRequest>,
+)
 
 @Serializable
 data class CreateAccountResponse(

@@ -1,10 +1,12 @@
 package com.ferdyhape.nearly.ui.pairing
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -15,8 +17,10 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -36,8 +40,11 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ferdyhape.nearly.BuildConfig
 import com.ferdyhape.nearly.R
+import com.ferdyhape.nearly.ui.location.LocationPermissionStatus
 import com.ferdyhape.nearly.ui.theme.Dimens
 
 // Must match the backend's link code (6 characters, Crockford-style alphabet).
@@ -192,7 +199,12 @@ fun NotPairedContent(
     ScreenHeader(HeroKind.Partners, stringResource(R.string.pairing_link_title))
     SectionCard {
         if (state.linkCode != null && !expired) {
-            Text(stringResource(R.string.pairing_link_your_code), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.pairing_link_your_code),
+                style = MaterialTheme.typography.titleMedium,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
             CodeCard(
                 state.linkCode,
                 caption = secondsLeft?.let { stringResource(R.string.pairing_link_expires_in, formatCountdown(it)) },
@@ -200,6 +212,8 @@ fun NotPairedContent(
             Text(
                 stringResource(R.string.pairing_link_share_hint),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
             )
         } else {
             if (expired) Text(stringResource(R.string.pairing_link_expired))
@@ -211,7 +225,7 @@ fun NotPairedContent(
         stringResource(R.string.pairing_or),
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().padding(vertical = Dimens.GapTight),
         textAlign = TextAlign.Center,
     )
     SectionCard {
@@ -280,19 +294,19 @@ fun PairedContent(
 ) {
     var confirming by rememberSaveable { mutableStateOf(false) }
 
-    ScreenHeader(
-        HeroKind.Linked,
-        stringResource(R.string.pairing_paired_title),
-        stringResource(R.string.pairing_paired_body),
-    )
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-        TextButton(
-            onClick = { confirming = true },
-            enabled = !busy,
-            modifier = Modifier.heightIn(min = Dimens.MinTouch),
-        ) {
-            Text(stringResource(R.string.pairing_unlink), color = MaterialTheme.colorScheme.error)
-        }
+    ScreenHeader(HeroKind.Linked, stringResource(R.string.pairing_paired_title), bottomGap = 0.dp)
+    LocationPermissionStatus()
+    if (BuildConfig.DEBUG) DebugSendLocation()
+    val danger = MaterialTheme.colorScheme.error
+    OutlinedButton(
+        onClick = { confirming = true },
+        enabled = !busy,
+        shape = CircleShape,
+        border = BorderStroke(Dimens.Hairline, danger),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = danger),
+        modifier = Modifier.fillMaxWidth().heightIn(min = Dimens.ButtonHeight),
+    ) {
+        Text(stringResource(R.string.pairing_unlink), style = MaterialTheme.typography.labelLarge)
     }
 
     if (confirming) {

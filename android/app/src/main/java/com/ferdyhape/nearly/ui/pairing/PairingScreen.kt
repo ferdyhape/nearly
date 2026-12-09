@@ -1,10 +1,13 @@
 package com.ferdyhape.nearly.ui.pairing
 
-import androidx.compose.foundation.background
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -13,11 +16,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -28,6 +36,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.ferdyhape.nearly.R
+import com.ferdyhape.nearly.ui.map.PartnerMapScreen
 import com.ferdyhape.nearly.ui.theme.Dimens
 import kotlinx.coroutines.delay
 import java.time.Instant
@@ -70,6 +79,7 @@ fun PairingScreen(viewModel: PairingViewModel = hiltViewModel()) {
     }
 
     val isPaired = uiState is PairingUiState.Paired
+    var showConnection by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(isPaired) {
         if (!isPaired) return@LaunchedEffect
         // Only while the paired screen is visible; detects the partner's unlink (Decision #48).
@@ -86,18 +96,43 @@ fun PairingScreen(viewModel: PairingViewModel = hiltViewModel()) {
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState, Modifier.imePadding()) },
     ) { innerPadding ->
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .consumeWindowInsets(innerPadding)
-                    .imePadding()
-                    .verticalScroll(rememberScrollState())
-                    .padding(Dimens.ScreenPadding),
-            verticalArrangement = Arrangement.spacedBy(Dimens.GapField, Alignment.CenterVertically),
-        ) {
-            PairingStateContent(uiState, viewModel, busy, fieldError)
+        if (isPaired && !showConnection) {
+            Box(Modifier.fillMaxSize().padding(innerPadding)) {
+                PartnerMapScreen(onOpenConnection = { showConnection = true })
+            }
+        } else {
+            BackHandler(enabled = isPaired) { showConnection = false }
+            ScrollingContent(
+                innerPadding = innerPadding,
+                backToMap = if (isPaired) ({ showConnection = false }) else null,
+            ) { PairingStateContent(uiState, viewModel, busy, fieldError) }
+        }
+    }
+}
+
+@Composable
+private fun ScrollingContent(
+    innerPadding: PaddingValues,
+    backToMap: (() -> Unit)?,
+    content: @Composable () -> Unit,
+) {
+    Column(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .consumeWindowInsets(innerPadding)
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(Dimens.ScreenPadding),
+        verticalArrangement = Arrangement.spacedBy(Dimens.GapField, Alignment.CenterVertically),
+    ) {
+        content()
+        backToMap?.let {
+            TextButton(
+                onClick = it,
+                modifier = Modifier.align(Alignment.CenterHorizontally).heightIn(min = Dimens.MinTouch),
+            ) { Text(stringResource(R.string.map_back)) }
         }
     }
 }

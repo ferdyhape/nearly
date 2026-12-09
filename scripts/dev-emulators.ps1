@@ -154,7 +154,7 @@ function Reset-Db {
     $user = if ($env:NEARLY_DB_USER) { $env:NEARLY_DB_USER } else { 'nearly_dev' }
     $db = if ($env:NEARLY_DB_NAME) { $env:NEARLY_DB_NAME } else { 'nearly_dev' }
     Step 1 1 "Truncating data tables in '$db'"
-    mysql -u $user $db -e 'SET FOREIGN_KEY_CHECKS=0; TRUNCATE link_codes; TRUNCATE pair_members; TRUNCATE pairs; TRUNCATE devices; TRUNCATE users; SET FOREIGN_KEY_CHECKS=1;'
+    mysql -u $user $db -e 'SET FOREIGN_KEY_CHECKS=0; TRUNCATE location_points; TRUNCATE link_codes; TRUNCATE pair_members; TRUNCATE pairs; TRUNCATE devices; TRUNCATE users; SET FOREIGN_KEY_CHECKS=1;'
     if ($LASTEXITCODE -eq 0) { Ok 'Database data emptied' } else { Warn 'mysql failed' }
 }
 
@@ -165,7 +165,7 @@ function Reset-All {
     Step 1 2 'Emptying database'
     $user = if ($env:NEARLY_DB_USER) { $env:NEARLY_DB_USER } else { 'nearly_dev' }
     $db = if ($env:NEARLY_DB_NAME) { $env:NEARLY_DB_NAME } else { 'nearly_dev' }
-    mysql -u $user $db -e 'SET FOREIGN_KEY_CHECKS=0; TRUNCATE link_codes; TRUNCATE pair_members; TRUNCATE pairs; TRUNCATE devices; TRUNCATE users; SET FOREIGN_KEY_CHECKS=1;'
+    mysql -u $user $db -e 'SET FOREIGN_KEY_CHECKS=0; TRUNCATE location_points; TRUNCATE link_codes; TRUNCATE pair_members; TRUNCATE pairs; TRUNCATE devices; TRUNCATE users; SET FOREIGN_KEY_CHECKS=1;'
     if ($LASTEXITCODE -ne 0) { Warn 'mysql failed'; return }
     Step 2 2 "Clearing app data on $($devices.Count) device(s)"
     foreach ($id in $devices) { & $adb -s $id shell pm clear $Package | Out-Null }

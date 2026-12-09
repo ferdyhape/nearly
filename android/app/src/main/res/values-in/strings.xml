@@ -1,4 +1,4 @@
-<resources>
+﻿<resources>
     <string name="app_name">Nearly</string>
 
     <string name="pairing_loading">Memuat</string>
@@ -30,7 +30,6 @@
     <string name="pairing_link_button">Tautkan</string>
 
     <string name="pairing_paired_title">Kalian sudah tertaut</string>
-    <string name="pairing_paired_body">Kamu dan pasanganmu sudah tertaut.</string>
     <string name="pairing_unlink">Putuskan tautan</string>
     <string name="pairing_unlink_title">Putuskan tautan dengan pasanganmu?</string>
     <string name="pairing_unlink_body">Kalian tidak lagi saling melihat. Data bersama tetap tersimpan sampai masa simpan berakhir, dan kalian bisa langsung menautkan akun baru.</string>
@@ -42,4 +41,25 @@
     <string name="pairing_error_server">Terjadi masalah di server. Coba lagi sebentar lagi.</string>
     <string name="pairing_error_network">Tidak bisa menjangkau server. Periksa koneksi, lalu coba lagi.</string>
     <string name="pairing_or">atau</string>
+    <string name="location_none_body">Agar lokasimu tampil untuk pasangan, Nearly perlu akses ke lokasi.</string>
+    <string name="location_none_action">Izinkan lokasi</string>
+    <string name="location_background_action">Selalu izinkan</string>
+    <string name="location_sharing">Pasanganmu bisa melihat posisimu.</string>
+
+    <string name="map_empty">Pasanganmu belum membagikan lokasi.</string>
+    <string name="map_load_failed">Tidak bisa memuat lokasi pasanganmu.</string>
+    <string name="map_key_missing">Peta butuh kunci MapTiler (nearly.mapKey di local.properties).</string>
+    <string name="map_distance_unknown">Jarak belum diketahui</string>
+    <string name="map_distance_m">Berjarak %1$d m</string>
+    <string name="map_distance_km">Berjarak %1$s km</string>
+    <string name="map_updated_just_now">Diperbarui baru saja</string>
+    <string name="map_updated_minutes">Diperbarui %1$d menit lalu</string>
+    <string name="map_updated_hours">Diperbarui %1$d jam lalu</string>
+    <string name="map_old_position">Posisi lama</string>
+    <string name="map_partner_label">Pasangan</string>
+    <string name="map_open_in_maps">Buka di Maps</string>
+    <string name="map_refresh">Segarkan</string>
+    <string name="map_connection">Koneksi</string>
+    <string name="map_back">Kembali ke peta</string>
 </resources>
+

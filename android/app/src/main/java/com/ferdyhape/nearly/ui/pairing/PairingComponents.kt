@@ -35,6 +35,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
@@ -59,9 +61,10 @@ fun ScreenHeader(
     kind: HeroKind,
     title: String,
     subtitle: String? = null,
+    bottomGap: Dp = Dimens.GapTight,
 ) {
     Column(
-        modifier = Modifier.fillMaxWidth().padding(top = Dimens.GapField),
+        modifier = Modifier.fillMaxWidth().padding(top = Dimens.GapField, bottom = bottomGap),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Dimens.GapHeader),
     ) {

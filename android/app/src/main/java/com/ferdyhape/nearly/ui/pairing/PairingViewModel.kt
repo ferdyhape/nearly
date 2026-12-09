@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ferdyhape.nearly.data.PairingException
 import com.ferdyhape.nearly.data.PairingRepository
+import com.ferdyhape.nearly.data.location.LocationRepository
+import com.ferdyhape.nearly.data.location.LocationScheduler
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -50,6 +52,8 @@ class PairingViewModel
     @Inject
     constructor(
         private val repository: PairingRepository,
+        private val locationScheduler: LocationScheduler,
+        private val locationRepository: LocationRepository,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow<PairingUiState>(PairingUiState.Loading)
         val uiState: StateFlow<PairingUiState> = _uiState.asStateFlow()
@@ -65,6 +69,19 @@ class PairingViewModel
 
         init {
             refresh()
+            viewModelScope.launch {
+                // Collection runs only while paired; unlinking drops queued points.
+                _uiState.collect { state ->
+                    when (state) {
+                        is PairingUiState.Paired -> locationScheduler.start()
+                        is PairingUiState.NotPaired -> {
+                            locationScheduler.stop()
+                            locationRepository.clearQueue()
+                        }
+                        else -> Unit
+                    }
+                }
+            }
         }
 
         /** Re-reads whether this device is paired; also how this screen
