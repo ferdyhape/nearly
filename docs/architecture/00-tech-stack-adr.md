@@ -55,6 +55,8 @@ Confirmed by the owner on 2026-12-09 (Phase 0):
 
 Generic needs (such as password hashing or request routing) must use proven libraries and must not be hand-rolled.
 
+**Sample/test data (decided 2026-12-09):** created by a Go seed command, built alongside the storage layer when the first module needing a schema (Phase 1, Pairing & Account) is implemented — there is no schema yet to seed. The command refuses to run unless the configured database connection is local (`localhost`/`127.0.0.1`) or an explicitly named test environment; it never runs against the production VPS database.
+
 ## Map and Address Privacy Note
 
 The map tile provider sees which map areas the app loads. The address service receives the partner's exact coordinates, because the owner chose no rounding on 2026-12-09 (the recommended approach was rounding to about 100 m). This sits in tension with the principle that location data stays under the owner's control (spec Decision #9) and is recorded as a conscious trade-off. Limiting lookups to the latest point and displayed stops, doing them from the backend, and caching results are the intended mitigations `(assumed, confirm)`. Public address services have usage limits (low request rate, an identifying user agent); verify the current policy before building.

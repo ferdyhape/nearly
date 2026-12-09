@@ -35,6 +35,15 @@ This file is a chronological INDEX pointing to those changes, not a substitute f
 
 ---
 
+## 2026-12-09 — Sample/test data approach decided
+
+**Type:** decision
+**Context:** Phase 0 roadmap task "decide how sample/test data is created" was still open; no database schema exists yet (Phase 1 builds the storage layer).
+**Statement/revision:** Sample/test data will be created by a Go seed command, built alongside the storage layer when Phase 1's Pairing & Account module adds the first schema. The command refuses to run unless the database connection is local (`localhost`/`127.0.0.1`) or an explicitly named test environment, so it can never touch the production VPS database.
+**Decision:** Recorded as an engineering standard in the ADR; no code yet, since there is no schema to seed.
+**Documents updated:** [ADR](../architecture/00-tech-stack-adr.md), [roadmap](roadmap.md), [checklist](checklist.md).
+**Code impact:** none yet; applies when Phase 1 builds the storage layer.
+
 ## 2026-12-09 — Android dependency vulnerability scan chosen
 
 **Type:** decision
