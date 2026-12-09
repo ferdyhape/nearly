@@ -46,7 +46,7 @@ function Get-Devices {
 }
 
 function Test-BackendUp {
-    try { (Invoke-WebRequest "http://localhost:$Port/healthz" -UseBasicParsing -TimeoutSec 2).StatusCode -eq 200 } catch { $false }
+    try { (Invoke-WebRequest "http://127.0.0.1:$Port/healthz" -UseBasicParsing -TimeoutSec 1).StatusCode -eq 200 } catch { $false }
 }
 
 function Set-Reverse([string]$id, [switch]$Quiet) {
