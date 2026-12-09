@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.ktlint)
     alias(libs.plugins.detekt)
+    alias(libs.plugins.owasp.dependencycheck)
 }
 
 android {
@@ -49,6 +50,40 @@ detekt {
     buildUponDefaultConfig = true
     parallel = true
     config.setFrom(rootProject.file("config/detekt/detekt.yml"))
+}
+
+dependencyCheck {
+    nvd.apiKey = System.getenv("NVD_API_KEY")
+    failBuildOnCVSS = 7.0f
+    formats = listOf("HTML")
+    analyzers.apply {
+        // This is a Kotlin/JVM Android app; disable ecosystem analyzers for
+        // languages the project does not use, so they cannot slow the scan
+        // or match on unrelated files.
+        assemblyEnabled = false
+        msbuildEnabled = false
+        nuspecEnabled = false
+        nugetconfEnabled = false
+        nodePackage.enabled = false
+        nodeAudit.enabled = false
+        retirejs.enabled = false
+        golangDepEnabled = false
+        golangModEnabled = false
+        rubygemsEnabled = false
+        bundleAuditEnabled = false
+        cocoapodsEnabled = false
+        carthageEnabled = false
+        swiftEnabled = false
+        swiftPackageResolvedEnabled = false
+        opensslEnabled = false
+        cmakeEnabled = false
+        autoconfEnabled = false
+        composerEnabled = false
+        cpanEnabled = false
+        // Requires its own account/token; skipped rather than adding a new
+        // outside account for Phase 0.
+        ossIndex.enabled = false
+    }
 }
 
 dependencies {

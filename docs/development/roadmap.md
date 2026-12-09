@@ -21,7 +21,7 @@ Phases are ordered by **module dependency**, not by business priority. The relea
 - [ ] Create `nearly.ferdyhape.com` and set how Cloudflare connects to the server (decision pending in the ADR).
 - [ ] Create the FCM project and send a test push to a phone.
 - [x] Add GitHub Actions on every PR (`.github/workflows/ci.yml`): backend job (gofmt, `go vet`, `go test`, golangci-lint, govulncheck) and Android job (ktlint, detekt, unit tests, Android Lint, build). Both jobs were green on pull request 1 (2026-12-09). Keep the tool versions current whenever Go or the Android toolchain is upgraded.
-- [ ] Choose and add the Android dependency vulnerability scan (not chosen yet).
+- [x] Choose and add the Android dependency vulnerability scan — OWASP Dependency-Check Gradle plugin 13.0.0, wired into the Android CI job (2026-12-09). Faster/more reliable with an `NVD_API_KEY` repo secret (owner action, not yet set).
 - [ ] Decide how sample/test data is created (local or test environment only, never the real server).
 
 **Dependency:** none · **Definition of Done:** a request from the app reaches the backend at `nearly.ferdyhape.com` over HTTPS, a test push arrives on a real phone, and a pull request shows the automatic checks passing.

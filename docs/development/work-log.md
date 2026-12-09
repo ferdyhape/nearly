@@ -26,6 +26,45 @@ Chronological record of progress: "what was done", not "what was decided" (that 
 
 ---
 
+## 2026-12-09 — Agent — Phase 0 Setup (Android dependency vulnerability scan)
+
+**Done:**
+- Added the OWASP Dependency-Check Gradle plugin (13.0.0) to `android/`, configured to fail on CVSS ≥ 7.0, with unused-ecosystem and OSS Index analyzers disabled.
+- Added a CI step running `./gradlew dependencyCheckAnalyze`, with the NVD database cached between runs.
+- Updated the ADR, roadmap, and checklist tracker.
+
+**Files changed:**
+- `android/gradle/libs.versions.toml`, `android/build.gradle.kts`, `android/app/build.gradle.kts` — plugin and config.
+- `.github/workflows/ci.yml` — cache step and scan step.
+- `docs/architecture/00-tech-stack-adr.md`, `docs/development/roadmap.md`, `docs/development/checklist.md`, `docs/development/revision-log.md`.
+
+**Status:** 🟡 In progress (Phase 0)
+
+**Verification:** not yet run (needs a CI run on GitHub; Gradle builds from an agent-driven terminal fail locally for an unrelated reason, see the entry above).
+
+**Blockers/notes:**
+- Owner action still open: register a free NVD API key at nvd.nist.gov and add it as the `NVD_API_KEY` GitHub Actions secret. Not required for the scan to work, but speeds it up and avoids NVD rate limiting.
+- Still open in Phase 0: VPS firewall and database user, `nearly.ferdyhape.com` with Cloudflare, FCM project and test push, sample-data approach.
+
+## 2026-12-09 — Agent — Dev environment moved to Windows
+
+**Done:**
+- Development moved from the owner's Ubuntu device to a Windows machine (Windows 11, corporate laptop).
+- Verified `backend/`: Go 1.26.2 is installed; `go build ./...` and `go test ./...` pass unchanged.
+- Installed Android Studio Rabbit 3 on Windows; SDK installed at `%LOCALAPPDATA%\Android\Sdk`. Opened `android/`, Gradle sync succeeded, `local.properties` generated automatically.
+- `assembleDebug` succeeds when run from Android Studio's own Build menu (1m 56s).
+- `gradlew`/`gradlew.bat` run from an agent-driven terminal (outside Android Studio) fail with `java.io.IOException: Unable to establish loopback connection` — traced to the coding-agent tool's sandboxed process spawning, not a project or Windows Firewall issue. Builds and `gradlew` commands going forward are run from Android Studio's own terminal or Build menu, not through the agent's shell.
+
+**Files changed:** none (environment-only; `android/local.properties` is gitignored).
+
+**Status:** 🟡 In progress (Phase 0)
+
+**Verification:** `go test ./...` passed locally. Android `assembleDebug` passed via Android Studio's Build menu on a real Windows machine.
+
+**Blockers/notes:**
+- `android/gradlew` has CRLF line endings on this checkout (`git config core.autocrlf=true`); harmless on Windows (`gradlew.bat` is used), would need `.gitattributes` with `* text=auto` + `gradlew text eol=lf` if the project is ever built from a Unix shell on a Windows checkout.
+- `google-services.json` (gitignored) was not carried over from the Ubuntu device; still needed before FCM-dependent code can run locally.
+
 ## 2026-12-09 — Agent — Phase 0 Setup (pull request 1 merged)
 
 **Done:**

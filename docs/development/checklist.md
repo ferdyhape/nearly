@@ -23,7 +23,7 @@ Two parts: (1) a template Definition of Done reused for every module, (2) a stat
 
 | Phase | Module | Status | PR | Notes |
 | --- | --- | --- | --- | --- |
-| 0 | Setup | 🟡 In progress | #1 merged | Backend skeleton, Android project, and CI done; open: server database and firewall, subdomain and Cloudflare, FCM, Android vulnerability scan, sample data |
+| 0 | Setup | 🟡 In progress | #1 merged | Backend skeleton, Android project, CI, and Android vulnerability scan done; open: server database and firewall, subdomain and Cloudflare, FCM, sample data |
 | 1 | 01 Pairing & Account | ⬜ Not started | | |
 | 1 | 02 Location & Map | ⬜ Not started | | |
 | 1 | 03 Named Places & Alerts | ⬜ Not started | | |

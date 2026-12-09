@@ -35,6 +35,15 @@ This file is a chronological INDEX pointing to those changes, not a substitute f
 
 ---
 
+## 2026-12-09 — Android dependency vulnerability scan chosen
+
+**Type:** decision
+**Context:** Phase 0 roadmap task "choose and add the Android dependency vulnerability scan" was still open; backend already has `govulncheck` for the same role.
+**Statement/revision:** Chose the OWASP Dependency-Check Gradle plugin (`org.owasp.dependencycheck` 13.0.0) over GitHub-native alternatives (Dependabot alerts, `actions/dependency-review-action`) because it fails the CI build directly, like `govulncheck`, without requiring GitHub Advanced Security. Configured `failBuildOnCVSS = 7.0` (high/critical only); disabled analyzers for ecosystems the project does not use and the OSS Index analyzer (it needs a separate Sonatype account). CI caches the NVD database between runs; a free `NVD_API_KEY` repo secret speeds it up further but is not required for the scan to run.
+**Decision:** Plugin added to `android/app/build.gradle.kts`; CI runs `dependencyCheckAnalyze` as its own step.
+**Documents updated:** [ADR](../architecture/00-tech-stack-adr.md), [roadmap](roadmap.md), [checklist](checklist.md).
+**Code impact:** `android/gradle/libs.versions.toml`, `android/build.gradle.kts`, `android/app/build.gradle.kts`, `.github/workflows/ci.yml`.
+
 ## 2026-12-09 — PRD open questions answered
 
 **Type:** decision
