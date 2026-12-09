@@ -39,6 +39,18 @@ Typical start: press **2** (start backend) and **5** (install the app on all dev
 
 Nothing is reset unless you choose 6, 7 or 8 and answer `y`.
 
+## Automated pairing flow tests (PRD 01)
+
+`backend/internal/httpapi/pairing_flow_test.go` covers link, unlink, wrong/expired/used codes, a third account, recovery, pair isolation and auth over real HTTP. It needs a separate database whose name ends in `_test` (the tests wipe every table and refuse other names). Never use `nearly_dev`.
+
+```powershell
+cd backend
+$env:TEST_DATABASE_URL = 'user:pass@tcp(127.0.0.1:3306)/nearly_test?parseTime=true&charset=utf8mb4'
+go test ./... -p 1 -count=1
+```
+
+`-p 1` is required: packages share one database. Without `TEST_DATABASE_URL` these tests are skipped.
+
 ## Manual pairing test (PRD 01)
 
 A creates an account, saves the recovery key and creates a link code; B creates an account and enters A's code. While A's code screen is visible it updates to "paired" by itself within about 3 seconds (spec Decision #47). Also try: wrong, expired and reused codes; a third account using a used code; unlink; recovery with the recovery key after menu item 6 (reset app data).

@@ -26,6 +26,21 @@ Chronological record of progress: "what was done", not "what was decided" (that 
 
 ---
 
+## 2026-12-09 — Agent — Phase 1 Pairing & Account (automated flow tests)
+
+**Done:**
+- HTTP flow tests for PRD 01 against a real database: link/unlink, wrong/expired/used codes, third account, already-paired (409), recovery, pair isolation, missing/bad token (401). They replace the manual test cases except UI checks.
+
+**Files changed (if any):**
+- `backend/internal/httpapi/pairing_flow_test.go` (new), `docs/development/local-testing.md`.
+
+**Status:** 🟡 In progress
+
+**Verification (if any):** `go test ./... -p 1`, `go vet` pass with `TEST_DATABASE_URL` pointing at `nearly_test`.
+
+**Blockers/notes (optional):**
+- Tests refuse database names not ending in `_test`. Still manual: UI checks and a real phone/VPS run.
+
 ## 2026-12-09 — Agent — Phase 1 Pairing & Account (Pairing screen UI polish)
 
 **Done:**
