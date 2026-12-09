@@ -24,7 +24,7 @@ Two parts: (1) a template Definition of Done reused for every module, (2) a stat
 | Phase | Module | Status | PR | Notes |
 | --- | --- | --- | --- | --- |
 | 0 | Setup | 🟡 In progress | #1 merged, #3 open | Backend skeleton, Android project, CI, Android vulnerability scan, and sample-data policy done; open: server database and firewall, subdomain and Cloudflare, FCM, NVD API key (blocks PR #3) |
-| 1 | 01 Pairing & Account | 🟡 In progress | | Backend F1–F5 done (create account, link code/redeem, isolated pair read, unlink, recovery-key device restore) against a local MySQL database; Android client (repository, token store, pairing screen for F1–F5) done, local ktlint/detekt/unit tests/Android Lint/build pass; open: manual real-phone test (needs a reachable backend), VPS deployment |
+| 1 | 01 Pairing & Account | 🟡 In progress | | Backend F1–F5 done (create account, link code/redeem, isolated pair read, unlink, recovery-key device restore) against a local MySQL database; Android client (repository, token store, pairing screen for F1–F5) done, local ktlint/detekt/unit tests/Android Lint/build pass; open: manual real-phone test (needs a reachable backend), VPS deployment; two-emulator manual test and automated HTTP flow tests passed (2026-12-09) |
 | 1 | 02 Location & Map | ⬜ Not started | | |
 | 1 | 03 Named Places & Alerts | ⬜ Not started | | |
 | 1 | 05 Status (battery part) | ⬜ Not started | | |
