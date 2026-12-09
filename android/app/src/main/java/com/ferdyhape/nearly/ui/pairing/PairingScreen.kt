@@ -64,6 +64,18 @@ fun PairingScreen(viewModel: PairingViewModel = hiltViewModel()) {
         }
     }
 
+    val isPaired = uiState is PairingUiState.Paired
+    LaunchedEffect(isPaired) {
+        if (!isPaired) return@LaunchedEffect
+        // Only while the paired screen is visible; detects the partner's unlink (Decision #48).
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                delay(LINK_POLL_INTERVAL_MS)
+                viewModel.checkStillPaired()
+            }
+        }
+    }
+
     Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { innerPadding ->
         Column(
             modifier =

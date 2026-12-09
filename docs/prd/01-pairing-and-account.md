@@ -19,6 +19,7 @@ As a partner, I want to link my account with my partner's, so that we see each o
 - [ ] Both partners have equal rights after linking (resolved 2026-12-08: no roles).
 - [ ] One partner creates a 6-character code and the other enters it to link; the code is valid for 10 minutes and single use (resolved 2026-12-09, Decisions #21 and #37).
 - [ ] While the creator's code screen is visible, the app checks every ~3 seconds whether the partner has redeemed the code and then shows "paired" by itself; it stops when the screen is hidden or the code expires (resolved 2026-12-09, Decision #47).
+- [ ] While the paired screen is visible, the app checks every ~3 seconds whether the partner has unlinked and then returns to the link screen by itself; it stops when the screen is hidden (resolved 2026-12-09, Decision #48).
 - [ ] There is no password; at first setup the app gives a recovery key that restores the account on a new phone (resolved 2026-12-09, Decision #22).
 - [ ] When a pair is unlinked, its data is kept until the retention period ends, and both former partners can still read it until then (resolved 2026-12-09, Decisions #32 and #36).
 

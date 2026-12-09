@@ -76,6 +76,16 @@ class PairingViewModel
                 ?.let { _uiState.value = PairingUiState.Paired(it) }
         }
 
+        /** One quiet check while the paired screen is visible: returns to
+         * [PairingUiState.NotPaired] once the partner has unlinked. Network
+         * errors are ignored here; the next tick retries. */
+        suspend fun checkStillPaired() {
+            val result = runCatching { repository.currentPairId() }
+            if (result.isSuccess && result.getOrNull() == null) {
+                _uiState.value = PairingUiState.NotPaired()
+            }
+        }
+
         fun createAccount() {
             viewModelScope.launch {
                 runCatching { repository.createAccount() }

@@ -44,6 +44,15 @@ This file is a chronological INDEX pointing to those changes, not a substitute f
 **Documents updated:** [PRD 01](../prd/01-pairing-and-account.md), spec Decision #47.
 **Code impact:** `PairingScreen.kt`, `PairingViewModel.kt` (`checkRedeemed`).
 
+## 2026-12-09 — Auto-update of the paired screen after the partner unlinks
+
+**Type:** decision
+**Context:** Manual emulator test 1 (unlink): B unlinked and returned to the link screen, but A stayed on "You're paired" until the app was reopened.
+**Statement/revision:** "harusnya juga polling teratur seperti konsep tadi saat satunya paired tadi lho". The owner wants the same light polling as Decision #47.
+**Decision:** Poll `GET /pairs/me` every ~3 s only while the paired screen is visible (app in foreground); on "no pair" return to the link screen. Stops in the background. Extends the exception in Decision #47.
+**Documents updated:** [PRD 01](../prd/01-pairing-and-account.md), spec Decision #48.
+**Code impact:** `PairingScreen.kt`, `PairingViewModel.kt` (`checkStillPaired`).
+
 ## 2026-12-09 — Pairing & Account schema reworked for F4/F5
 
 **Type:** decision
