@@ -23,6 +23,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.delay
+import java.time.Instant
+
+private const val LINK_POLL_INTERVAL_MS = 3_000L
 
 /**
  * The whole Pairing & Account module (F1–F5) as one state-driven screen.
@@ -41,6 +48,19 @@ fun PairingScreen(viewModel: PairingViewModel = hiltViewModel()) {
         errorMessage?.let {
             snackbarHostState.showSnackbar(it)
             viewModel.dismissError()
+        }
+    }
+
+    val waitingExpiry = (uiState as? PairingUiState.NotPaired)?.linkCodeExpiresAt
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(waitingExpiry) {
+        val expiresAt = waitingExpiry?.let { runCatching { Instant.parse(it) }.getOrNull() } ?: return@LaunchedEffect
+        // Only while this screen is visible and the code is still valid (Decision #6/#30 exception).
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (Instant.now().isBefore(expiresAt)) {
+                delay(LINK_POLL_INTERVAL_MS)
+                viewModel.checkRedeemed()
+            }
         }
     }
 

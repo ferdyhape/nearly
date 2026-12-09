@@ -35,6 +35,15 @@ This file is a chronological INDEX pointing to those changes, not a substitute f
 
 ---
 
+## 2026-12-09 — Auto-update of the link-code screen
+
+**Type:** decision
+**Context:** Manual emulator test: after the partner redeemed the code, the creator's screen stayed on "Link with your partner" until the app was reopened. The owner asked for it to update by itself.
+**Statement/revision:** "seharusnya itu otomatis ... toh itu kan tidak memakan banyak resource saat di layar itu". Owner chose: light polling only while the code screen is visible.
+**Decision:** Poll `GET /pairs/me` every ~3 s only while the code screen is visible (app in foreground) and the code is valid; stop on background or expiry. Narrow exception to Decisions #6/#30.
+**Documents updated:** [PRD 01](../prd/01-pairing-and-account.md), spec Decision #47.
+**Code impact:** `PairingScreen.kt`, `PairingViewModel.kt` (`checkRedeemed`).
+
 ## 2026-12-09 — Pairing & Account schema reworked for F4/F5
 
 **Type:** decision

@@ -67,6 +67,15 @@ class PairingViewModel
             }
         }
 
+        /** One quiet check while the link code is on screen: moves to
+         * [PairingUiState.Paired] once the partner has redeemed it. Network
+         * errors are ignored here; the next tick retries. */
+        suspend fun checkRedeemed() {
+            runCatching { repository.currentPairId() }
+                .getOrNull()
+                ?.let { _uiState.value = PairingUiState.Paired(it) }
+        }
+
         fun createAccount() {
             viewModelScope.launch {
                 runCatching { repository.createAccount() }

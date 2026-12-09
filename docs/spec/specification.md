@@ -169,3 +169,4 @@ Numbered, append-only. A correction is a new entry that cites the old one.
 44. 2026-12-09 — **Checkpoint after the first release:** both partners use Release 1 for a few days, then the owner decides to continue to Releases 2 and 3, adjust, or stop. Affects the roadmap.
 45. 2026-12-09 — **Both partners use Android phones.** Android-only is therefore workable. Affects §2.
 46. 2026-12-09 — **After unlinking, either former partner can link with someone new right away.** The old pair's data is unaffected and stays readable by both former partners until retention ends (#32, #36). Affects §2.
+47. 2026-12-09 — **Narrow exception to "no constant polling" for linking:** only while the code screen is visible and the code is valid (max 10 minutes), the app checks every ~3 seconds whether the partner redeemed it. It stops in the background and after expiry. Everything else still follows Decisions #6 and #30. Affects PRD 01.
