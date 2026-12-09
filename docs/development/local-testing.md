@@ -27,6 +27,7 @@ Then Run the app from Android Studio on each emulator (two emulators: create a s
 | Command | Effect |
 | --- | --- |
 | `dev-emulators.ps1` | One-off: apply `adb reverse` and check `/healthz`. |
+| `dev-emulators.ps1 -Install` | Build and install the debug app on **all** connected devices (avoids one device keeping an old build). Can be combined with `-Watch`. |
 | `dev-emulators.ps1 -ResetApp` | **Opt-in.** Clear app data (account, token) on all devices. |
 | `dev-emulators.ps1 -ResetDb` | **Opt-in.** Empty the local database's data tables. Needs `MYSQL_PWD` (in `.env.dev` or the shell). |
 
@@ -39,4 +40,5 @@ A creates an account, saves the recovery key and creates a link code; B creates 
 ## Troubleshooting
 
 - "Couldn't reach the server": the backend is not running (check `http://localhost:8085/healthz`) or `adb reverse` is missing; run the script again.
+- "Couldn't reach the server" on only one device: that device may have an old build (Android Studio installs only to the selected device). Run the script with `-Install`.
 - Each terminal can run only one long-running command; use a second terminal for anything else.

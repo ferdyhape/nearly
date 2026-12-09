@@ -7,6 +7,7 @@
   -Watch      keep running: starts the backend (if none is up) and re-applies `adb reverse` whenever a
               device appears or Android Studio reinstalls the app. Ctrl+C stops both. Needs
               scripts\.env.dev (gitignored; copy scripts\env.dev.example) with DATABASE_URL.
+  -Install    build and install the debug app on ALL connected devices (so none keeps an old build).
   -ResetApp   OPT-IN: clear the app data (account, token) on all devices.
   -ResetDb    OPT-IN: empty the data tables of the LOCAL dev database. Needs MYSQL_PWD set in your
               shell (never stored here). DB user/name via NEARLY_DB_USER / NEARLY_DB_NAME
@@ -24,6 +25,7 @@ param(
     [switch]$Watch,
     [switch]$ResetApp,
     [switch]$ResetDb,
+    [switch]$Install,
     [string]$Package = 'com.ferdyhape.nearly'
 )
 
@@ -68,6 +70,16 @@ if ($ResetDb) {
     $sql = 'SET FOREIGN_KEY_CHECKS=0; TRUNCATE link_codes; TRUNCATE pair_members; TRUNCATE pairs; TRUNCATE devices; TRUNCATE users; SET FOREIGN_KEY_CHECKS=1;'
     mysql -u $user $db -e $sql
     Write-Host "database '$db' data tables emptied"
+}
+
+if ($Install) {
+    if (-not $env:JAVA_HOME) {
+        $jbr = 'C:\Program Files\Android\Android Studio\jbr'
+        if (Test-Path $jbr) { $env:JAVA_HOME = $jbr } else { throw 'Set JAVA_HOME (Android Studio JBR works).' }
+    }
+    Push-Location (Join-Path $PSScriptRoot '..\android')
+    try { & .\gradlew.bat installDebug; if ($LASTEXITCODE -ne 0) { throw 'installDebug failed' } } finally { Pop-Location }
+    Write-Host 'debug app installed on all connected devices'
 }
 
 if ($ResetApp) {
