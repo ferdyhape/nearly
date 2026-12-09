@@ -369,3 +369,13 @@ Chronological record of progress: "what was done", not "what was decided" (that 
 **Blockers/notes:**
 - Android SDK and Gradle are not on this computer; the owner installs Android Studio, then the Android project is created.
 - Still open in Phase 0: VPS firewall and database user, `nearly.ferdyhape.com` with Cloudflare, FCM project and test push, Android project and Android CI job, sample-data approach.
+
+## 2026-12-10 — Agent — Profile follow-ups and design checks
+
+**Done:**
+- Profile moved out of Connection: round icon buttons (Profile, Connection) on the map; centered text; forced two-step location permission (`LocationRequiredContent`, "all the time" required); light 45 s map poll only while the map is visible (owner approved, Decision #49); own-position fallback so distance is not lost when the system cache expires; `Dimens.CodeLetterSpacing`; spacing rules and consistency status in `04-design-system.md`.
+- Verified on emulator by looking: map, Profile, linked page, forced location page; dark mode and font 1.5 (map, Profile); 360dp width and a 30-character name without spaces.
+
+**Status:** 🟡 In progress
+
+**Notes:** map tiles stay light in dark theme; photo picker and the other forms with the keyboard open are not yet checked.

@@ -52,7 +52,6 @@ private const val LINK_CODE_LENGTH = 6
 private const val LINK_CODE_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
 private const val SKELETON_TITLE_WIDTH = 0.6f
 private const val SKELETON_LINE_WIDTH = 0.8f
-private val CODE_LETTER_SPACING = 4.sp
 
 @Composable
 private fun SkeletonBar(
@@ -271,7 +270,7 @@ private fun PartnerCodeField(
         textStyle =
             MaterialTheme.typography.titleLarge.copy(
                 textAlign = TextAlign.Center,
-                letterSpacing = CODE_LETTER_SPACING,
+                letterSpacing = Dimens.CodeLetterSpacing,
             ),
         isError = error != null,
         supportingText = error?.let { { Text(stringResource(it.error.messageRes())) } },

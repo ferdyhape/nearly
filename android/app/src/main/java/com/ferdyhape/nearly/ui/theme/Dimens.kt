@@ -1,6 +1,7 @@
 package com.ferdyhape.nearly.ui.theme
 
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 /** Spacing and size tokens; screens use these instead of raw dp values. */
 object Dimens {
@@ -18,6 +19,9 @@ object Dimens {
     val ButtonHeight = 56.dp
     val GapHeader = 8.dp
     val Hairline = 1.dp
+
+    /** Tracking of the one-time link code so its characters read apart. */
+    val CodeLetterSpacing = 4.sp
     val HeroIconSize = 112.dp
     val RadiusSmall = 12.dp
     val RadiusMedium = 20.dp

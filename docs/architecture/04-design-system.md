@@ -64,7 +64,7 @@ Rules: space between items of one group is smaller than space between groups; fl
 
 - Tokens: screens under `ui/` use `Dimens`/theme only. Audit 2026-12-10 found one raw value left, `CODE_LETTER_SPACING = 4.sp` in `PairingContent.kt` (to move into `Dimens`).
 - Same role, same style: map icon buttons (Profile, Connection) share `MapIconButton`; panel actions share `FilledTonalIconButton`; every full page uses `ScreenHeader`.
-- Checked by looking on the emulator (2026-12-10): map, profile, linked page and forced location page in light theme at default size; map and profile in dark theme with font scale 1.5; profile with the keyboard open. Notes: the map tiles stay light in dark theme (only the chrome follows the theme). Not yet checked: 360dp width, long names, every other form with the keyboard open.
+- Checked by looking on the emulator (2026-12-10): map, profile, linked page and forced location page in light theme at default size; map and profile in dark theme with font scale 1.5; profile with the keyboard open. Notes: the map tiles stay light in dark theme (only the chrome follows the theme). At 360dp width: map and profile fit, and a 30-character name without spaces stays inside the field (capped at 30). Not yet checked: every other form with the keyboard open.
 - Any new screen must be added here with its check result.
 
 ## 3. Visual Tokens
