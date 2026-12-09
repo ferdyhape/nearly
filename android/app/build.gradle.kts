@@ -53,7 +53,10 @@ detekt {
 }
 
 dependencyCheck {
-    nvd.apiKey = System.getenv("NVD_API_KEY")
+    // An empty string is rejected as an invalid key, so only set it when a
+    // real key is present; otherwise the plugin falls back to the slower,
+    // rate-limited unauthenticated NVD API on its own.
+    System.getenv("NVD_API_KEY")?.takeIf { it.isNotBlank() }?.let { nvd.apiKey = it }
     failBuildOnCVSS = 7.0f
     formats = listOf("HTML")
     analyzers.apply {
