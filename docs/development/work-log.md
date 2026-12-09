@@ -26,6 +26,23 @@ Chronological record of progress: "what was done", not "what was decided" (that 
 
 ---
 
+## 2026-12-09 — Agent — Phase 1 Pairing & Account (Android client)
+
+**Done:**
+- Committed the owner's Android pairing client (`b95ce4c`): Retrofit network layer, encrypted token store, repository, `PairingViewModel` and `PairingScreen` covering create account, recovery key, link code, redeem, unlink, and device recovery. Debug builds allow plain HTTP to a local backend (`nearly.baseUrl` in gitignored `local.properties`).
+- Re-ran the checks on this branch.
+
+**Files changed:**
+- `docs/development/checklist.md`, `docs/development/work-log.md`.
+
+**Status:** 🟡 In progress
+
+**Verification:** `go test ./...` passes; `./gradlew ktlintCheck detekt testDebugUnitTest lintDebug assembleDebug` passes (JDK from Android Studio). Lint shows warnings only (outdated dependency versions, unused template colors, `SharedPreferences.edit` KTX in `TokenStore`, debug-only cleartext config). Not verified: the app on a real phone, the CI run on GitHub.
+
+**Blockers/notes:**
+- The manual real-phone test needs a reachable backend and database (local MySQL or the VPS, which needs the owner's approval).
+- `backend/server.*.log` are untracked and should be gitignored.
+
 ## 2026-12-09 — Agent — Phase 1 Pairing & Account (F4–F5, backend)
 
 **Done:**
