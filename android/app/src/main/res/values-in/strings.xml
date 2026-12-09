@@ -63,6 +63,11 @@
     <string name="map_old_position">Posisi lama</string>
     <string name="map_partner_label">Pasangan</string>
     <string name="map_open_in_maps">Buka di Maps</string>
+    <string name="map_focus_me">Tampilkan saya</string>
+    <string name="map_focus_partner">Tampilkan pasangan</string>
+    <string name="map_focus_both">Tampilkan keduanya</string>
+    <string name="map_card_you">Kamu</string>
+    <string name="map_card_accuracy">Akurat sekitar %1$d m</string>
     <string name="map_refresh">Segarkan</string>
     <string name="map_connection">Koneksi</string>
     <string name="map_back">Kembali ke peta</string>

@@ -63,6 +63,11 @@
     <string name="map_old_position">Old position</string>
     <string name="map_partner_label">Partner</string>
     <string name="map_open_in_maps">Open in Maps</string>
+    <string name="map_focus_me">Show me</string>
+    <string name="map_focus_partner">Show my partner</string>
+    <string name="map_focus_both">Show both</string>
+    <string name="map_card_you">You</string>
+    <string name="map_card_accuracy">Accurate to about %1$d m</string>
     <string name="map_refresh">Refresh</string>
     <string name="map_connection">Connection</string>
     <string name="map_back">Back to map</string>

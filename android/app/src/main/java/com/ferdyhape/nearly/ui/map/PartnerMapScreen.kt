@@ -108,28 +108,8 @@ fun PartnerMapScreen(
             modifier = Modifier.align(Alignment.TopEnd).padding(Dimens.GapField),
             horizontalArrangement = Arrangement.spacedBy(Dimens.GapTight),
         ) {
-            MapIconButton(Icons.Default.Person, R.string.map_profile, onOpenProfile)
-            MapIconButton(Icons.Default.Favorite, R.string.map_connection, onOpenConnection)
-        }
-    }
-}
-
-@Composable
-private fun MapIconButton(
-    icon: ImageVector,
-    label: Int,
-    onClick: () -> Unit,
-) {
-    Surface(
-        onClick = onClick,
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(Dimens.Hairline, MaterialTheme.colorScheme.outlineVariant),
-        shadowElevation = Dimens.GapTight,
-        modifier = Modifier.size(Dimens.MinTouch),
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = stringResource(label), tint = MaterialTheme.colorScheme.primary)
+            RoundButton(Icons.Default.Person, R.string.map_profile, onOpenProfile)
+            RoundButton(Icons.Default.Favorite, R.string.map_connection, onOpenConnection)
         }
     }
 }
@@ -140,17 +120,69 @@ private fun ShownMap(
     now: Instant,
     onRefresh: () -> Unit,
 ) {
+    var focus by remember { mutableStateOf<MapFocus?>(null) }
+    var picked by remember { mutableStateOf<FocusTarget?>(null) }
+    val spot = state.spot
+    val distance =
+        state.own?.let { own ->
+            spot?.let { distanceMeters(own.latitude, own.longitude, it.latitude, it.longitude) }
+        }
+    val distanceLabel = distance?.let { formatDistance(it) }
+
+    fun focusOn(target: FocusTarget) {
+        focus = MapFocus(target, (focus?.nonce ?: 0) + 1)
+    }
     Box(modifier = Modifier.fillMaxSize()) {
         if (BuildConfig.MAP_KEY.isBlank()) {
             CenterMessage(stringResource(R.string.map_key_missing))
         } else {
-            PartnerMapView(state = state, modifier = Modifier.fillMaxSize())
+            PartnerMapView(
+                state = state,
+                distanceLabel = distanceLabel,
+                focus = focus,
+                onPick = { hit ->
+                    picked = hit
+                    hit?.let(::focusOn)
+                },
+                modifier = Modifier.fillMaxSize(),
+            )
         }
-        InfoPanel(
-            state = state,
-            now = now,
-            onRefresh = onRefresh,
+        FocusButtons(
+            onFocus = ::focusOn,
+            modifier = Modifier.align(Alignment.CenterEnd).padding(Dimens.GapField),
+        )
+        Column(
             modifier = Modifier.align(Alignment.BottomCenter).padding(Dimens.GapField),
+            verticalArrangement = Arrangement.spacedBy(Dimens.GapTight),
+        ) {
+            picked?.let { PickedCard(it, state, now) }
+            InfoPanel(state = state, now = now, onRefresh = onRefresh, modifier = Modifier)
+        }
+    }
+}
+
+@Composable
+private fun PickedCard(
+    target: FocusTarget,
+    state: PartnerMapState.Shown,
+    now: Instant,
+) {
+    val spot = state.spot
+    val own = state.own
+    if (target == FocusTarget.Partner && spot != null) {
+        val minutes = Duration.between(spot.recordedAt, now).toMinutes().coerceAtLeast(0)
+        DetailCard(
+            title = stringResource(R.string.map_partner_label),
+            lines =
+                listOf(
+                    stringResource(R.string.map_card_accuracy, spot.accuracyM.toInt()),
+                    ageText(minutes),
+                ),
+        )
+    } else if (target == FocusTarget.Me && own != null) {
+        DetailCard(
+            title = stringResource(R.string.map_card_you),
+            lines = listOf(stringResource(R.string.map_card_accuracy, own.accuracyM.toInt())),
         )
     }
 }
