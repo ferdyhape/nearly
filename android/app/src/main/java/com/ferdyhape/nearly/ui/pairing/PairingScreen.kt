@@ -36,7 +36,13 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.ferdyhape.nearly.R
+import com.ferdyhape.nearly.ui.location.InitialLocationSend
+import com.ferdyhape.nearly.ui.location.LocationAccess
+import com.ferdyhape.nearly.ui.location.LocationRequiredContent
+import com.ferdyhape.nearly.ui.location.rememberLocationPermission
 import com.ferdyhape.nearly.ui.map.PartnerMapScreen
+import com.ferdyhape.nearly.ui.profile.ProfileMode
+import com.ferdyhape.nearly.ui.profile.ProfileSection
 import com.ferdyhape.nearly.ui.theme.Dimens
 import kotlinx.coroutines.delay
 import java.time.Instant
@@ -65,11 +71,20 @@ fun PairingScreen(viewModel: PairingViewModel = hiltViewModel()) {
         }
     }
 
+    LinkPolling(uiState, viewModel)
+    PairingBody(uiState, viewModel, busy, fieldError, snackbarHostState)
+}
+
+/** Light polling only while the screen is visible (Decisions #47–#49). */
+@Composable
+private fun LinkPolling(
+    uiState: PairingUiState,
+    viewModel: PairingViewModel,
+) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val waitingExpiry = (uiState as? PairingUiState.NotPaired)?.linkCodeExpiresAt
     LaunchedEffect(waitingExpiry) {
         val expiresAt = waitingExpiry?.let { runCatching { Instant.parse(it) }.getOrNull() } ?: return@LaunchedEffect
-        // Only while this screen is visible and the code is still valid (Decision #6/#30 exception).
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (Instant.now().isBefore(expiresAt)) {
                 delay(LINK_POLL_INTERVAL_MS)
@@ -77,12 +92,10 @@ fun PairingScreen(viewModel: PairingViewModel = hiltViewModel()) {
             }
         }
     }
-
     val isPaired = uiState is PairingUiState.Paired
-    var showConnection by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(isPaired) {
         if (!isPaired) return@LaunchedEffect
-        // Only while the paired screen is visible; detects the partner's unlink (Decision #48).
+        // Detects the partner's unlink (Decision #48).
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
                 delay(LINK_POLL_INTERVAL_MS)
@@ -90,30 +103,82 @@ fun PairingScreen(viewModel: PairingViewModel = hiltViewModel()) {
             }
         }
     }
+}
+
+@Composable
+private fun PairingBody(
+    uiState: PairingUiState,
+    viewModel: PairingViewModel,
+    busy: Boolean,
+    fieldError: FieldError?,
+    snackbarHostState: SnackbarHostState,
+) {
+    val isPaired = uiState is PairingUiState.Paired
+    var page by rememberSaveable { mutableStateOf(PairedPage.Map) }
+    LaunchedEffect(isPaired) { if (!isPaired) page = PairedPage.Map }
+
+    // Location access is required after the name step, before linking or the map.
+    val location = rememberLocationPermission()
+    val needsLocation =
+        (uiState is PairingUiState.NotPaired || isPaired) && location.access != LocationAccess.Always
+    InitialLocationSend(enabled = isPaired && location.access != LocationAccess.None)
 
     // The keyboard inset is applied to the snackbar and the content so neither is covered.
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState, Modifier.imePadding()) },
     ) { innerPadding ->
-        if (isPaired && !showConnection) {
+        if (isPaired && !needsLocation && page == PairedPage.Map) {
             Box(Modifier.fillMaxSize().padding(innerPadding)) {
-                PartnerMapScreen(onOpenConnection = { showConnection = true })
+                PartnerMapScreen(
+                    onOpenConnection = { page = PairedPage.Connection },
+                    onOpenProfile = { page = PairedPage.Profile },
+                )
             }
         } else {
-            BackHandler(enabled = isPaired) { showConnection = false }
+            BackHandler(enabled = isPaired && page != PairedPage.Map) { page = PairedPage.Map }
             ScrollingContent(
                 innerPadding = innerPadding,
-                backToMap = if (isPaired) ({ showConnection = false }) else null,
-            ) { PairingStateContent(uiState, viewModel, busy, fieldError) }
+                back = if (isPaired && !needsLocation) ({ page = PairedPage.Map }) else null,
+                backLabel = R.string.map_back,
+            ) {
+                if (needsLocation) {
+                    LocationRequiredContent(location)
+                } else {
+                    PageContent(uiState, viewModel, busy, fieldError, page) { page = it }
+                }
+            }
         }
     }
 }
 
 @Composable
+private fun PageContent(
+    uiState: PairingUiState,
+    viewModel: PairingViewModel,
+    busy: Boolean,
+    fieldError: FieldError?,
+    page: PairedPage,
+    onPage: (PairedPage) -> Unit,
+) {
+    if (uiState is PairingUiState.Paired && page == PairedPage.Profile) {
+        ProfileSection(ProfileMode.Edit, onSaved = { onPage(PairedPage.Map) })
+    } else {
+        PairingStateContent(uiState, viewModel, busy, fieldError)
+    }
+}
+
+private enum class PairedPage {
+    Map,
+    Connection,
+    Profile,
+}
+
+@Composable
 private fun ScrollingContent(
     innerPadding: PaddingValues,
-    backToMap: (() -> Unit)?,
+    back: (() -> Unit)?,
+    backLabel: Int,
     content: @Composable () -> Unit,
 ) {
     Column(
@@ -128,11 +193,11 @@ private fun ScrollingContent(
         verticalArrangement = Arrangement.spacedBy(Dimens.GapField, Alignment.CenterVertically),
     ) {
         content()
-        backToMap?.let {
+        back?.let {
             TextButton(
                 onClick = it,
                 modifier = Modifier.align(Alignment.CenterHorizontally).heightIn(min = Dimens.MinTouch),
-            ) { Text(stringResource(R.string.map_back)) }
+            ) { Text(stringResource(backLabel)) }
         }
     }
 }

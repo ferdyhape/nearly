@@ -14,6 +14,7 @@ import (
 
 	"github.com/ferdyhape/nearly/backend/internal/location"
 	"github.com/ferdyhape/nearly/backend/internal/pairing"
+	"github.com/ferdyhape/nearly/backend/internal/profile"
 	"github.com/ferdyhape/nearly/backend/internal/storage"
 )
 
@@ -61,7 +62,12 @@ func newFlowEnv(t *testing.T) *flowEnv {
 
 	pairs := storage.NewPairingStore(db)
 	locations := location.NewService(pairs, storage.NewLocationStore(db))
-	server := httptest.NewServer(NewHandler(pairing.NewService(pairs), locations))
+	photos, err := storage.NewPhotoStore(t.TempDir())
+	if err != nil {
+		t.Fatalf("photo store: %v", err)
+	}
+	profiles := profile.NewService(storage.NewProfileStore(db), photos)
+	server := httptest.NewServer(NewHandler(pairing.NewService(pairs), locations, profiles))
 	t.Cleanup(server.Close)
 	return &flowEnv{t: t, server: server, db: db}
 }
@@ -90,7 +96,7 @@ func (e *flowEnv) call(method, path, token string, body any) (int, map[string]an
 	if err != nil {
 		e.t.Fatalf("%s %s: %v", method, path, err)
 	}
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 	out := map[string]any{}
 	_ = json.NewDecoder(res.Body).Decode(&out)
 	return res.StatusCode, out

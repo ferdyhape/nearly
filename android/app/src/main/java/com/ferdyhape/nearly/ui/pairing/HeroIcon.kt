@@ -28,8 +28,21 @@ fun HeroIcon(kind: HeroKind) {
             HeroKind.Linked -> drawPartners(colors.primary, colors.tertiary, colors.outline, spread = 0.07f)
             HeroKind.Alert -> drawAlert(colors.error)
             HeroKind.Key -> drawLock(colors.primary)
+            HeroKind.Pin -> drawPin(colors.primary, colors.outline)
         }
     }
+}
+
+private fun DrawScope.drawPin(
+    color: Color,
+    orbit: Color,
+) {
+    val dash = size.width * 0.03f
+    val dashed = PathEffect.dashPathEffect(floatArrayOf(dash, dash * 1.5f))
+    drawCircle(orbit, size.width * 0.42f, style = Stroke(width = size.width * 0.012f, pathEffect = dashed))
+    val center = Offset(size.width / 2, size.height / 2)
+    drawCircle(color, size.width * 0.16f, center, style = Stroke(width = size.width * 0.05f))
+    drawCircle(color, size.width * 0.06f, center)
 }
 
 private fun DrawScope.drawPartners(

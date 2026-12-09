@@ -26,10 +26,10 @@ As a partner, I want to link my account with my partner's, so that we see each o
 **US2 — Have a profile** (resolved 2026-12-10, Decision #52)
 As a partner, I want a name and photo, so that my partner recognises me on the map.
 
-- [ ] After creating the account and before the link code step, the app asks for a name (required, max 30 characters) and an optional photo.
+- [x] After creating the account and before the link code step, the app asks for a name (required, max 30 characters) and an optional photo.
 - [ ] The photo is chosen with the system photo picker (no extra permission), resized on the phone to 256 px JPEG, and replaces any earlier photo.
-- [ ] The server refuses a photo above 200 KB and any file that is not JPEG. Only the pair can read it.
-- [ ] Without a photo, the initials of the name are shown in a coloured circle.
+- [x] The server refuses a photo above 200 KB and any file that is not JPEG. Only the pair can read it.
+- [x] Without a photo, the initials of the name are shown in a coloured circle.
 - [ ] Name and photo can be changed later on the Connection page.
 - [ ] Photo storage on the VPS (writable folder, size limit at the web server) is prepared in documents only; the server is not touched without asking (hard constraint #10).
 

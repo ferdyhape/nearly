@@ -3,8 +3,8 @@ package com.ferdyhape.nearly.ui.pairing
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -44,10 +44,7 @@ class DebugLocationViewModel
 @Composable
 fun DebugSendLocation(viewModel: DebugLocationViewModel = hiltViewModel()) {
     val report by viewModel.report.collectAsState()
-    OutlinedButton(
-        onClick = viewModel::sendNow,
-        modifier = Modifier.fillMaxWidth().heightIn(min = Dimens.ButtonHeight),
-    ) {
+    TextButton(onClick = viewModel::sendNow, modifier = Modifier.heightIn(min = Dimens.MinTouch)) {
         Text("[debug] Send location now")
     }
     report?.let {

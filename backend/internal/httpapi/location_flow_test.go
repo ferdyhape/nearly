@@ -58,10 +58,10 @@ func TestFlowLocationValidationAndAuth(t *testing.T) {
 	now := time.Now()
 
 	for name, p := range map[string]map[string]any{
-		"latitude too big":   point(91, 0, now),
-		"longitude too big":  point(0, 181, now),
-		"future time":        point(0, 0, now.Add(time.Hour)),
-		"negative accuracy":  {"latitude": 0.0, "longitude": 0.0, "accuracy_m": -1.0, "recorded_at": now.UTC().Format(time.RFC3339)},
+		"latitude too big":    point(91, 0, now),
+		"longitude too big":   point(0, 181, now),
+		"future time":         point(0, 0, now.Add(time.Hour)),
+		"negative accuracy":   {"latitude": 0.0, "longitude": 0.0, "accuracy_m": -1.0, "recorded_at": now.UTC().Format(time.RFC3339)},
 		"missing recorded_at": {"latitude": 0.0, "longitude": 0.0, "accuracy_m": 1.0},
 	} {
 		if got := e.upload(a, p); got != http.StatusBadRequest {

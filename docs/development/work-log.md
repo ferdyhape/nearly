@@ -26,6 +26,19 @@ Chronological record of progress: "what was done", not "what was decided" (that 
 
 ---
 
+## 2026-12-10 — Agent — Phase 1 Profile (PRD 01 US2)
+
+**Done:**
+- Backend: migration `00003_user_profile.sql`, `profile` service, `/profile/*` routes, photo files under `NEARLY_PHOTO_DIR`; tests for names, photos, pair isolation.
+- Android: `ProfileApi`, `ProfileRepository`, `PhotoEncoder` (256 px JPEG), `ProfileViewModel`, `Avatar`, `ProfileSection` (setup after account creation; edit on its own page opened from Connection), forced full-page location step after the name (`LocationRequiredContent`), new `PairingUiState.NeedsProfile`, EN/ID strings, unit tests for photo geometry and initials. Verified on emulator 5554: welcome, recovery key, name, location gate, system dialog, link page. Not verified: edit profile page, photo picker, large font, dark mode.
+
+**Status:** 🟡 In progress (on-device check not finished)
+
+**Verification:** backend `go vet`, `go test -p 1 ./...`, golangci-lint 0 issues. Android `ktlintCheck`, `detekt`, `testDebugUnitTest`, `lintDebug`, `assembleDebug` pass. NOT verified on a device: the setup and edit screens, photo picker, keyboard, large font, dark mode (the emulator was showing another build when checked).
+
+**Blockers/notes:**
+- Photo cache is in memory only; the partner's photo and map markers come with the map polish.
+
 ## 2026-12-10 — Agent — Phase 1 Location & Map (slice 3: map)
 
 **Done:**

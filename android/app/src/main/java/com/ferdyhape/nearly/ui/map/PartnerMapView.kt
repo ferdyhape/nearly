@@ -16,7 +16,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.ferdyhape.nearly.BuildConfig
+import com.ferdyhape.nearly.data.location.PartnerSpot
 import org.maplibre.android.MapLibre
+import org.maplibre.android.camera.CameraUpdate
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.geometry.LatLngBounds
@@ -45,6 +47,8 @@ private const val ACCURACY_ALPHA = 0.18f
 private const val PARTNER_COLOR = "#7A3E8E"
 private const val OWN_COLOR = "#2B6CB0"
 private const val DEGREES_TO_RADIANS = Math.PI / 180.0
+
+private const val EMPTY_JSON = """{"type":"FeatureCollection","features":[]}"""
 
 private fun styleUrl() = "https://api.maptiler.com/maps/streets-v2/style.json?key=${BuildConfig.MAP_KEY}"
 
@@ -164,11 +168,21 @@ private fun showSpots(
     state: PartnerMapState.Shown,
 ) {
     val spot = state.spot
-    style.getSourceAs<GeoJsonSource>(PARTNER_SOURCE)?.setGeoJson(pointJson(spot.latitude, spot.longitude))
-    style.getSourceAs<GeoJsonSource>(OWN_SOURCE)?.setGeoJson(
-        state.own?.let { pointJson(it.latitude, it.longitude) } ?: """{"type":"FeatureCollection","features":[]}""",
+    style.getSourceAs<GeoJsonSource>(PARTNER_SOURCE)?.setGeoJson(
+        spot?.let { pointJson(it.latitude, it.longitude) } ?: EMPTY_JSON,
     )
-    // The accuracy circle is in metres; convert to pixels at every zoom so it keeps its real size.
+    style.getSourceAs<GeoJsonSource>(OWN_SOURCE)?.setGeoJson(
+        state.own?.let { pointJson(it.latitude, it.longitude) } ?: EMPTY_JSON,
+    )
+    if (spot != null) showAccuracy(style, spot)
+    map.moveCamera(cameraFor(state))
+}
+
+// The accuracy circle is in metres; convert to pixels at every zoom so it keeps its real size.
+private fun showAccuracy(
+    style: Style,
+    spot: PartnerSpot,
+) {
     val metersPerPixelAtZoom0 = METERS_PER_PIXEL_ZOOM0 * Math.cos(spot.latitude * DEGREES_TO_RADIANS)
     val pixelsAtZoom0 = spot.accuracyM / metersPerPixelAtZoom0
     style.getLayerAs<CircleLayer>(ACCURACY_LAYER)?.setProperties(
@@ -181,16 +195,21 @@ private fun showSpots(
             ),
         ),
     )
-    val partner = LatLng(spot.latitude, spot.longitude)
-    val update =
-        state.own?.let {
-            val bounds =
+}
+
+private fun cameraFor(state: PartnerMapState.Shown): CameraUpdate {
+    val partner = state.spot?.let { LatLng(it.latitude, it.longitude) }
+    val own = state.own?.let { LatLng(it.latitude, it.longitude) }
+    return when {
+        partner != null && own != null ->
+            CameraUpdateFactory.newLatLngBounds(
                 LatLngBounds
                     .Builder()
                     .include(partner)
-                    .include(LatLng(it.latitude, it.longitude))
-                    .build()
-            CameraUpdateFactory.newLatLngBounds(bounds, BOUNDS_PADDING_PX)
-        } ?: CameraUpdateFactory.newLatLngZoom(partner, SINGLE_POINT_ZOOM)
-    map.moveCamera(update)
+                    .include(own)
+                    .build(),
+                BOUNDS_PADDING_PX,
+            )
+        else -> CameraUpdateFactory.newLatLngZoom(partner ?: own ?: LatLng(), SINGLE_POINT_ZOOM)
+    }
 }

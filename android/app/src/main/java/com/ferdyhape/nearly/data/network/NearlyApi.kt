@@ -2,11 +2,14 @@ package com.ferdyhape.nearly.data.network
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import okhttp3.RequestBody
+import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.PUT
 
 /**
  * The backend's Pairing & Account endpoints (PRD 01), as decided in
@@ -45,6 +48,39 @@ interface NearlyApi {
     @GET("locations/partner")
     suspend fun getPartnerLocation(): Response<PartnerPointResponse>
 }
+
+/** Profile endpoints (PRD 01 US2); kept apart from [NearlyApi] to keep each interface small. */
+interface ProfileApi {
+    @GET("profile/me")
+    suspend fun getProfile(): ProfileResponse
+
+    @PUT("profile/me")
+    suspend fun setName(
+        @Body request: SetNameRequest,
+    ): Response<Unit>
+
+    @PUT("profile/photo")
+    suspend fun setPhoto(
+        @Body photo: RequestBody,
+    ): Response<Unit>
+
+    @DELETE("profile/photo")
+    suspend fun deletePhoto(): Response<Unit>
+
+    @GET("profile/me/photo")
+    suspend fun getMyPhoto(): Response<ResponseBody>
+}
+
+@Serializable
+data class ProfileResponse(
+    val name: String = "",
+    @SerialName("photo_version") val photoVersion: Long = 0,
+)
+
+@Serializable
+data class SetNameRequest(
+    val name: String,
+)
 
 @Serializable
 data class PartnerPointResponse(

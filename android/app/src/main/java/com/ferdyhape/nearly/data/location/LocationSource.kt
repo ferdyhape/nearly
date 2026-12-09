@@ -13,6 +13,7 @@ import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.CancellationTokenSource
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.resume
@@ -53,7 +54,8 @@ class FusedLocationSource
             if (!granted) return null
 
             val client = LocationServices.getFusedLocationProviderClient(context)
-            return fresh(client) ?: recentLast(client) ?: platformLast()
+            val fused = withTimeoutOrNull(FUSED_TIMEOUT_MS) { fresh(client) ?: recentLast(client) }
+            return fused ?: platformLast()
         }
 
         @SuppressLint("MissingPermission")
@@ -107,5 +109,6 @@ class FusedLocationSource
         private companion object {
             const val MAX_LAST_AGE_MS = 20 * 60 * 1000L
             const val NANOS_PER_MS = 1_000_000L
+            const val FUSED_TIMEOUT_MS = 15_000L
         }
     }

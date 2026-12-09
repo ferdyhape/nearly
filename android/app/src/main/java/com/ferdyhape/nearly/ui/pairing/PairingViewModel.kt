@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ferdyhape.nearly.data.PairingException
 import com.ferdyhape.nearly.data.PairingRepository
+import com.ferdyhape.nearly.data.ProfileRepository
 import com.ferdyhape.nearly.data.location.LocationRepository
 import com.ferdyhape.nearly.data.location.LocationScheduler
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -25,6 +26,9 @@ sealed interface PairingUiState {
     data class ShowRecoveryKey(
         val recoveryKey: String,
     ) : PairingUiState
+
+    /** The account has no name yet; the profile step comes before linking. */
+    data object NeedsProfile : PairingUiState
 
     data class NotPaired(
         val linkCode: String? = null,
@@ -52,6 +56,7 @@ class PairingViewModel
     @Inject
     constructor(
         private val repository: PairingRepository,
+        private val profileRepository: ProfileRepository,
         private val locationScheduler: LocationScheduler,
         private val locationRepository: LocationRepository,
     ) : ViewModel() {
@@ -93,15 +98,15 @@ class PairingViewModel
                     _uiState.value = PairingUiState.NoAccount
                     return@launch
                 }
-                runCatching { repository.currentPairId() }
-                    .onSuccess { pairId ->
-                        _uiState.value =
-                            if (pairId != null) {
-                                PairingUiState.Paired(pairId)
-                            } else {
-                                PairingUiState.NotPaired()
-                            }
-                    }.onFailure { _uiState.value = PairingUiState.LoadFailed }
+                runCatching {
+                    val pairId = repository.currentPairId()
+                    when {
+                        pairId != null -> PairingUiState.Paired(pairId)
+                        profileRepository.mine().name.isBlank() -> PairingUiState.NeedsProfile
+                        else -> PairingUiState.NotPaired()
+                    }
+                }.onSuccess { _uiState.value = it }
+                    .onFailure { _uiState.value = PairingUiState.LoadFailed }
             }
         }
 
@@ -130,10 +135,8 @@ class PairingViewModel
             }
 
         /** The user has confirmed they saved the recovery key elsewhere;
-         * it is never shown again. */
-        fun confirmRecoveryKeySaved() {
-            _uiState.value = PairingUiState.NotPaired()
-        }
+         * it is never shown again. The profile step comes next (PRD 01 US2). */
+        fun confirmRecoveryKeySaved() = refresh()
 
         fun createLinkCode() =
             act {

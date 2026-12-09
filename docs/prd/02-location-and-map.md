@@ -27,6 +27,7 @@ As a partner, I want to see my partner's location on a map, so that I know rough
 **US3 — A map that is clear at a glance** (resolved 2026-12-10, Decisions #51 and #52)
 As a partner, I want the map to be the main screen and show who is where, so that I understand it without reading.
 
+- [ ] Before linking or the map, a forced full page asks for location access in two steps: while using the app, then all the time. Both are required (owner, 2026-12-10).
 - [ ] After linking, the app opens a full-screen map with one bottom panel; account and permission details are on a separate Connection page.
 - [ ] Each person is shown by their photo, or initials in a coloured circle, with their name.
 - [ ] A dashed line joins the two points with the distance on it.
