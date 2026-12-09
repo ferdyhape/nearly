@@ -4,8 +4,9 @@
 
 .DESCRIPTION
   Default: runs `adb reverse` on all connected devices, checks /healthz, and exits.
-  -Watch      keep running and re-apply `adb reverse` whenever a device appears or Android Studio
-              reinstalls the app (the reverse mapping is lost on redeploy/restart).
+  -Watch      keep running: starts the backend (if none is up) and re-applies `adb reverse` whenever a
+              device appears or Android Studio reinstalls the app. Ctrl+C stops both. Needs
+              scripts\.env.dev (gitignored; copy scripts\env.dev.example) with DATABASE_URL.
   -ResetApp   OPT-IN: clear the app data (account, token) on all devices.
   -ResetDb    OPT-IN: empty the data tables of the LOCAL dev database. Needs MYSQL_PWD set in your
               shell (never stored here). DB user/name via NEARLY_DB_USER / NEARLY_DB_NAME
@@ -27,6 +28,14 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+
+# Optional local settings (gitignored): scripts\.env.dev with KEY=VALUE lines.
+$envFile = Join-Path $PSScriptRoot '.env.dev'
+if (Test-Path $envFile) {
+    Get-Content $envFile | Where-Object { $_ -match '^\s*([A-Za-z_][A-Za-z0-9_]*)=(.*)$' } | ForEach-Object {
+        [Environment]::SetEnvironmentVariable($Matches[1], $Matches[2].Trim(), 'Process')
+    }
+}
 $sdk = if ($env:ANDROID_HOME) { $env:ANDROID_HOME } else { Join-Path $env:LOCALAPPDATA 'Android\Sdk' }
 $adb = Join-Path $sdk 'platform-tools\adb.exe'
 if (-not (Test-Path $adb)) { throw "adb not found at $adb (set ANDROID_HOME)." }
@@ -68,14 +77,38 @@ if ($ResetApp) {
     }
 }
 
-Test-Backend
+function Test-BackendUp {
+    try { (Invoke-WebRequest "http://localhost:$Port/healthz" -UseBasicParsing -TimeoutSec 2).StatusCode -eq 200 } catch { $false }
+}
+
 if (-not $Watch) {
+    Test-Backend
     foreach ($id in Get-Devices) { Set-Reverse $id }
     return
 }
 
+# -Watch: also run the backend (built to TEMP, bound to 127.0.0.1 so no firewall prompt) unless one is up.
+$backend = $null
+if (Test-BackendUp) {
+    Write-Host "backend already running on :$Port (not starting another)"
+} else {
+    if (-not $env:DATABASE_URL) { throw 'DATABASE_URL missing. Copy scripts\env.dev.example to scripts\.env.dev and fill it in.' }
+    $exe = Join-Path $env:TEMP 'nearly-dev-server.exe'
+    Push-Location (Join-Path $PSScriptRoot '..\backend')
+    try { & go build -o $exe ./cmd/server; if ($LASTEXITCODE -ne 0) { throw 'go build failed' } } finally { Pop-Location }
+    $env:NEARLY_ADDR = "127.0.0.1:$Port"
+    $backend = Start-Process $exe -PassThru -NoNewWindow
+    for ($i = 0; $i -lt 20 -and -not (Test-BackendUp); $i++) { Start-Sleep -Milliseconds 500 }
+    if (-not (Test-BackendUp)) { Write-Warning 'backend started but /healthz is not 200 yet' }
+}
+
 Write-Host "watching devices (Ctrl+C to stop)..."
-while ($true) {
-    foreach ($id in Get-Devices) { Set-Reverse $id }
-    Start-Sleep -Seconds 3
+try {
+    while ($true) {
+        foreach ($id in Get-Devices) { Set-Reverse $id }
+        if ($backend -and $backend.HasExited) { Write-Warning "backend exited (code $($backend.ExitCode))"; $backend = $null }
+        Start-Sleep -Seconds 3
+    }
+} finally {
+    if ($backend -and -not $backend.HasExited) { Stop-Process -Id $backend.Id; Write-Host 'backend stopped' }
 }
