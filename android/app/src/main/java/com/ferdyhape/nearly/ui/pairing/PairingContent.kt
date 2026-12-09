@@ -36,6 +36,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.sp
 import com.ferdyhape.nearly.R
 import com.ferdyhape.nearly.ui.theme.Dimens
 
@@ -44,6 +45,7 @@ private const val LINK_CODE_LENGTH = 6
 private const val LINK_CODE_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
 private const val SKELETON_TITLE_WIDTH = 0.6f
 private const val SKELETON_LINE_WIDTH = 0.8f
+private val CODE_LETTER_SPACING = 4.sp
 
 @Composable
 private fun SkeletonBar(
@@ -213,25 +215,14 @@ fun NotPairedContent(
         textAlign = TextAlign.Center,
     )
     SectionCard {
-        OutlinedTextField(
+        PartnerCodeField(
             value = codeInput,
             onValueChange = {
                 codeInput = it.uppercase().filter { c -> c in LINK_CODE_ALPHABET }.take(LINK_CODE_LENGTH)
                 viewModel.dismissError(PairingField.LinkCode)
             },
-            label = { Text(stringResource(R.string.pairing_partner_code_label)) },
-            singleLine = true,
-            isError = codeError != null,
-            supportingText = codeError?.let { { Text(stringResource(it.error.messageRes())) } },
-            shape = MaterialTheme.shapes.medium,
-            keyboardOptions =
-                KeyboardOptions(
-                    capitalization = KeyboardCapitalization.Characters,
-                    autoCorrectEnabled = false,
-                    imeAction = ImeAction.Go,
-                ),
-            keyboardActions = KeyboardActions(onGo = { if (codeInput.length == LINK_CODE_LENGTH) link() }),
-            modifier = Modifier.fillMaxWidth(),
+            error = codeError,
+            onGo = { if (codeInput.length == LINK_CODE_LENGTH) link() },
         )
         BusyButton(
             text = stringResource(R.string.pairing_link_button),
@@ -240,6 +231,45 @@ fun NotPairedContent(
             enabled = codeInput.length == LINK_CODE_LENGTH,
         )
     }
+}
+
+@Composable
+private fun PartnerCodeField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    error: FieldError?,
+    onGo: () -> Unit,
+) {
+    val description = stringResource(R.string.pairing_partner_code_label)
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        placeholder = {
+            Text(
+                description,
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.bodyLarge,
+            )
+        },
+        singleLine = true,
+        textStyle =
+            MaterialTheme.typography.titleLarge.copy(
+                textAlign = TextAlign.Center,
+                letterSpacing = CODE_LETTER_SPACING,
+            ),
+        isError = error != null,
+        supportingText = error?.let { { Text(stringResource(it.error.messageRes())) } },
+        shape = MaterialTheme.shapes.medium,
+        keyboardOptions =
+            KeyboardOptions(
+                capitalization = KeyboardCapitalization.Characters,
+                autoCorrectEnabled = false,
+                imeAction = ImeAction.Go,
+            ),
+        keyboardActions = KeyboardActions(onGo = { onGo() }),
+        modifier = Modifier.fillMaxWidth().semantics { contentDescription = description },
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

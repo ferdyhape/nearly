@@ -63,8 +63,15 @@ function Confirm([string]$question) {
     (Read-Host "  $question (y/N)") -match '^(y|yes)$'
 }
 
+function Get-BuildSource {
+    $branch = (& git -C $repo rev-parse --abbrev-ref HEAD 2>$null)
+    $sha = (& git -C $repo rev-parse --short HEAD 2>$null)
+    "$repo ($branch @ $sha)"
+}
+
 function Show-Status {
     Write-Host ''
+    Write-Host "  Source  : $(Get-BuildSource)"
     $up = Test-BackendUp
     $own = $script:backend -and -not $script:backend.HasExited
     $who = if ($own) { 'started by this menu' } elseif ($up) { 'external process' } else { '' }
@@ -116,7 +123,7 @@ function Fix-Reverse {
 
 function Install-App {
     $total = 2
-    Step 1 $total 'Building and installing the debug app on ALL connected devices (Gradle)'
+    Step 1 $total "Building and installing the debug app on ALL connected devices (Gradle) from $(Get-BuildSource)"
     $oldJava = $env:JAVA_HOME
     if (-not $env:JAVA_HOME) {
         $jbr = 'C:\Program Files\Android\Android Studio\jbr'
