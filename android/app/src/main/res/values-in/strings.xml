@@ -85,5 +85,30 @@
     <string name="profile_error_name">Isi nama 1 sampai 30 karakter.</string>
     <string name="profile_error_photo">Foto itu tidak bisa dipakai. Coba foto lain.</string>
     <string name="profile_load_failed">Profilmu tidak bisa dimuat. Periksa koneksi lalu coba lagi.</string>
+    <string name="alert_channel">Pemberitahuan pasangan</string>
+    <string name="alert_arrive">Pasanganmu tiba di %1$s.</string>
+    <string name="alert_leave">Pasanganmu meninggalkan %1$s.</string>
+    <string name="alert_battery_low">Baterai pasanganmu tinggal %1$s%%.</string>
+    <string name="alert_live">Pasanganmu ingin melihat posisimu sekarang.</string>
+    <string name="live_channel">Berbagi langsung</string>
+    <string name="live_sharing">Membagikan posisi tepatmu selama beberapa menit.</string>
+    <string name="live_action">Minta posisi langsung</string>
+    <string name="live_started">Permintaan terkirim. Berlangsung 5 menit.</string>
+    <string name="live_already">Sesi langsung sudah berjalan.</string>
+    <string name="live_partner_paused">Pasanganmu sedang menjeda berbagi.</string>
+    <string name="live_self_paused">Kamu sedang menjeda berbagi. Lanjutkan dulu.</string>
+    <string name="live_failed">Permintaan gagal terkirim. Coba lagi.</string>
+    <string name="pause_action">Jeda berbagi</string>
+    <string name="pause_resume">Lanjutkan</string>
+    <string name="pause_title">Jeda berbagi</string>
+    <string name="pause_hint">Tidak ada yang dikirim atau disimpan selama dijeda.</string>
+    <string name="pause_1h">Selama 1 jam</string>
+    <string name="pause_3h">Selama 3 jam</string>
+    <string name="pause_tomorrow">Sampai besok pagi</string>
+    <string name="pause_manual">Sampai aku lanjutkan</string>
+    <string name="pause_banner">Kamu menjeda berbagi.</string>
+    <string name="pause_failed">Gagal mengubah. Coba lagi.</string>
+    <string name="map_partner_paused">Pasanganmu menjeda berbagi.</string>
+    <string name="map_battery">Baterai %1$d%%</string>
 </resources>
 

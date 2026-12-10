@@ -85,5 +85,30 @@
     <string name="profile_error_name">Enter a name of 1 to 30 characters.</string>
     <string name="profile_error_photo">That photo couldn\'t be used. Try a different one.</string>
     <string name="profile_load_failed">Couldn\'t load your profile. Check your connection and try again.</string>
+    <string name="alert_channel">Partner alerts</string>
+    <string name="alert_arrive">Your partner arrived at %1$s.</string>
+    <string name="alert_leave">Your partner left %1$s.</string>
+    <string name="alert_battery_low">Your partner\'s battery is at %1$s%%.</string>
+    <string name="alert_live">Your partner wants to see where you are right now.</string>
+    <string name="live_channel">Live sharing</string>
+    <string name="live_sharing">Sharing your exact position for a few minutes.</string>
+    <string name="live_action">Ask for live position</string>
+    <string name="live_started">Live request sent. It lasts 5 minutes.</string>
+    <string name="live_already">A live session is already running.</string>
+    <string name="live_partner_paused">Your partner has paused sharing.</string>
+    <string name="live_self_paused">You paused sharing. Resume first.</string>
+    <string name="live_failed">Couldn\'t send the request. Try again.</string>
+    <string name="pause_action">Pause sharing</string>
+    <string name="pause_resume">Resume</string>
+    <string name="pause_title">Pause sharing</string>
+    <string name="pause_hint">Nothing is sent or stored while paused.</string>
+    <string name="pause_1h">For 1 hour</string>
+    <string name="pause_3h">For 3 hours</string>
+    <string name="pause_tomorrow">Until tomorrow morning</string>
+    <string name="pause_manual">Until I resume</string>
+    <string name="pause_banner">You paused sharing.</string>
+    <string name="pause_failed">Couldn\'t change this. Try again.</string>
+    <string name="map_partner_paused">Your partner paused sharing.</string>
+    <string name="map_battery">Battery %1$d%%</string>
 </resources>
 
