@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nearly redesign mockup v3.1</title>
+<style>
+/*
+ v3 look kept: soft plum primary, orchid partner color, pale petal base, pill buttons, filled Material icons.
+ Mobile principles applied: one filled primary per screen in the thumb zone, one focal number, 4 sizes (12/16/24/48)
+ and 2 weights (400/600), 4/8 spacing grid, tinted soft shadows, peak moment (live pulse, link celebration),
+ end moment (Today timeline), selection over typing (place type picker), guided empty states, tap targets 44+.
+*/
+:root{
+  --bg:#FBF7FB; --surface:#FFFFFF; --sv:#F1E8F2; --ink:#34253A; --ink2:#6F6074; --line:#E6D9E8;
+  --pri:#7A3F84; --on-pri:#FFFFFF; --pc:#F3E7F4; --on-pc:#3F1F45; --me:#2F6FA8; --on-me:#FFFFFF;
+  --ok:#256B4C; --ok-bg:#E3F3EB; --warn:#9A5B00; --warn-bg:#FFF1D6; --err:#B3261E; --err-bg:#FCE8E6;
+  --m-land:#EFE7EF; --m-water:#D8E4F0; --m-park:#E1EBDD; --m-road:#FFFFFF; --m-road2:#E6D9E8;
+  --shadow:0 8px 24px rgba(63,31,69,.14),0 1px 3px rgba(63,31,69,.08); --ctl:#7C6A87;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+.dark{
+  --bg:#1D121E; --surface:#261828; --sv:#3A2A3C; --ink:#F3E6F1; --ink2:#CDB8CB; --line:#3A2A3C;
+  --pri:#E3A6DE; --on-pri:#3F1F45; --pc:#5A2A5E; --on-pc:#F3E7F4; --me:#8CB8E8; --on-me:#12263A;
+  --ok:#7FD1A8; --ok-bg:#1F3A2E; --warn:#F2C26B; --warn-bg:#3D2E12; --err:#F2B8B5; --err-bg:#4A1E1B;
+  --shadow:0 8px 24px rgba(0,0,0,.5); --ctl:#9A839C;
+}
+*{box-sizing:border-box;margin:0}
+html{color-scheme:dark}
+body{font-family:var(--sans);background:#241A27;color:#F3E6F1;padding:32px 16px 80px;font-size:16px;line-height:24px}
+h1{font-size:24px;line-height:32px;font-weight:600;text-align:center}
+.sub{font-size:14px;line-height:22px;text-align:center;color:#CDB8CB;margin:8px auto 24px;max-width:600px}
+:focus-visible{outline:3px solid #E3A6DE;outline-offset:2px}
+button,[role=button],summary,label[for],select{cursor:pointer}
+button:disabled{cursor:not-allowed}
+.bar{display:flex;justify-content:center;gap:8px;margin-bottom:40px}
+.bar button{font:inherit;font-size:14px;padding:0 24px;border-radius:999px;border:1px solid #6F6074;background:transparent;color:#F3E6F1;min-height:44px}
+.bar button[aria-pressed=true]{background:#E3A6DE;color:#3F1F45;border-color:#E3A6DE}
+.bar button:hover{filter:brightness(1.1)}
+h2.sect{font-size:14px;font-weight:600;text-align:center;color:#CDB8CB;margin:64px auto 24px;max-width:1100px}
+.stage{display:flex;gap:56px;justify-content:center;flex-wrap:wrap;align-items:flex-start;max-width:1200px;margin:0 auto}
+.side{max-width:420px;font-size:14px;line-height:22px;color:#E6D9E8}
+.side h2{font-size:24px;line-height:32px;font-weight:600;margin-bottom:16px;color:#F3E6F1}
+.side ol{padding-left:24px;display:flex;flex-direction:column;gap:8px}
+.side .box{margin-top:24px;padding:16px;border-radius:20px;background:#322536;display:flex;flex-direction:column;gap:16px}
+.side .box label{display:flex;align-items:center;gap:12px;min-height:44px}
+.side .box input{width:20px;height:20px;accent-color:#E3A6DE}
+.side .btn2{font:inherit;font-size:14px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #6F6074;background:transparent;color:#F3E6F1;text-align:left}
+.side kbd{background:#3A2A3C;border-radius:4px;padding:0 4px}
+
+.phone{width:375px;height:780px;border-radius:40px;background:var(--bg);color:var(--ink);position:relative;overflow:hidden;box-shadow:0 0 0 10px #0E0A10,0 24px 48px rgba(0,0,0,.5);flex:none}
+.status{position:absolute;top:0;left:0;right:0;height:32px;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font-size:12px;font-weight:600;z-index:30;pointer-events:none}
+.icon{width:24px;height:24px;fill:currentColor;flex:none}
+.layer{position:absolute;inset:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:999px;border:0;font:inherit;font-weight:600;color:inherit;background:none}
+.btn.fill{background:var(--pri);color:var(--on-pri);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.btn.tonal{background:var(--pc);color:var(--on-pc)}
+.btn.soft{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.text{padding:0 16px;color:var(--pri)}
+.btn.danger{color:var(--err)}
+.btn:not(:disabled):hover{filter:brightness(.94)} .btn:not(:disabled):active{transform:scale(.98)}
+.btn:disabled{opacity:.5}
+.sq{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;border:0;background:var(--surface);color:var(--ink);box-shadow:var(--shadow);text-decoration:none;flex:none;font:inherit}
+.sq.tonal{background:var(--pc);color:var(--on-pc);box-shadow:none}
+.sq:not(:disabled):hover{filter:brightness(.95)} .sq:not(:disabled):active{transform:scale(.96)}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:24px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:600;background:var(--sv);color:var(--ink2)}
+.chip.ok{background:var(--ok-bg);color:var(--ok)} .chip.warn{background:var(--warn-bg);color:var(--warn)} .chip.err{background:var(--err-bg);color:var(--err)} .chip.pri{background:var(--pc);color:var(--on-pc)}
+.chip i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:600;flex:none;background:var(--me);color:var(--on-me);font-size:16px}
+.av.pt{background:var(--pri);color:var(--on-pri)}
+.av.big{width:96px;height:96px;font-size:24px}
+.mono{font-variant-numeric:lining-nums tabular-nums}
+.t24{font-size:24px;line-height:32px;font-weight:600}
+.cap{font-size:12px;line-height:16px;color:var(--ink2)}
+
+.map{position:absolute;inset:0;background:var(--m-land);overflow:hidden}
+.mapin{position:absolute;left:-150px;top:-150px;width:675px;height:1060px;transition:transform .4s ease}
+.node{position:absolute;transform:translate(-50%,-50%)}
+.me-dot{width:16px;height:16px;border-radius:50%;background:#3B82C4;border:3px solid #fff;box-shadow:0 0 0 12px rgba(59,130,196,.18)}
+.pin{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center}
+.pin .av{width:48px;height:48px;border:3px solid var(--surface);box-shadow:var(--shadow)}
+.pin .tail{width:0;height:0;border:6px solid transparent;border-top-color:var(--surface);margin-top:-2px}
+.pulse{position:absolute;left:50%;top:24px;width:48px;height:48px;border-radius:50%;border:2px solid var(--pri);transform:translate(-50%,-50%);animation:pulse 1.6s ease-out infinite}
+.pulse.b{animation-delay:.8s}
+@keyframes pulse{from{opacity:.9;transform:translate(-50%,-50%) scale(1)}to{opacity:0;transform:translate(-50%,-50%) scale(2.6)}}
+.top{position:absolute;top:40px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;z-index:20}
+.group{display:flex;gap:8px}
+.pill{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 16px 0 8px;border-radius:999px;background:var(--surface);box-shadow:var(--shadow);border:0;color:var(--ink);font:inherit;font-weight:600}
+.pill .led{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--ok-bg);color:var(--ok)}
+.pill.paused .led{background:var(--warn-bg);color:var(--warn)}
+.pill:hover{filter:brightness(.96)}
+.target{position:absolute;right:16px;z-index:16}
+.sheet{position:absolute;left:0;right:0;bottom:80px;background:var(--surface);border-radius:28px 28px 0 0;padding:8px 24px 24px;box-shadow:0 -8px 24px rgba(63,31,69,.12);z-index:15}
+.grab{width:32px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 16px}
+.row{display:flex;align-items:center;gap:16px}
+.grow{flex:1;min-width:0}
+.dist{margin-top:16px;display:flex;align-items:baseline;gap:8px}
+.dist b{font-size:48px;line-height:48px;font-weight:600;letter-spacing:-1px}
+.dist span{color:var(--ink2);font-size:16px}
+.facts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:16px}
+.fact{background:var(--sv);border-radius:20px;padding:12px;min-width:0}
+.fact .v{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thread{display:flex;align-items:center;gap:8px}
+.thread .nd{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;background:var(--me);color:var(--on-me);flex:none}
+.thread .nd.pt{background:var(--pri);color:var(--on-pri)}
+.thread .nd.empty{background:transparent;border:2px dashed var(--ctl);color:var(--ink2)}
+.thread .ln{flex:1;height:0;border-top:2px dashed var(--ctl);transition:border-color .5s}
+.thread.linked .ln{border-top-style:solid;border-color:var(--pri)}
+.acts{display:flex;gap:8px;margin-top:16px;align-items:center}
+.acts .btn{flex:1;padding:0 12px;white-space:nowrap}
+.banner{position:absolute;top:96px;left:16px;right:16px;z-index:20;display:flex;align-items:center;gap:16px;padding:12px 16px;border-radius:20px;background:var(--warn-bg);color:var(--warn);font-weight:600}
+.banner .t{flex:1}
+.skel{background:linear-gradient(90deg,var(--sv),var(--line),var(--sv));background-size:200% 100%;animation:sh 1.4s linear infinite;border-radius:12px}
+@keyframes sh{to{background-position:-200% 0}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .5s ease both}
+
+.nav{position:absolute;left:0;right:0;bottom:0;height:80px;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 16px 16px;z-index:25}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:4px;width:96px;font:inherit;font-size:12px;font-weight:600;line-height:16px;color:var(--ink2);background:none;border:0}
+.nav button .ind{width:64px;height:32px;border-radius:16px;display:grid;place-items:center}
+.nav button[aria-current=page]{color:var(--on-pc)} .nav button[aria-current=page] .ind{background:var(--pc)}
+
+.page{position:absolute;inset:0 0 80px 0;padding:56px 24px 24px;overflow-y:auto;background:var(--bg)}
+.page.sub{bottom:0;padding-top:48px}
+.page h3,.pg h3{font-size:24px;line-height:32px;font-weight:600}
+.lead{color:var(--ink2);margin-top:4px;font-size:16px}
+.list{margin-top:24px;display:flex;flex-direction:column;gap:8px}
+.card{background:var(--surface);border-radius:20px;padding:16px;box-shadow:0 1px 2px rgba(63,31,69,.08),0 0 0 1px var(--line)}
+.item{display:flex;align-items:center;gap:16px;width:100%;min-height:72px;border:0;font:inherit;color:inherit;text-align:left}
+button.item:hover{filter:brightness(.97)}
+.sqi{width:48px;height:48px;border-radius:16px;background:var(--pc);color:var(--on-pc);display:grid;place-items:center;flex:none}
+.item b{font-weight:600;display:block}
+.fab{position:absolute;left:24px;right:24px;bottom:24px}
+.seg{display:flex;border-radius:999px;background:var(--sv);padding:4px;margin-top:16px}
+.seg button{flex:1;min-height:40px;border:0;border-radius:999px;font:inherit;font-weight:600;background:transparent;color:var(--ink2)}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(63,31,69,.15)}
+.trail{margin-top:16px;border-radius:20px;overflow:hidden;height:152px;background:var(--m-land);box-shadow:inset 0 0 0 1px var(--line)}
+.legend{display:flex;gap:16px;margin-top:8px}
+.legend i{display:inline-block;width:12px;height:4px;border-radius:2px;margin-right:8px;vertical-align:middle}
+.tl{margin-top:24px}
+.tl h4{font-size:16px;font-weight:600;margin-bottom:8px}
+.tl ol{list-style:none;padding:0;position:relative}
+.tl ol:before{content:"";position:absolute;left:11px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.tl li{display:flex;gap:16px;padding:8px 0;position:relative}
+.tl .dot{width:24px;height:24px;border-radius:50%;background:var(--surface);border:2px solid var(--me);flex:none;z-index:1}
+.tl .dot.pt{border-color:var(--pri)}
+.tl .tm{font-size:12px;color:var(--ink2)}
+details.manage{margin-top:24px;border-top:1px solid var(--line)}
+details.manage summary{min-height:56px;display:flex;align-items:center;justify-content:space-between;font-weight:600;list-style:none}
+details.manage summary::-webkit-details-marker{display:none}
+details.manage[open] summary .icon{transform:rotate(180deg)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chips button{min-height:40px;padding:0 16px;border-radius:999px;border:0;background:var(--sv);color:var(--ink);font:inherit;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.chips button[aria-pressed=true]{background:var(--pc);color:var(--on-pc);box-shadow:inset 0 0 0 2px var(--pri)}
+.chips button:hover{filter:brightness(.95)}
+.setrow{display:flex;align-items:center;gap:16px;min-height:56px;width:100%;border:0;background:none;font:inherit;color:inherit;text-align:left}
+.state{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:32px 16px}
+.state .sqi{width:64px;height:64px;border-radius:50%;margin-bottom:8px}
+.state.err .sqi{background:var(--err-bg);color:var(--err)}
+.state p{color:var(--ink2);max-width:260px}
+.field label,.field .lbl{display:block;font-size:12px;font-weight:600;color:var(--ink2);margin-bottom:8px}
+input.in{height:56px;width:100%;border:0;border-radius:16px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--ctl);padding:0 16px;font:inherit;color:var(--ink)}
+input.in:focus{box-shadow:inset 0 0 0 2px var(--pri)}
+input.in[aria-invalid=true]{box-shadow:inset 0 0 0 2px var(--err)}
+.errtxt{color:var(--err);font-size:12px;margin-top:8px;min-height:16px}
+.count{font-size:12px;color:var(--ink2);margin-top:8px}
+
+.pg{position:absolute;inset:0;padding:64px 24px 24px;display:flex;flex-direction:column;background:var(--bg);overflow-y:auto}
+.pg .mid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px}
+.pg .mid.c{align-items:center;text-align:center}
+.pg .foot{display:flex;flex-direction:column;gap:8px;margin-top:24px}
+.pg .foot .btn.fill{width:100%}
+.hero{width:112px;height:112px;border-radius:50%;background:var(--pc);color:var(--pri);display:grid;place-items:center}
+.hero .icon{width:48px;height:48px}
+.steps{display:flex;gap:8px}
+.steps i{flex:1;height:4px;border-radius:2px;background:var(--line)} .steps i.on{background:var(--pri)}
+.keybox{background:var(--sv);border-radius:20px;padding:16px;font-family:ui-monospace,Consolas,monospace;font-size:16px;line-height:28px;letter-spacing:1px;text-align:center}
+.codebox{background:var(--surface);border-radius:28px;padding:24px;box-shadow:0 1px 2px rgba(63,31,69,.08),0 0 0 1px var(--line)}
+.code{font-family:ui-monospace,Consolas,monospace;font-size:24px;line-height:32px;font-weight:600;letter-spacing:4px;margin:8px 0;color:var(--pri)}
+.divider{display:flex;align-items:center;gap:16px;color:var(--ink2);font-size:12px}
+.divider:before,.divider:after{content:"";flex:1;height:1px;background:var(--line)}
+
+.scrim{position:absolute;inset:0;background:rgba(29,18,30,.45);z-index:70}
+.modal{position:absolute;left:24px;right:24px;top:50%;transform:translateY(-50%);background:var(--surface);color:var(--ink);border-radius:28px;padding:24px;z-index:71;box-shadow:var(--shadow);max-height:88%;overflow:auto}
+.modal p{color:var(--ink2);margin-top:8px}
+.opt{display:flex;align-items:center;min-height:56px;width:100%;border:0;border-radius:16px;padding:0 16px;background:var(--sv);margin-top:8px;font:inherit;font-weight:600;color:var(--ink);text-align:left}
+.opt:hover{filter:brightness(.96)}
+.row2{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}
+.toast{position:absolute;left:16px;right:16px;bottom:96px;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:16px;z-index:60;font-weight:600}
+
+.walls{display:flex;gap:40px;justify-content:center;flex-wrap:wrap}
+.wall{width:375px;border-radius:32px;padding:24px 16px;display:flex;flex-direction:column;gap:16px;background:#E9E1EE}
+.wall.dk{background:#2B2030}
+.widget{width:164px;height:164px;border-radius:28px;background:var(--surface);color:var(--ink);padding:16px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:var(--shadow)}
+.widget.wide{width:343px;height:104px;flex-direction:row;align-items:center;gap:16px}
+
+.notes{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;font-size:14px;line-height:22px}
+.notes section{background:#322536;border-radius:20px;padding:24px;color:#E6D9E8}
+.notes h3{font-size:16px;line-height:24px;font-weight:600;color:#E3A6DE;margin-bottom:8px}
+.notes ul{padding-left:16px;display:flex;flex-direction:column;gap:8px}
+
+
+/* ---- v3.1 additions ---- */
+.map button.pin,.map button.node{background:none;border:0;padding:0;cursor:pointer;font:inherit;color:inherit}
+.map .pin{transition:left .8s ease,top .8s ease,opacity .3s}
+.map .pin.dim{opacity:.55}.map .pin.hid,.map .thr.hid,.map .dlabel.hid{opacity:0;pointer-events:none}
+.map .pulse{display:none}.map .pin.live .pulse{display:block}
+.thr{position:absolute;height:0;border-top:2px dashed var(--pri);transform-origin:0 0;transition:transform .8s ease,width .8s ease,opacity .3s}
+.dlabel{position:absolute;transform:translate(-50%,-50%);background:var(--surface);color:var(--ink);font-size:12px;font-weight:600;line-height:16px;padding:4px 8px;border-radius:999px;box-shadow:var(--shadow);transition:left .8s ease,top .8s ease,opacity .3s;white-space:nowrap;pointer-events:none}
+.detail{position:absolute;top:96px;left:16px;right:16px;z-index:21;background:var(--surface);border-radius:20px;padding:16px;box-shadow:var(--shadow);animation:slideDown .22s ease both}
+.detail .row{align-items:flex-start}
+.detail .x{width:44px;height:44px;margin:-8px -8px 0 0}
+.detail p{margin:0;color:var(--ink2);font-size:12px;line-height:16px}
+.detail .nm{font-weight:600}
+.heads{position:absolute;top:36px;left:12px;right:12px;z-index:90;background:var(--surface);color:var(--ink);border-radius:20px;padding:12px 16px;box-shadow:var(--shadow);display:flex;gap:12px;align-items:flex-start;border:0;text-align:left;font:inherit;transform:translateY(-160%);transition:transform .38s cubic-bezier(.2,.8,.2,1)}
+.heads.show{transform:none}
+.heads .ni{width:32px;height:32px;border-radius:50%;background:var(--pri);color:var(--on-pri);display:grid;place-items:center;flex:none}
+.heads .nt{font-size:12px;color:var(--ink2);line-height:16px}
+.toast{opacity:0;transform:translateY(8px);transition:opacity .2s ease,transform .2s ease;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+.shade{position:absolute;inset:0;z-index:80;background:rgba(29,18,30,.5);animation:fIn .2s ease both}
+.shade .sh{position:absolute;top:0;left:0;right:0;background:var(--bg);border-radius:0 0 28px 28px;padding:48px 16px 24px;max-height:86%;overflow:auto;animation:slideDown .3s cubic-bezier(.2,.8,.2,1) both}
+.shade .nc{background:var(--surface);border-radius:20px;padding:12px 16px;margin-top:8px;display:flex;gap:12px;align-items:flex-start;box-shadow:0 1px 2px rgba(63,31,69,.08),0 0 0 1px var(--line)}
+.shade .nc .ni{width:32px;height:32px;border-radius:50%;background:var(--pri);color:var(--on-pri);display:grid;place-items:center;flex:none}
+.shade .nc .nt{font-size:12px;color:var(--ink2);line-height:16px}
+.track{position:absolute;top:96px;left:16px;right:16px;z-index:19;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:20px;background:var(--pc);color:var(--on-pc);font-weight:600}
+.track.b2{top:152px}
+.note{display:flex;gap:12px;align-items:flex-start;margin-top:16px;padding:12px 16px;border-radius:16px;background:var(--sv);color:var(--ink);font-size:12px;line-height:16px}
+.note.warn{background:var(--warn-bg);color:var(--warn)}
+.sheet .sub2{color:var(--ink2);font-size:12px;line-height:16px;margin-top:4px}
+.chip.neutral{background:var(--sv);color:var(--ink)}
+.photo-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+img.av{object-fit:cover;animation:fIn .35s ease both}
+.codebox.exp .code{color:var(--ink2);text-decoration:line-through}
+.codebox .chip.low{background:var(--warn-bg);color:var(--warn)}
+.sim-sel{font:inherit;font-size:14px;min-height:44px;border-radius:12px;border:1px solid #6F6074;background:#241A27;color:#F3E6F1;padding:0 12px;width:100%}
+.side .box h3{font-size:14px;line-height:20px;font-weight:600;color:#E3A6DE}
+.side .box .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.side .btn2.sm{font-size:12px;line-height:16px;padding:8px 12px}
+.rowx{display:flex;align-items:center;gap:12px}
+.pg .mid{justify-content:center;align-items:center;text-align:center}
+.pg .mid>.field{text-align:left;width:100%}
+.pg .lead,.pghead .lead{max-width:300px;margin-left:auto;margin-right:auto}
+.pghead{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
+.hero.s{width:64px;height:64px}.hero.s .icon{width:28px;height:28px}
+.pghead+*{margin-top:24px}
+.codebox{width:100%;text-align:center;padding:16px 24px}
+.codebox .crow{display:flex;align-items:center;justify-content:center;gap:16px;margin:8px 0}
+.codebox .crow .code{margin:0}
+.codebox .sq{box-shadow:inset 0 0 0 1px var(--line);background:var(--surface)}
+.codebox .sq:hover{filter:brightness(.95)}
+.chip>span{display:inline}
+.ghost{position:absolute;inset:0;pointer-events:none;z-index:75}
+@keyframes fIn{from{opacity:0}to{opacity:1}}
+@keyframes fOut{to{opacity:0}}
+@keyframes slideDown{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+@keyframes mIn{from{opacity:0;transform:translateY(-46%) scale(.97)}to{opacity:1;transform:translateY(-50%)}}
+@keyframes mOut{to{opacity:0;transform:translateY(-48%) scale(.98)}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes slideIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fillln{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.modal{animation:mIn .2s ease both}
+.scrim{animation:fIn .2s ease both}
+.ghost .modal{animation:mOut .12s ease both}.ghost .scrim{animation:fOut .12s ease both}
+.enter [data-st]{animation:rise .35s ease both;animation-delay:calc(var(--i,0)*45ms)}
+.enter.page.sub,.enter.pg{animation:slideIn .28s ease both}
+.enter .trail path.tr{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .9s ease .1s forwards}
+.thread.celebrate .ln{transform-origin:left;animation:fillln .6s ease both}
+@media (prefers-reduced-motion:reduce){
+  .modal,.scrim,.detail,.shade,.shade .sh,.enter [data-st],.enter.page.sub,.enter.pg,.enter .trail path.tr,.thread.celebrate .ln,img.av,.ghost .modal,.ghost .scrim{animation:none}
+  .enter .trail path.tr{stroke-dasharray:none;stroke-dashoffset:0}
+  .heads,.toast,.map .pin,.thr,.dlabel{transition:none}
+}
+@media (max-width:430px){
+  body{padding:16px 0 48px}
+  .phone{width:100%;height:100dvh;min-height:640px;border-radius:0;box-shadow:none}
+  .stage{gap:32px}.side{padding:0 16px}
+  .wall{width:calc(100% - 32px)} .widget.wide{width:100%}
+}
+@media (prefers-reduced-motion:reduce){.pulse,.skel,.pop{animation:none}.mapin,.thread .ln,.btn,.sq{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Nearly: redesign mockup v3.1</h1>
+  <p class="sub">The v3 look, now covering every feature found in the PRDs and the code, with purposeful motion. One working prototype; the side panel simulates the things a real partner would do. Names and numbers are sample content. Mockup only, no Kotlin touched.</p>
+</header>
+<main>
+<div class="bar" role="group" aria-label="Theme">
+  <button id="tl" type="button" aria-pressed="true">Light</button><button id="td" type="button" aria-pressed="false">Dark</button>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></symbol>
+<symbol id="i-place" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></symbol>
+<symbol id="i-hist" viewBox="0 0 24 24"><path d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></symbol>
+<symbol id="i-nav" viewBox="0 0 24 24"><path d="M21 3L3 10.53v.98l6.84 2.65L12.48 21h.98L21 3z"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></symbol>
+<symbol id="i-live" viewBox="0 0 24 24"><path d="M7.76 16.24C6.67 15.16 6 13.66 6 12s.67-3.16 1.76-4.24l1.42 1.42C8.45 9.9 8 10.9 8 12c0 1.1.45 2.1 1.17 2.83l-1.41 1.41zm8.48 0C17.33 15.16 18 13.66 18 12s-.67-3.16-1.76-4.24l-1.42 1.42C15.55 9.9 16 10.9 16 12c0 1.1-.45 2.1-1.17 2.83l1.41 1.41zM12 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm8 2c0 2.21-.9 4.21-2.35 5.65l1.42 1.42C20.88 17.26 22 14.76 22 12s-1.12-5.26-2.93-7.07l-1.42 1.42C19.1 7.79 20 9.79 20 12zM6.35 6.35L4.93 4.93C3.12 6.74 2 9.24 2 12s1.12 5.26 2.93 7.07l1.42-1.42C4.9 16.21 4 14.21 4 12s.9-4.21 2.35-5.65z"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></symbol><symbol id="i-batt" viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></symbol><symbol id="i-cam" viewBox="0 0 24 24"><path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></symbol>
+<symbol id="i-work" viewBox="0 0 24 24"><path d="M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-6 0h-4V4h4v2z"/></symbol>
+<symbol id="i-cafe" viewBox="0 0 24 24"><path d="M20 3H4v10c0 2.21 1.79 4 4 4h6c2.21 0 4-1.79 4-4v-3h2c1.11 0 2-.9 2-2V5c0-1.11-.89-2-2-2zm0 5h-2V5h2v3zM4 19h16v2H4z"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><path d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3c-.46-4.17-3.77-7.48-7.94-7.94V1h-2v2.06C6.83 3.52 3.52 6.83 3.06 11H1v2h2.06c.46 4.17 3.77 7.48 7.94 7.94V23h2v-2.06c4.17-.46 7.48-3.77 7.94-7.94H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></symbol>
+<symbol id="i-wifi" viewBox="0 0 24 24"><path d="M23.64 7c-.45-.34-4.93-4-11.64-4-1.5 0-2.89.19-4.15.48L18.18 13.8 23.64 7zm-6.6 8.22L3.27 1.44 2 2.72l2.05 2.06C1.91 5.76.59 6.82.36 7l11.63 14.49.01.01.01-.01 3.9-4.86 3.32 3.32 1.27-1.27-3.46-3.46z"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></symbol>
+</defs></svg>
+
+<h2 class="sect">Prototype: every control works</h2>
+<section class="stage" aria-label="Working prototype">
+  <div class="phone proto" id="app"></div>
+  <div class="side">
+    <h2>Try it</h2>
+    <ol>
+      <li>Map: tap the pin or your dot for a detail card. The dashed line carries the distance.</li>
+      <li>Tap <b>Ask for live position</b>: pulse, countdown, then the live result.</li>
+      <li>Use <b>Partner scenario</b> below to see moving, stationary, old position, paused, nothing shared yet, and unreachable.</li>
+      <li>Use <b>Simulate</b> for incoming alerts, a partner linking or unlinking, an expired code, and a lost device.</li>
+      <li>Profile: add a photo from your computer. It is cropped to 256 px like the app does.</li>
+      <li><kbd>Esc</kbd> closes dialogs and the notification shade. Tab and Enter work everywhere.</li>
+    </ol>
+    <div class="box">
+      <h3>Partner scenario</h3>
+      <label for="scn" class="sr" style="position:absolute;left:-9999px">Partner scenario</label>
+      <select id="scn" class="sim-sel">
+        <option value="moving">Moving, fresh position</option>
+        <option value="stationary">Stationary for 12 min</option>
+        <option value="stale">Old position (3 h)</option>
+        <option value="paused">Partner paused sharing</option>
+        <option value="none">Nothing shared yet</option>
+        <option value="unreach">Phone cannot be reached (live)</option>
+      </select>
+      <label for="offl"><input type="checkbox" id="offl"> No connection</label>
+      <label for="nogps"><input type="checkbox" id="nogps"> No GPS fix on my phone</label>
+      <h3>Simulate</h3>
+      <div class="grid">
+        <button class="btn2 sm" type="button" data-sim="arrive">Partner arrives</button>
+        <button class="btn2 sm" type="button" data-sim="leave">Partner leaves</button>
+        <button class="btn2 sm" type="button" data-sim="battery">Battery 15%</button>
+        <button class="btn2 sm" type="button" data-sim="live">Partner asks live</button>
+        <button class="btn2 sm" type="button" data-sim="pause12">12 h pause reminder</button>
+        <button class="btn2 sm" type="button" data-sim="backup">Backup reminder</button>
+        <button class="btn2 sm" type="button" data-sim="shade">Pull down shade</button>
+        <button class="btn2 sm" type="button" data-sim="poll">Partner moves (poll)</button>
+        <button class="btn2 sm" type="button" data-sim="pairin">Partner enters my code</button>
+        <button class="btn2 sm" type="button" data-sim="expire">Expire my code</button>
+        <button class="btn2 sm" type="button" data-sim="unlink">Partner unlinks</button>
+        <button class="btn2 sm" type="button" data-sim="unauth">Device not recognized</button>
+        <button class="btn2 sm" type="button" data-sim="revoke">Revoke location</button>
+        <button class="btn2 sm" type="button" data-sim="fill">Fill places to 50</button>
+        <button class="btn2 sm" type="button" data-sim="notifask">Ask notifications</button>
+        <button class="btn2 sm" type="button" id="restart">Restart onboarding</button>
+      </div>
+      <div class="cap" style="color:#CDB8CB;font-size:12px;line-height:18px">Demo codes: link <b>7K4M9Q</b>, already linked <b>AAAAAA</b>, server error <b>ERR500</b>. Restore key <b>K7QM2XPD9FRA4TWZ8HBN3CYEV6JL5GSD</b>.</div>
+    </div>
+  </div>
+</section>
+
+<h2 class="sect">Widget states (static, widgets cannot animate)</h2>
+<section class="walls" aria-label="Widget frames">
+  <div class="wall" id="w1">
+    <div class="widget" aria-label="Widget: Dinda moving, 2.4 kilometres"><div class="row" style="justify-content:space-between;gap:8px"><span class="cap" style="font-weight:600">Dinda</span><span class="chip ok"><i></i>Moving</span></div><div><div class="mono" style="font-size:48px;line-height:48px;font-weight:600">2.4<span style="font-size:16px;font-weight:400;color:var(--ink2)"> km</span></div><div class="cap" style="margin-top:4px">Battery 64% · As of 9:41</div></div></div>
+    <div class="widget" aria-label="Widget: Dinda paused sharing"><div class="row" style="justify-content:space-between;gap:8px"><span class="cap" style="font-weight:600">Dinda</span><span class="chip warn"><i></i>Paused</span></div><div><div style="font-size:24px;line-height:32px;font-weight:600">Paused sharing</div><div class="cap" style="margin-top:4px">As of 9:41</div></div></div>
+    <div class="widget wide" aria-label="Widget: not loaded"><div class="sqi"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg></div><div class="grow"><div style="font-weight:600">Nearly</div><div class="cap">Open Nearly to load</div></div></div>
+  </div>
+  <div class="wall dk dark" id="w2">
+    <div class="widget wide" aria-label="Wide widget: Dinda stationary"><div class="av pt" style="width:56px;height:56px;font-size:24px">D</div><div class="grow"><div class="cap" style="font-weight:600">Dinda · stationary 12 min</div><div class="mono" style="font-size:24px;line-height:32px;font-weight:600">2.4 km apart</div><div class="cap">Battery 64% · As of 9:41</div></div></div>
+    <div class="widget wide" aria-label="Wide widget: old position"><div class="av pt" style="width:56px;height:56px;font-size:24px;opacity:.6">D</div><div class="grow"><div class="cap" style="font-weight:600">Dinda · old position</div><div class="mono" style="font-size:24px;line-height:32px;font-weight:600;color:var(--ink2)">2.4 km apart</div><div class="cap">As of 6:41</div></div></div>
+    <div class="widget wide" aria-label="Wide widget: you paused"><div class="sqi"><svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg></div><div class="grow"><div style="font-weight:600">You paused sharing</div><div class="cap">Resumes tomorrow morning</div></div></div>
+  </div>
+</section>
+
+<h2 class="sect">Design notes</h2>
+<div class="notes">
+  <section><h3>What v3.1 adds (found by the scan)</h3><ul>
+    <li>Forced two-step location page, notification permission, notification shade and heads-up alerts (arrive, leave, battery 15%, live, plus the two reminders).</li>
+    <li>Profile photo with a real 256 px crop, initials as fallback.</li>
+    <li>Tap a point for a detail card; distance label on the dashed line; place name or address.</li>
+    <li>Stationary with dwell time, old position, partner paused, nothing shared, phone unreachable.</li>
+    <li>Link code countdown, expiry and new code; auto-link when the partner enters the code; auto-return when the partner unlinks; device not recognized.</li>
+    <li>All pairing errors, place limit (50), no GPS fix, failed load or save, widget states.</li></ul></section>
+  <section><h3>Motion, each with a purpose</h3><ul>
+    <li>Pulse on the partner pin while live: shows a session is running.</li>
+    <li>Pin and dashed line glide, distance counts to the new value: shows movement, not a jump.</li>
+    <li>Pill, dialogs, toast, notification shade and heads-up ease in and out (out is faster).</li>
+    <li>Pages slide in; Places cards and the Today timeline rise in order; the trail draws itself.</li>
+    <li>The line fills and the heart pops when two phones link.</li>
+    <li>Everything stops under reduced-motion; nothing loops except the live pulse and skeletons.</li></ul></section>
+  <section><h3>Mismatches and open decisions</h3><ul>
+    <li>Place names allow 40 characters in the app (profile names 30).</li>
+    <li>PRD says the map follows the phone theme; the design system says tiles stay light in dark. The prototype keeps tiles light.</li>
+    <li>Decision #14 says the tracked partner is not told about a live session, but the code has an alert ("wants to see where you are right now") and Android needs a foreground notification. Shown here as built; needs your call.</li>
+    <li>Tab bar for Places and History is a change from today's round buttons and needs a revision-log entry.</li></ul></section>
+  <section><h3>In the PRD, not built in code yet</h3><ul>
+    <li>"Phone last used" (shown in the detail card).</li>
+    <li>12 hour pause reminder and monthly backup reminder (shown as notifications).</li>
+    <li>Not scheduled (Decision #53): map note, meet in the middle, walking and driving time. Not designed here.</li></ul></section>
+  <section><h3>Not in this mockup</h3><ul>
+    <li>Partner photo (placeholder initials; no assets were supplied).</li>
+    <li>Bottom sheet drag, real map tiles, Indonesian strings, large font checks.</li>
+    <li>Animations that cannot exist: widget, system notifications, and a map-layer pulse (would need a custom MapLibre layer). Lottie or any animation library would be a new dependency and needs approval.</li></ul></section>
+</div>
+
+<script>
+(()=>{
+const $=(q,r=document)=>r.querySelector(q);
+const I=(n,st='')=>`<svg class="icon" aria-hidden="true" style="${st}"><use href="#${n}"/></svg>`;
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const P='Dinda',MAXP=50;
+const st={mode:'app',step:'welcome',tab:'map',page:null,paused:false,pauseLabel:'',focus:0,loading:true,offline:false,nogps:false,scn:'moving',pstep:0,live:null,tracked:null,
+ dialog:null,fk:null,places:[{n:'Home',r:150,i:'i-home'},{n:'Office',r:200,i:'i-work'},{n:'Café Lumen',r:100,i:'i-cafe'}],ptype:'home',range:'7d',retention:30,histEmpty:false,
+ name:'Ferdy',photo:null,draft:'',err:'',area:150,editIdx:null,codeErr:'',keyErr:'',linkedAnim:false,manageOpen:false,picked:null,shade:false,notifs:[],notifOn:true,
+ enter:false,codeLeft:600,codeExpired:false,code:'7K4M9Q',updatedMin:2,distShown:null,unauth:false};
+const app=$('#app');let loadT,toastT,headsT;
+const initial=n=>(n.trim().charAt(0)||'?').toUpperCase();
+const DIST=[2.4,1.9,1.3,0.8],PPOS=[[268,322],[244,332],[216,340],[190,346]];
+const fmtD=k=>k>=1?k.toFixed(1)+' km':Math.round(k*1000)+' m';
+const fmtT=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const PTYPES=[{k:'home',l:'Home',i:'i-home'},{k:'work',l:'Work',i:'i-work'},{k:'cafe',l:'Café',i:'i-cafe'},{k:'other',l:'Other',i:'i-place'}];
+const NOTIF={arrive:'Your partner arrived at Café Lumen.',leave:'Your partner left Café Lumen.',battery:"Your partner's battery is at 15%.",live:'Your partner wants to see where you are right now.',pause12:'You have been paused for 12 hours.',backup:'It has been a while since your last backup.'};
+const avatar=(cls,size,name,photo,alt)=>photo?`<img class="av ${cls}" src="${photo}" alt="${esc(alt||'')}" width="${size}" height="${size}" style="width:${size}px;height:${size}px">`:`<div class="av ${cls}" aria-hidden="true" style="width:${size}px;height:${size}px;font-size:${size>=64?24:16}px">${esc(initial(name))}</div>`;
+const hero=(ic,small)=>`<div class="hero${small?' s':''} pop">${I(ic)}</div>`;
+const head=(ic,title,sub)=>`<div class="pghead">${hero(ic,true)}<h3>${title}</h3>${sub?`<p class="lead">${sub}</p>`:''}</div>`;
+const E=i=>`data-st style="--i:${i}"`;
+
+/* ---------- persistent overlays (so transitions survive re-renders) ---------- */
+const toastEl=document.createElement('div');toastEl.className='toast';toastEl.setAttribute('role','status');
+const headsEl=document.createElement('button');headsEl.type='button';headsEl.className='heads';headsEl.setAttribute('aria-live','polite');
+function toast(t){toastEl.textContent=t;toastEl.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove('show'),3200)}
+function showHeads(text){headsEl.innerHTML=`<span class="ni">${I('i-bell','width:20px;height:20px')}</span><span><b style="font-weight:600;display:block">Nearly</b>${esc(text)}<span class="nt" style="display:block">now</span></span>`;
+  void headsEl.offsetWidth;headsEl.classList.add('show');clearTimeout(headsT);headsT=setTimeout(()=>headsEl.classList.remove('show'),4500)}
+headsEl.addEventListener('click',()=>{headsEl.classList.remove('show');if(st.mode==='app'){st.page=null;st.tab='map';render()}});
+
+/* ---------- persistent map ---------- */
+const mapEl=document.createElement('div');mapEl.className='map';
+mapEl.innerHTML=`<div class="mapin"><svg viewBox="-150 -150 675 1060" width="675" height="1060" aria-hidden="true"><rect x="-150" y="-150" width="675" height="1060" fill="var(--m-land)"/>
+ <path d="M-150 160 C80 140 120 220 200 200 S330 150 525 190 V-150 H-150Z" fill="var(--m-water)"/><rect x="230" y="300" width="110" height="90" rx="24" fill="var(--m-park)"/><rect x="20" y="420" width="90" height="70" rx="20" fill="var(--m-park)"/>
+ <g stroke="var(--m-road)" stroke-width="10" fill="none" stroke-linecap="round"><path d="M-150 345 L525 270"/><path d="M110 -100 L170 900"/><path d="M-150 540 L525 460"/><path d="M290 -100 L260 900"/></g><g stroke="var(--m-road2)" stroke-width="4" fill="none"><path d="M-150 440 L525 400"/><path d="M40 -100 L20 900"/></g></svg>
+ <div class="thr"></div><div class="dlabel" aria-hidden="true"></div>
+ <button class="node me" type="button" data-act="pickme" aria-label="You, tap for details" style="left:242px;top:502px"><div class="me-dot"></div></button>
+ <button class="pin" type="button" data-act="pickpartner" aria-label="${P}, tap for details"><span class="pulse"></span><span class="pulse b"></span><div class="av pt">D</div><div class="tail"></div></button></div>`;
+const mapin=$('.mapin',mapEl),thr=$('.thr',mapEl),dlab=$('.dlabel',mapEl),pin=$('.pin',mapEl);let lastMap=null;
+const mapState=()=>{const p=PPOS[st.pstep];return{focus:st.focus,cy:st.picked?330:250,px:p[0],py:p[1],hid:st.scn==='paused'||st.scn==='none',live:!!st.live,dim:st.paused||st.scn==='stale',label:fmtD(DIST[st.pstep])}};
+function applyMap(m){
+  const t=m.focus===1?[m.px,m.py]:m.focus===2?[92,352]:[(m.px+92)/2,(m.py+352)/2];
+  mapin.style.transform=`translate(${187-t[0]}px,${m.cy-t[1]}px)`;
+  pin.style.left=(m.px+150)+'px';pin.style.top=(m.py+150)+'px';
+  const dx=m.px-92,dy=m.py-352;thr.style.left='242px';thr.style.top='502px';thr.style.width=Math.hypot(dx,dy)+'px';thr.style.transform=`rotate(${Math.atan2(dy,dx)}rad)`;
+  dlab.style.left=((92+m.px)/2+150)+'px';dlab.style.top=((352+m.py)/2+150)+'px';
+  pin.classList.toggle('live',m.live);pin.classList.toggle('dim',m.dim);[pin,thr,dlab].forEach(e=>e.classList.toggle('hid',m.hid));
+}
+function updateMap(){const m=mapState();if(lastMap&&!RM()){applyMap(lastMap);void mapEl.offsetWidth}applyMap(m);const km=DIST[st.pstep];tweenDist(dlab,st.labelKm===undefined?null:st.labelKm,km);st.labelKm=km;lastMap=m}
+function tweenDist(el,from,to){if(RM()||from===null||from===to){el.textContent=fmtD(to);return}const t0=performance.now(),D=600;
+  (function f(n){const k=Math.min(1,(n-t0)/D),e=1-Math.pow(1-k,3);el.textContent=fmtD(from+(to-from)*e);if(k<1)requestAnimationFrame(f)})(t0)}
+
+/* ---------- scenario helpers ---------- */
+const nearName=()=>st.places.some(p=>p.n==='Café Lumen')?{k:'Near',v:'Café Lumen'}:{k:'Address',v:'Jl. Merdeka 12'};
+function statusChip(){
+  switch(st.scn){case 'stale':return '<span class="chip err"><i></i>Stale</span>';
+    case 'stationary':return '<span class="chip neutral"><i></i>Stationary · 12 min</span>';
+    case 'paused':return '<span class="chip warn"><i></i>Paused</span>';
+    default:return '<span class="chip ok"><i></i>Moving</span>'}}
+function ageText(){return st.scn==='stale'?'3 h ago':st.updatedMin<1?'just now':st.updatedMin+' min ago'}
+function sheetBody(){
+  const p=st.paused,sc=st.scn;
+  if(st.loading)return `<div class="row"><div class="skel" style="width:48px;height:48px;border-radius:50%"></div><div class="grow" style="display:flex;flex-direction:column;gap:8px"><div class="skel" style="height:16px;width:50%"></div><div class="skel" style="height:12px;width:30%"></div></div></div><div class="skel" style="height:48px;width:55%;margin-top:16px"></div><div class="skel" style="height:64px;margin-top:16px;border-radius:20px"></div><div class="skel" style="height:48px;margin-top:16px;border-radius:999px"></div><span role="status" style="position:absolute;left:-9999px">Loading</span>`;
+  if(st.offline)return `<div class="state err"><div class="sqi">${I('i-wifi','width:28px;height:28px')}</div><b>Couldn't load your partner's location.</b><p>Check your connection, then try again.</p><button class="btn fill" type="button" data-act="retry" style="margin-top:8px">Try again</button></div>`;
+  if(sc==='none')return `<div class="state"><div class="sqi">${I('i-place','width:28px;height:28px')}</div><b>Your partner hasn't shared a location yet.</b><p>It shows up here as soon as ${P}'s phone sends the first position.</p></div>`;
+  if(sc==='paused')return `<div class="row"><div class="av pt" style="width:48px;height:48px;opacity:.6">D</div><div class="grow"><div style="font-weight:600">${P}</div><div class="cap">Sharing is paused</div></div><span class="chip warn"><i></i>Paused</span></div><div class="note warn" role="status">${I('i-pause','width:20px;height:20px')}<span>Your partner paused sharing. Nothing else is shown until it resumes.</span></div><div class="acts"><button class="btn tonal" type="button" data-act="live">${I('i-live')}Ask for live position</button><button class="sq tonal" type="button" data-act="refresh" aria-label="Refresh">${I('i-refresh')}</button></div>`;
+  const near=nearName(),live=st.live;
+  return `<div class="row"><div class="av pt" style="width:48px;height:48px${p||sc==='stale'?';opacity:.65':''}">D</div><div class="grow"><div style="font-weight:600">${P}</div><div class="cap">${sc==='stale'?'Old position · ':''}Updated ${ageText()}</div></div>${statusChip()}</div>
+  <div class="dist mono"><b id="distnum" ${p||sc==='stale'?'style="color:var(--ink2)"':''}>${fmtD(DIST[st.pstep])}</b><span>${sc==='stale'?'last known':'from you'}</span></div>
+  <div class="facts"><div class="fact"><div class="cap">${near.k}</div><div class="v">${near.v}</div></div><div class="fact"><div class="cap">Battery</div><div class="v mono">${sc==='stale'?'–':'64%'}</div></div><div class="fact"><div class="cap">Accuracy</div><div class="v mono">±12 m</div></div></div>
+  ${st.unreachMsg?`<div class="note warn" role="status">${I('i-wifi','width:20px;height:20px')}<span>Couldn't reach ${P}'s phone. Showing the last known position from ${ageText()}.</span></div>`:''}
+  <div class="acts">${p?`<button class="btn fill" type="button" data-act="resume">${I('i-play')}Resume sharing</button>`:
+   live?`<button class="btn tonal" type="button" data-act="stoplive">${I('i-live')}Live <span id="livetime" class="mono">${fmtT(Math.max(0,Math.ceil((st.live.endsAt-Date.now())/1000)))}</span> · Stop</button>`:
+   `<button class="btn fill" type="button" data-act="live">${I('i-live')}Ask for live position</button>`}
+   <a class="sq tonal" href="https://www.openstreetmap.org/?mlat=-6.2088&mlon=106.8456#map=15/-6.2088/106.8456" target="_blank" rel="noopener" aria-label="Open in Maps (new tab)">${I('i-nav')}</a>
+   <button class="sq tonal" type="button" data-act="refresh" aria-label="Refresh">${I('i-refresh')}</button></div>
+  ${p?'<div class="sub2" style="text-align:center">You paused sharing. Resume first to ask for live position.</div>':''}`;
+}
+function detailCard(){
+  if(!st.picked)return'';
+  const near=nearName();
+  if(st.picked==='me')return `<div class="detail" role="region" aria-label="Your position"><div class="row"><div class="grow"><div class="nm">You</div><p>Accurate to about 8 m</p><p>${st.nogps?'No GPS fix right now':'Updated just now'}</p></div><button class="sq x" type="button" data-act="closepick" aria-label="Close" style="box-shadow:none;background:var(--sv)">${I('i-close','width:20px;height:20px')}</button></div></div>`;
+  if(st.scn==='none'||st.scn==='paused')return'';
+  return `<div class="detail" role="region" aria-label="${P}'s position"><div class="row"><div class="grow"><div class="nm">${P}</div><p>Accurate to about 12 m</p><p>Updated ${ageText()}</p><p>${near.k==='Near'?'At marked place: Café Lumen':'Jl. Merdeka 12, Jakarta (sample address)'}</p><p>Phone last used 5 min ago</p></div><button class="sq x" type="button" data-act="closepick" aria-label="Close" style="box-shadow:none;background:var(--sv)">${I('i-close','width:20px;height:20px')}</button></div></div>`;
+}
+function mapScreen(){
+  const p=st.paused,off=st.offline,trk=st.tracked;
+  return `<div id="mapslot"></div><div class="top"><button class="pill${p?' paused':''}" id="pillbtn" type="button" data-act="${p?'resume':'pausedlg'}" data-fk="pill" aria-label="${p?'Resume sharing':'Pause sharing'}. Currently ${p?'paused':'sharing on'}"><span class="led">${I(p?'i-pause':'i-live','width:16px;height:16px')}</span>${p?'Paused '+esc(st.pauseLabel):'Sharing on'} ${p?'':I('i-chev','width:16px;height:16px')}</button>
+   <div class="group"><button class="sq" type="button" data-act="profile" data-fk="profile" aria-label="Profile">${I('i-user')}</button><button class="sq" type="button" data-act="connection" data-fk="conn" aria-label="Connection">${I('i-heart')}</button></div></div>
+  ${p?`<div class="banner" role="status">${I('i-pause')}<span class="t">You paused sharing.</span></div>`:''}
+  ${trk?`<div class="track ${p?'b2':''}" role="status">${I('i-live','width:20px;height:20px')}<span style="flex:1">Sharing your exact position for a few minutes.</span><span id="trktime" class="mono">${fmtT(Math.max(0,Math.ceil((trk.endsAt-Date.now())/1000)))}</span></div>`:''}
+  ${detailCard()}
+  <button class="sq target" type="button" data-act="focus" style="bottom:${off?300:(st.loading?348:(st.unreachMsg?468:404))}px" aria-label="${['Show my partner','Show me','Show both'][st.focus]}">${I('i-target')}</button>
+  <div class="sheet"><div class="grab"></div>${sheetBody()}</div>`;
+}
+function placesScreen(){
+  if(st.offline)return `<div class="page">${head('i-place','Places','You both get a note when the other arrives or leaves.')}<div class="state err"><div class="sqi">${I('i-wifi','width:28px;height:28px')}</div><b>Couldn't load places.</b><p>Check your connection, then try again.</p><button class="btn fill" type="button" data-act="retryplaces" style="margin-top:8px">Try again</button></div></div>`;
+  const full=st.places.length>=MAXP;
+  const list=st.places.length?`<div class="list">${st.places.map((p,i)=>`<button class="card item" type="button" data-act="editplace" data-i="${i}" data-fk="pl${i}" ${E(Math.min(i,8))}><span class="sqi">${I(p.i)}</span><span class="grow"><b>${esc(p.n)}</b><span class="cap">Area around it: ${p.r} m</span></span></button>`).join('')}</div>`
+  :`<div class="card state" style="margin-top:24px"><div class="sqi">${I('i-place','width:28px;height:28px')}</div><b>No places yet</b><p>Add where you are now, like Home or Work, and you both get a note when the other arrives or leaves.</p><button class="btn fill" type="button" data-act="addplace" data-fk="add2" style="margin-top:8px">${I('i-plus')}Add where I am</button></div>`;
+  return `<div class="page" style="${st.places.length>5?'padding-bottom:96px':''}">${head('i-place','Places','You both get a note when the other arrives or leaves.')}${list}${st.places.length?`<div class="fab"><button class="btn fill" type="button" data-act="addplace" data-fk="add" style="width:100%;box-shadow:var(--shadow)" ${full?'disabled':''}>${full?'Place limit reached':I('i-plus')+'Add where I am'}</button></div>`:''}</div>`;
+}
+const TRAIL={'24h':['M150 120 C170 100 200 90 240 80 S280 60 300 50','M120 130 C170 125 200 115 250 105 S290 95 300 90'],'7d':['M30 120 C80 70 120 100 170 70 S260 50 300 35','M40 135 C100 120 150 135 210 110 S270 90 300 80'],'30d':['M20 130 C60 40 110 110 160 60 S240 120 280 50 S300 35 305 25','M30 140 C90 95 150 140 200 85 S270 100 300 70']};
+const EVENTS=[{t:'18:05',x:'Dinda arrived at Café Lumen',pt:1},{t:'17:42',x:'Dinda left Office',pt:1},{t:'12:10',x:'You arrived at Office',pt:0}];
+function historyScreen(){
+  const t=TRAIL[st.range],R=[['24h','24 hours'],['7d','7 days'],['30d','30 days']];
+  let trail;
+  if(st.offline||st.scn==='paused')trail=`<div class="state err"><div class="sqi">${I('i-wifi','width:28px;height:28px')}</div><b>Couldn't load the trail.</b><p>Your partner may have paused sharing.</p><button class="btn fill" type="button" data-act="retryhist" style="margin-top:8px">Try again</button></div>`;
+  else if(st.histEmpty)trail=`<div class="state"><div class="sqi">${I('i-hist','width:28px;height:28px')}</div><b>No points in this period.</b></div>`;
+  else trail=`<div class="trail"><svg viewBox="0 0 327 152" width="100%" height="100%" preserveAspectRatio="none" role="img" aria-label="Trail of both of you over the selected period"><g stroke="var(--m-road)" stroke-width="8" fill="none"><path d="M-10 90 L340 60"/><path d="M110 -10 L140 170"/></g><rect x="200" y="90" width="90" height="50" rx="14" fill="var(--m-park)"/>
+   <path class="tr" pathLength="1" d="${t[0]}" stroke="var(--pri)" stroke-width="3" fill="none" stroke-linecap="round"/><path d="${t[1]}" stroke="var(--me)" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="1 7"/></svg></div>
+   <div class="legend cap"><span><i style="background:var(--pri)"></i>${P}</span><span><i style="background:var(--me)"></i>Me</span></div>`;
+  const tl=(st.histEmpty||st.offline||st.scn==='paused')?'':`<div class="tl"><h4>Today</h4><ol>${EVENTS.map((e,i)=>`<li ${E(i+2)}><span class="dot${e.pt?' pt':''}" aria-hidden="true"></span><span><span style="display:block">${e.x}</span><span class="tm mono">${e.t}</span></span></li>`).join('')}</ol></div>`;
+  return `<div class="page">${head('i-hist','History','Where you have both been. Every point is kept until it is older than the limit.')}
+  <div class="seg" role="group" aria-label="Range">${R.map(([k,l])=>`<button type="button" data-act="range" data-v="${k}" aria-pressed="${st.range===k}">${l}</button>`).join('')}</div>${trail}${tl}
+  <details class="manage" ${st.manageOpen?'open':''} id="manage"><summary>Manage history ${I('i-chev')}</summary>
+   <button class="setrow" type="button" data-act="gpx"><span class="sqi" style="width:40px;height:40px;border-radius:50%">${I('i-down')}</span><span class="grow"><b style="font-weight:600">Back up as GPX</b><span class="cap" style="display:block">It has been a while since your last backup.</span></span></button>
+   <div style="margin-top:8px"><b id="rt" style="font-weight:600">Keep history for</b><div class="chips" role="group" aria-labelledby="rt">${[7,30,90,180].map(d=>`<button type="button" data-act="ret" data-v="${d}" aria-pressed="${st.retention===d}">${d} days</button>`).join('')}</div><div class="cap" style="margin-top:8px">One setting for both of you. Older points are deleted.</div></div>
+   <div style="margin-top:16px"><button class="btn text danger" type="button" data-act="delhist" data-fk="delhist" style="padding-left:0">Delete my history</button></div></details></div>`;
+}
+function photoControls(){
+  return `<div class="photo-actions"><button class="btn soft" type="button" data-act="pickphoto" data-fk="photo" style="min-height:44px">${I('i-cam','width:20px;height:20px')}${st.photo?'Change photo':'Add a photo'}</button>${st.photo?'<button class="btn text danger" type="button" data-act="rmphoto" style="min-height:44px">Remove photo</button>':''}</div><input type="file" id="pfile" accept="image/*" style="position:absolute;left:-9999px" tabindex="-1" aria-hidden="true">`;
+}
+function nameField(){
+  return `<div class="field" style="margin-top:24px;text-align:left;width:100%"><label for="pname">Name</label><input class="in" id="pname" maxlength="30" value="${esc(st.draft)}" autocomplete="off" ${st.err?'aria-invalid="true" aria-describedby="perr"':'aria-describedby="pcount"'}>
+   <div style="display:flex;justify-content:space-between"><div class="errtxt" id="perr" role="alert">${st.err}</div><div class="count mono" id="pcount">${st.draft.length}/30</div></div></div>`;
+}
+function profileScreen(){
+  return `<div class="page sub"><button class="btn text" type="button" data-act="back" style="margin-left:-16px">${I('i-back')} Back to map</button>
+  <div class="pghead" id="pbox"><div id="bigav">${avatar('big',96,st.draft||st.name,st.photo,'Photo of '+st.name)}</div><h3>Your profile</h3>${photoControls()}</div>${nameField()}
+  <button class="btn fill" type="button" data-act="savename" style="width:100%;margin-top:8px">Save</button></div>`;
+}
+function connScreen(){
+  return `<div class="page sub"><button class="btn text" type="button" data-act="back" style="margin-left:-16px">${I('i-back')} Back to map</button>
+  <div class="pghead"><div class="thread linked" style="width:160px" role="img" aria-label="You and ${P}, linked"><span class="nd">${esc(initial(st.name))}</span><span class="ln"></span><span class="nd pt">D</span></div><h3>You're linked</h3></div>
+  <div class="card" style="margin-top:24px;padding:8px 16px"><div class="setrow"><span class="sqi" style="width:40px;height:40px;border-radius:12px">${I('i-place')}</span><span class="grow"><b style="font-weight:600">Location</b><span class="cap" style="display:block">${st.locOff?'Not allowed':'Allowed all the time'}</span></span><span class="chip ${st.locOff?'err':'ok'}"><i></i>${st.locOff?'Off':'On'}</span></div></div>
+  <div style="text-align:center;margin-top:24px"><button class="btn text danger" type="button" data-act="unlinkdlg" data-fk="unlink">Unlink</button></div></div>`;
+}
+function stepsBar(n){return `<div class="steps" aria-label="Step ${n} of 5">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div>`}
+function onboard(){
+  const s=st.step;
+  if(st.mode==='unauth')return `<div class="pg"><div class="mid"><div class="hero pop" style="background:var(--err-bg);color:var(--err)">${I('i-lock')}</div><h3>This device is no longer recognized.</h3><p class="lead" style="max-width:300px">Restore your account with the recovery key you saved, or start a new one.</p></div><div class="foot"><button class="btn fill" type="button" data-act="restoredlg" data-fk="restore">Restore with recovery key</button><button class="btn text" type="button" data-act="create">Create account</button></div></div>`;
+  if(s==='welcome')return `<div class="pg"><div class="mid"><div class="hero pop">${I('i-heart')}</div><h3>Welcome to Nearly</h3><p class="lead" style="max-width:300px">Create an account to get started, or restore one on a new phone.</p></div><div class="foot"><button class="btn fill" type="button" data-act="create">Create account</button><button class="btn text" type="button" data-act="restoredlg" data-fk="restore">Restore with recovery key</button></div></div>`;
+  if(s==='key')return `<div class="pg">${stepsBar(1)}<div class="mid">${hero('i-key')}<h3 ${E(0)}>Save your recovery key</h3><p class="lead" ${E(1)}>Shown only once. Write it down or save it somewhere safe. It is the only way to restore your account on a new phone.</p><div class="keybox" aria-label="Recovery key" style="width:100%" ${E(2)}>K7QM 2XPD 9FRA 4TWZ<br>8HBN 3CYE V6JL 5GSD</div><button class="btn soft" type="button" data-act="copykey" ${E(3)}>${I('i-copy')} Copy</button></div><div class="foot"><button class="btn fill" type="button" data-act="keyok">I've saved it</button></div></div>`;
+  if(s==='name')return `<div class="pg">${stepsBar(2)}<div class="mid"><div id="bigav">${avatar('big',96,st.draft,st.photo,'Photo of '+st.name)}</div><div id="pbox">${photoControls()}</div><h3>What should we call you?</h3><p class="lead">Your partner sees this name and photo on the map.</p>${nameField()}</div><div class="foot"><button class="btn fill" type="button" data-act="namenext">Continue</button></div></div>`;
+  if(s==='link'){
+    const exp=st.codeExpired,low=!exp&&st.codeLeft<60;
+    return `<div class="pg">${stepsBar(3)}<div class="mid">
+   <div class="thread ${st.linkedAnim?'linked celebrate':''}" style="width:160px" role="img" aria-label="${st.linkedAnim?'Linked with '+P:'Not linked yet'}"><span class="nd">${esc(initial(st.name))}</span><span class="ln"></span><span class="nd ${st.linkedAnim?'pt':'empty'}">${st.linkedAnim?'D':'?'}</span></div>
+   <h3>Link with your partner</h3>
+   <p class="lead" role="status" style="min-height:24px">${st.linkedAnim?`<span class="pop" style="color:var(--pri);display:inline-flex;vertical-align:middle;margin-right:8px">${I('i-heart')}</span>You're linked with ${P}.`:'Share your code, or enter theirs.'}</p>
+   <div class="codebox ${exp?'exp':''}"><div class="cap" style="font-weight:600">Your code</div><div class="crow"><div class="code mono">${st.code}</div>${exp?'':`<button class="sq" type="button" data-act="copy" aria-label="Copy code">${I('i-copy')}</button>`}</div>
+   ${exp?`<span class="chip err"><i></i><span>This code has expired.</span></span><div><button class="btn tonal" type="button" data-act="newcode" style="margin-top:8px">Create a new code</button></div>`:`<span class="chip ${low?'low':'pri'}" id="codechip"><span>Valid for <span id="codetime" class="mono">${fmtT(st.codeLeft)}</span> more</span></span>`}</div>
+   <div class="divider" style="width:100%">or</div><div class="field"><label for="pcode">Partner's code</label><input class="in" id="pcode" inputmode="text" autocapitalize="characters" spellcheck="false" maxlength="6" autocomplete="off" style="text-transform:uppercase;letter-spacing:4px;font-family:ui-monospace,Consolas,monospace" ${st.codeErr?'aria-invalid="true" aria-describedby="cerr"':''}><div class="errtxt" id="cerr" role="alert">${st.codeErr}</div></div></div>
+   <div class="foot"><button class="btn fill" type="button" data-act="dolink" ${st.linkedAnim?'disabled':''}>Link</button></div></div>`}
+  if(s==='perm1')return `<div class="pg">${stepsBar(4)}<div class="mid">${hero('i-place')}<h3>Share where you are</h3><p class="lead">Nearly needs your location to show you to your partner, and only to your partner. You can't continue without it.</p></div><div class="foot"><button class="btn fill" type="button" data-act="perm1">Allow location</button></div></div>`;
+  return `<div class="pg">${stepsBar(5)}<div class="mid">${hero('i-lock')}<h3>Keep sharing in the background</h3><p class="lead">Last step: choose "Allow all the time" in settings, so your partner still sees you when Nearly is closed. You can't continue without it.</p></div><div class="foot"><button class="btn fill" type="button" data-act="perm2">Allow all the time</button></div></div>`;
+}
+function dialog(){
+  const d=st.dialog;if(!d)return'';
+  const wrap=(title,body)=>`<div class="scrim" data-act="closedlg"></div><div class="modal" role="dialog" aria-modal="true" aria-labelledby="dt"><h3 id="dt" class="t24">${title}</h3>${body}</div>`;
+  const cancel='<button class="btn text" type="button" data-act="closedlg">Cancel</button>';
+  if(d==='pause')return wrap('Pause sharing',`<p>Nothing is sent or stored while paused.</p>${['For 1 hour','For 3 hours','Until tomorrow morning','Until I resume'].map(l=>`<button class="opt" type="button" data-act="pause" data-v="${l}">${l}</button>`).join('')}<div class="row2">${cancel}</div>`);
+  if(d==='notifperm')return wrap('Allow Nearly to send you notifications?',`<p>You get a note when your partner arrives or leaves a place, or when their battery is low.</p><div class="row2"><button class="btn text" type="button" data-act="notifno">Don't allow</button><button class="btn fill" type="button" data-act="notifyes">Allow</button></div>`);
+  if(d==='place'){const e=st.editIdx!==null;return wrap(e?'Edit place':'Add this spot',`<div class="field" style="margin-top:16px"><span class="lbl" id="ty">What kind of place?</span><div class="chips" role="group" aria-labelledby="ty" style="margin-top:0">${PTYPES.map(t=>`<button type="button" data-act="ptype" data-v="${t.k}" aria-pressed="${st.ptype===t.k}">${I(t.i,'width:20px;height:20px')}${t.l}</button>`).join('')}</div></div>
+   <div class="field" style="margin-top:16px"><label for="plname">Name</label><input class="in" id="plname" maxlength="40" value="${esc(st.draft)}" autocomplete="off" ${st.err?'aria-invalid="true" aria-describedby="plerr"':''}><div style="display:flex;justify-content:space-between"><div class="errtxt" id="plerr" role="alert">${st.err}</div><div class="count mono" id="plcount">${st.draft.length}/40</div></div></div>
+   <div class="field"><span class="lbl" id="ar">Area around it</span><div class="chips" role="group" aria-labelledby="ar" style="margin-top:0">${[100,150,200,300].map(r=>`<button type="button" data-act="area" data-v="${r}" aria-pressed="${st.area===r}">${r} m</button>`).join('')}</div></div>
+   <div class="row2">${e?'<button class="btn text danger" type="button" data-act="delplace">Delete</button>':''}${cancel}<button class="btn fill" type="button" data-act="saveplace">Save</button></div>`)}
+  if(d==='delplace')return wrap(`Delete ${esc(st.places[st.editIdx].n)}?`,`<p>Both of you stop getting arrive and leave notes for it.</p><div class="row2">${cancel}<button class="btn text danger" type="button" data-act="confirmdelplace">Delete</button></div>`);
+  if(d==='unlink')return wrap('Unlink from your partner?',`<p>You will stop seeing each other. Shared data is kept until the retention period ends, and either of you can link with someone new right away.</p><div class="row2">${cancel}<button class="btn text danger" type="button" data-act="confirmunlink">Unlink</button></div>`);
+  if(d==='delhist')return wrap('Delete your history?',`<p>Every point you shared is removed for both of you. This can't be undone.</p><div class="row2">${cancel}<button class="btn text danger" type="button" data-act="confirmdelhist">Delete</button></div>`);
+  if(d==='restore')return wrap('Restore with recovery key',`<div class="field" style="margin-top:16px"><label for="rkey">Recovery key</label><input class="in" id="rkey" autocomplete="off" ${st.keyErr?'aria-invalid="true" aria-describedby="kerr"':''}><div class="errtxt" id="kerr" role="alert">${st.keyErr}</div></div><div class="row2">${cancel}<button class="btn fill" type="button" data-act="dorestore">Restore</button></div>`);
+  return'';
+}
+function shade(){
+  if(!st.shade)return'';
+  const items=st.notifs.length?st.notifs.map(n=>`<div class="nc"><span class="ni">${I('i-bell','width:20px;height:20px')}</span><span><b style="font-weight:600;display:block">Nearly</b>${esc(NOTIF[n])}<span class="nt" style="display:block">now</span></span></div>`).join(''):`<div class="state" style="padding:24px 0"><p>No notifications.</p></div>`;
+  return `<div class="shade" data-act="closeshade"><div class="sh" role="dialog" aria-modal="true" aria-label="Notifications"><div class="row" style="justify-content:space-between"><b style="font-weight:600">Notifications</b><button class="btn text" type="button" data-act="clearshade" ${st.notifs.length?'':'disabled'}>Clear all</button></div>${items}${st.live||st.tracked?`<div class="nc"><span class="ni">${I('i-live','width:20px;height:20px')}</span><span><b style="font-weight:600;display:block">Live sharing</b>Sharing your exact position for a few minutes.<span class="nt" style="display:block">ongoing</span></span></div>`:''}</div></div>`;
+}
+const nav=()=>`<nav class="nav" aria-label="Main">${[['map','Map','i-map'],['places','Places','i-place'],['history','History','i-hist']].map(([k,l,ic])=>`<button type="button" data-act="tab" data-v="${k}" ${st.tab===k?'aria-current="page"':''}><span class="ind">${I(ic)}</span>${l}</button>`).join('')}</nav>`;
+
+function render(keep){
+  const a=document.activeElement,fid=keep&&a&&a.id&&app.contains(a)?a.id:null,pos=fid&&a.selectionStart;
+  const oldM=app.querySelector('.modal'),oldS=app.querySelector('.scrim'),prevPill=$('#pillbtn',app)?$('#pillbtn',app).className:null,hadPaused=prevPill&&prevPill.includes('paused');
+  let inner;
+  if(st.mode==='onboard'||st.mode==='unauth')inner=onboard();
+  else if(st.page==='profile')inner=profileScreen();
+  else if(st.page==='connection')inner=connScreen();
+  else inner=st.tab==='map'?mapScreen():st.tab==='places'?placesScreen():historyScreen();
+  const showNav=st.mode==='app'&&!st.page;
+  const ghost=oldM&&!st.dialog?[oldS,oldM].map(n=>{const c=n.cloneNode(true);c.removeAttribute('data-act');return c}):null;
+  app.innerHTML=`<div class="status" aria-hidden="true"><span>9:41</span><span>5G · 82%</span></div><div class="layer ${st.enter?'enter':''}" ${st.dialog||st.shade?'inert':''}>${inner.replace(/^<div class="(page|pg)/,(m,c)=>`<div class="${c}${st.enter?' enter':''}`)}${showNav?nav():''}</div>${dialog()}${shade()}`;
+  if(st.enter&&st.mode==='app'&&(st.page||st.tab!=='map')){const pg=app.querySelector('.page,.pg');pg&&pg.classList.add('enter')}
+  st.enter=false;
+  if(st.mode==='app'&&!st.page&&st.tab==='map'){const slot=$('#mapslot',app);if(slot){slot.replaceWith(mapEl);updateMap()}
+    const dn=$('#distnum',app);if(dn){tweenDist(dn,st.distShown,DIST[st.pstep]);st.distShown=DIST[st.pstep]}}
+  app.append(headsEl,toastEl);
+  if(ghost){const g=document.createElement('div');g.className='ghost';g.setAttribute('inert','');ghost.forEach(n=>g.appendChild(n));app.appendChild(g);setTimeout(()=>g.remove(),160)}
+  const pb=$('#pillbtn',app);if(pb&&prevPill!==null&&hadPaused!==pb.classList.contains('paused')&&!RM())pb.animate([{opacity:.3,transform:'scale(.94)'},{opacity:1,transform:'none'}],{duration:240,easing:'ease-out'});
+  if(st.dialog||st.shade){const f=app.querySelector('.modal input, .modal button, .sh button');f&&f.focus()}
+  else if(fid){const e=document.getElementById(fid);if(e){e.focus();try{e.setSelectionRange(pos,pos)}catch(_){}}}
+}
+function restore(){const k=st.fk;st.fk=null;render();if(k){const e=app.querySelector('[data-fk="'+k+'"]');e&&e.focus()}}
+function go(patch){Object.assign(st,patch,{enter:true});render()}
+function openDlg(n,el){st.dialog=n;st.fk=el&&el.dataset.fk||st.fk;render()}
+function closeDlg(){st.dialog=null;st.err='';st.keyErr='';restore()}
+function load(ms,after){st.loading=true;clearTimeout(loadT);loadT=setTimeout(()=>{st.loading=false;if(after)after();render()},ms||600)}
+function endLive(msg){st.live=null;st.unreachMsg=false;render();if(msg)toast(msg)}
+function startTracked(){st.tracked={endsAt:Date.now()+300000}}
+function notify(k){
+  if(!st.notifOn){toast('Notifications are off, so this alert would not appear.');return}
+  st.notifs.unshift(k);showHeads(NOTIF[k]);if(k==='live'){startTracked();if(st.mode==='app'&&!st.page&&st.tab==='map')render()}
+}
+function setPhoto(file){
+  if(!file||!/^image\//.test(file.type)){st.err="That photo couldn't be used. Try a different one.";render(true);return}
+  const r=new FileReader();r.onerror=()=>{st.err="That photo couldn't be used. Try a different one.";render(true)};
+  r.onload=()=>{const img=new Image();img.onerror=()=>{st.err="That photo couldn't be used. Try a different one.";render(true)};
+    img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),m=Math.min(img.width,img.height);x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,256,256);st.photo=c.toDataURL('image/jpeg',.85);st.err='';render(true);toast('Photo updated')};img.src=r.result};r.readAsDataURL(file);
+}
+
+app.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]');if(!el)return;
+  if(el.classList.contains('shade')&&e.target!==el)return;
+  const act=el.dataset.act,v=el.dataset.v;
+  switch(act){
+   case 'tab':if(st.tab!==v)go({tab:v,picked:null});break;
+   case 'profile':go({page:'profile',draft:st.name,err:''});break;
+   case 'connection':go({page:'connection'});break;
+   case 'back':go({page:null});break;
+   case 'pickpartner':if(st.scn==='none'||st.scn==='paused')break;st.picked='partner';st.focus=1;render();break;
+   case 'pickme':st.picked='me';st.focus=2;render();break;
+   case 'closepick':st.picked=null;render();break;
+   case 'pausedlg':openDlg('pause',el);break;
+   case 'pause':st.paused=true;st.pauseLabel=v.replace('For ','for ').replace('Until tomorrow morning','until tomorrow').replace('Until I resume','until I resume');if(st.live)st.live=null;st.dialog=null;restore();toast('Sharing paused');break;
+   case 'resume':st.paused=false;render();toast('Sharing resumed');break;
+   case 'focus':st.focus=(st.focus+1)%3;st.picked=null;render();app.querySelector('[data-act=focus]').focus();break;
+   case 'live':
+     if(st.scn==='paused'){toast('Your partner has paused sharing.');break}
+     if(st.live){toast('A live session is already running.');break}
+     if(st.nogps&&false){break}
+     if(st.offline){toast("Couldn't send the request. Try again.");break}
+     st.live={endsAt:Date.now()+300000};st.unreachMsg=false;render();toast('Live request sent. It lasts 5 minutes.');
+     if(st.scn==='unreach')setTimeout(()=>{if(st.live){st.live=null;st.unreachMsg=true;render();toast("Couldn't reach your partner's phone.")}},2200);
+     app.querySelector('[data-act=stoplive]')&&app.querySelector('[data-act=stoplive]').focus();break;
+   case 'stoplive':endLive('Live session stopped.');break;
+   case 'refresh':case 'retry':st.picked=null;st.unreachMsg=false;load(600,()=>{st.updatedMin=0;if(!st.offline)st.pstep=(st.pstep+1)%4});render();break;
+   case 'retryplaces':case 'retryhist':toast(st.offline?'Still no connection.':'Loaded');break;
+   case 'addplace':st.editIdx=null;st.ptype='home';st.draft='Home';st.area=150;st.err='';openDlg('place',el);break;
+   case 'editplace':st.editIdx=+el.dataset.i;st.draft=st.places[st.editIdx].n;st.area=st.places[st.editIdx].r;st.ptype=(PTYPES.find(t=>t.i===st.places[st.editIdx].i)||PTYPES[3]).k;st.err='';openDlg('place',el);break;
+   case 'ptype':{const prev=PTYPES.find(t=>t.k===st.ptype),t=PTYPES.find(t=>t.k===v);if(!st.draft.trim()||(prev&&st.draft===prev.l))st.draft=t.k==='other'?'':t.l;st.ptype=v;render(true);{const b=app.querySelector('[data-act=ptype][aria-pressed=true]');b&&b.focus()}if(v==='other'){const n=$('#plname',app);n&&n.focus()}break}
+   case 'area':st.area=+v;render(true);{const b=app.querySelector('[data-act=area][aria-pressed=true]');b&&b.focus()}break;
+   case 'saveplace':{const n=st.draft.trim();if(!n||n.length>40){st.err='Enter a name of 1 to 40 characters.';render();break}
+     if(st.offline){st.err="Couldn't save. Check your connection and try again.";render();break}
+     if(st.editIdx===null&&st.nogps){st.err="Couldn't find where you are. Try again in a moment.";render();break}
+     const ic=PTYPES.find(t=>t.k===st.ptype).i;if(st.editIdx===null)st.places.push({n,r:st.area,i:ic});else{Object.assign(st.places[st.editIdx],{n,r:st.area,i:ic})}
+     st.dialog=null;st.err='';restore();toast('Saved');break}
+   case 'delplace':st.dialog='delplace';render();break;
+   case 'confirmdelplace':st.places.splice(st.editIdx,1);st.dialog=null;st.fk=st.places.length?'add':'add2';restore();toast('Place deleted');break;
+   case 'range':st.range=v;st.enter=true;render();app.querySelector('[data-act=range][aria-pressed=true]').focus();break;
+   case 'ret':st.retention=+v;st.manageOpen=true;render();app.querySelector('[data-act=ret][aria-pressed=true]').focus();toast('History kept for '+v+' days');break;
+   case 'gpx':{const g='<?xml version="1.0"?><gpx version="1.1" creator="Nearly mockup" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>Sample trail</name><trkseg><trkpt lat="-6.2000" lon="106.8000"><time>2026-12-10T08:00:00Z</time></trkpt><trkpt lat="-6.2050" lon="106.8200"><time>2026-12-10T08:30:00Z</time></trkpt><trkpt lat="-6.2088" lon="106.8456"><time>2026-12-10T09:00:00Z</time></trkpt></trkseg></trk></gpx>';
+     const u=URL.createObjectURL(new Blob([g],{type:'application/gpx+xml'})),a=document.createElement('a');a.href=u;a.download='nearly-sample-trail.gpx';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);toast('Backup saved as GPX');break}
+   case 'delhist':st.manageOpen=true;openDlg('delhist',el);break;
+   case 'confirmdelhist':st.histEmpty=true;st.dialog=null;restore();toast('Your history was deleted.');break;
+   case 'pickphoto':{const f=$('#pfile',app);f&&f.click();break}
+   case 'rmphoto':st.photo=null;render(true);toast('Photo removed');break;
+   case 'savename':{const n=st.draft.trim();if(!n||n.length>30){st.err='Enter a name of 1 to 30 characters.';render();break}st.name=n;st.err='';go({page:null});toast('Saved');break}
+   case 'unlinkdlg':openDlg('unlink',el);break;
+   case 'confirmunlink':st.dialog=null;toLink();break;
+   case 'create':st.dialog=null;go({mode:'onboard',step:'key'});break;
+   case 'restoredlg':st.keyErr='';openDlg('restore',el);break;
+   case 'dorestore':{const k=($('#rkey').value||'').replace(/[\s-]/g,'').toUpperCase();if(k==='K7QM2XPD9FRA4TWZ8HBN3CYEV6JL5GSD'){st.dialog=null;go({mode:'onboard',step:'name',draft:''});toast('Account restored')}else{st.keyErr="That recovery key isn't recognized. Check how it was written.";render();$('#rkey').focus()}break}
+   case 'copykey':case 'copy':{const txt=act==='copykey'?'K7QM2XPD9FRA4TWZ8HBN3CYEV6JL5GSD':st.code;const ok=()=>toast('Copied'),no=()=>toast('Copy is not available here');navigator.clipboard?navigator.clipboard.writeText(txt).then(ok,no):no();break}
+   case 'keyok':go({step:'name',draft:'',err:''});break;
+   case 'namenext':{const n=st.draft.trim();if(!n||n.length>30){st.err='Enter a name of 1 to 30 characters.';render();break}st.name=n;st.err='';toLink();break}
+   case 'newcode':st.code=Array.from({length:6},()=>'0123456789ABCDEFGHJKMNPQRSTVWXYZ'[Math.floor(Math.random()*32)]).join('');st.codeLeft=600;st.codeExpired=false;render();break;
+   case 'dolink':{const c=($('#pcode').value||'').trim().toUpperCase();
+     if(st.offline){st.codeErr="Couldn't reach the server. Check your connection and try again.";render();$('#pcode').focus();break}
+     if(c==='AAAAAA'){st.codeErr='One of you is already linked.';render();$('#pcode').focus();break}
+     if(c==='ERR500'){st.codeErr='Something went wrong on the server. Try again in a moment.';render();$('#pcode').focus();break}
+     if(c==='7K4M9Q')linked();else{st.codeErr='That code is invalid, expired, or already used.';render();$('#pcode').focus()}break}
+   case 'perm1':go({step:'perm2'});break;
+   case 'perm2':st.locOff=false;st.mode='app';st.tab='map';st.page=null;st.paused=false;st.live=null;st.unauth=false;st.distShown=null;load(700);go({});if(!st.notifAsked){st.notifAsked=true;setTimeout(()=>{if(st.mode==='app'){st.dialog='notifperm';render()}},900)}break;
+   case 'notifyes':st.notifOn=true;st.dialog=null;restore();toast('Notifications are on');break;
+   case 'notifno':st.notifOn=false;st.dialog=null;restore();toast('Notifications are off');break;
+   case 'closeshade':st.shade=false;render();break;
+   case 'clearshade':st.notifs=[];render();break;
+   case 'closedlg':closeDlg();break;
+  }
+});
+function toLink(){st.mode='onboard';st.step='link';st.linkedAnim=false;st.codeErr='';st.code='7K4M9Q';st.codeLeft=600;st.codeExpired=false;st.live=null;st.tracked=null;st.page=null;st.dialog=null;st.enter=true;render()}
+function linked(){if(st.linkedAnim)return;st.linkedAnim=true;st.codeErr='';render();setTimeout(()=>{if(st.mode==='onboard'&&st.step==='link'){go({step:'perm1'})}},1500)}
+app.addEventListener('change',e=>{if(e.target.id==='pfile'){setPhoto(e.target.files&&e.target.files[0])}});
+app.addEventListener('keydown',e=>{
+  const id=e.target.id;
+  if(e.key==='Enter'){const m={plname:'saveplace',pname:st.mode==='onboard'?'namenext':'savename',pcode:'dolink',rkey:'dorestore'}[id];if(m){e.preventDefault();app.querySelector('[data-act='+m+']').click()}}
+  if(e.key==='Tab'&&(st.dialog||st.shade)){const f=[...app.querySelectorAll(st.dialog?'.modal input,.modal button':'.sh button')];if(!f.length)return;const i=f.indexOf(document.activeElement);
+    if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}
+});
+app.addEventListener('input',e=>{
+  const id=e.target.id;
+  if(id==='plname'){st.draft=e.target.value;$('#plcount').textContent=st.draft.length+'/40'}
+  if(id==='pname'){st.draft=e.target.value;$('#pcount').textContent=st.draft.length+'/30';if(!st.photo){const b=$('#bigav',app);if(b)b.innerHTML=avatar('big',96,st.draft||'?',null,'')}}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(st.dialog)closeDlg();else if(st.shade){st.shade=false;render()}else if(st.picked){st.picked=null;render()}}});
+app.addEventListener('toggle',e=>{if(e.target.id==='manage')st.manageOpen=e.target.open},true);
+
+/* ---------- global tick: countdowns ---------- */
+setInterval(()=>{
+  if(st.live){const s=Math.ceil((st.live.endsAt-Date.now())/1000);if(s<=0){endLive('Live session ended.')}else{const t=$('#livetime',app);if(t)t.textContent=fmtT(s)}}
+  if(st.tracked){const s=Math.ceil((st.tracked.endsAt-Date.now())/1000);if(s<=0){st.tracked=null;render()}else{const t=$('#trktime',app);if(t)t.textContent=fmtT(s)}}
+  if(st.mode==='onboard'&&st.step==='link'&&!st.codeExpired&&!st.linkedAnim){st.codeLeft=Math.max(0,st.codeLeft-1);const t=$('#codetime',app);if(t)t.textContent=fmtT(st.codeLeft);const c=$('#codechip',app);if(c&&st.codeLeft<60)c.className='chip low';if(st.codeLeft===0){st.codeExpired=true;render()}}
+},1000);
+
+/* ---------- side panel ---------- */
+const setTheme=d=>{[app,...document.querySelectorAll('.wall:not(.dk)')].forEach(n=>n.classList.toggle('dark',d));$('#td').setAttribute('aria-pressed',d);$('#tl').setAttribute('aria-pressed',!d)};
+$('#td').addEventListener('click',()=>setTheme(true));$('#tl').addEventListener('click',()=>setTheme(false));
+$('#offl').addEventListener('change',e=>{st.offline=e.target.checked;render()});
+$('#nogps').addEventListener('change',e=>{st.nogps=e.target.checked;render()});
+$('#scn').addEventListener('change',e=>{st.scn=e.target.value;st.unreachMsg=false;st.picked=null;st.updatedMin=2;render()});
+$('#restart').addEventListener('click',()=>{st.live=null;st.tracked=null;st.photo=st.photo;Object.assign(st,{mode:'onboard',step:'welcome',page:null,tab:'map',paused:false,dialog:null,draft:'',err:'',codeErr:'',linkedAnim:false,shade:false,notifAsked:false,enter:true});render()});
+document.querySelectorAll('[data-sim]').forEach(b=>b.addEventListener('click',()=>{
+  const k=b.dataset.sim;
+  if(k==='shade'){st.shade=true;render();return}
+  if(k==='poll'){if(st.mode==='app'&&!st.page&&st.tab==='map'){st.updatedMin=0;st.pstep=(st.pstep+1)%4;render()}else{st.pstep=(st.pstep+1)%4}return}
+  if(['arrive','leave','battery','live','pause12','backup'].includes(k)){notify(k);return}
+  if(k==='expire'){if(st.mode==='onboard'&&st.step==='link'){st.codeLeft=0;st.codeExpired=true;render()}else toast('Only on the link screen. Use Unlink first.');return}
+  if(k==='pairin'){if(st.mode==='onboard'&&st.step==='link')linked();else toast('Only on the link screen. Use Unlink first.');return}
+  if(k==='unlink'){if(st.mode==='app'){toLink();toast(`${P} unlinked. Back to the link screen.`)}else toast('You are not linked right now.');return}
+  if(k==='unauth'){st.dialog=null;st.live=null;st.tracked=null;go({mode:'unauth'});return}
+  if(k==='revoke'){if(st.mode==='app'){st.locOff=true;st.live=null;go({mode:'onboard',step:'perm1'})}else toast('Link first.');return}
+  if(k==='fill'){while(st.places.length<MAXP)st.places.push({n:'Place '+(st.places.length+1),r:150,i:'i-place'});render();toast('Places filled to '+MAXP);return}
+  if(k==='notifask'){if(st.mode==='app'){st.dialog='notifperm';render()}else toast('Open the map first.');return}
+}));
+load(700);render();
+})();
+</script>
+</main>
+</body>
+</html>
