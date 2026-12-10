@@ -26,6 +26,8 @@ sealed interface PartnerMapState {
         /** Null while the partner has shared nothing; the map then shows only your own point. */
         val spot: PartnerSpot?,
         val own: Fix?,
+        /** True while my partner has paused sharing (spec Decision #33). */
+        val partnerPaused: Boolean = false,
     ) : PartnerMapState
 }
 
@@ -56,6 +58,7 @@ class PartnerMapViewModel
                 _state.value =
                     when (val lookup = repository.latest()) {
                         is PartnerLookup.Found -> PartnerMapState.Shown(lookup.spot, ownFix())
+                        PartnerLookup.Paused -> PartnerMapState.Shown(null, ownFix(), partnerPaused = true)
                         PartnerLookup.None ->
                             ownFix()?.let { PartnerMapState.Shown(null, it) } ?: PartnerMapState.Empty
                         PartnerLookup.Failed ->

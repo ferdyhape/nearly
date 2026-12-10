@@ -30,7 +30,7 @@ func newTestService(t *testing.T) *Service {
 		t.Fatalf("migrate test database: %v", err)
 	}
 
-	for _, table := range []string{"location_points", "link_codes", "devices", "pair_members", "users", "pairs"} {
+	for _, table := range []string{"inbox", "places", "location_points", "link_codes", "devices", "pair_members", "users", "pairs"} {
 		if _, err := db.Exec("DELETE FROM " + table); err != nil {
 			t.Fatalf("clean table %s: %v", table, err)
 		}

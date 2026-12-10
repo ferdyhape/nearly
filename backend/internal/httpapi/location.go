@@ -17,10 +17,35 @@ type locationHandlers struct {
 }
 
 type pointJSON struct {
-	Latitude   float64   `json:"latitude"`
-	Longitude  float64   `json:"longitude"`
-	AccuracyM  float32   `json:"accuracy_m"`
-	RecordedAt time.Time `json:"recorded_at"`
+	Latitude   float64    `json:"latitude"`
+	Longitude  float64    `json:"longitude"`
+	AccuracyM  float32    `json:"accuracy_m"`
+	RecordedAt time.Time  `json:"recorded_at"`
+	BatteryPct *int       `json:"battery_pct,omitempty"`
+	LastUsedAt *time.Time `json:"last_used_at,omitempty"`
+}
+
+type partnerJSON struct {
+	Paused     bool       `json:"paused"`
+	Latitude   float64    `json:"latitude,omitempty"`
+	Longitude  float64    `json:"longitude,omitempty"`
+	AccuracyM  float32    `json:"accuracy_m,omitempty"`
+	RecordedAt *time.Time `json:"recorded_at,omitempty"`
+	BatteryPct *int       `json:"battery_pct,omitempty"`
+	LastUsedAt *time.Time `json:"last_used_at,omitempty"`
+	Address    string     `json:"address,omitempty"`
+	PlaceName  string     `json:"place_name,omitempty"`
+	LiveUntil  *time.Time `json:"live_until,omitempty"`
+}
+
+func toPoint(p pointJSON) location.Point {
+	return location.Point{Latitude: p.Latitude, Longitude: p.Longitude, AccuracyM: p.AccuracyM,
+		RecordedAt: p.RecordedAt, BatteryPct: p.BatteryPct, LastUsedAt: p.LastUsedAt}
+}
+
+func fromPoint(p location.Point) pointJSON {
+	return pointJSON{Latitude: p.Latitude, Longitude: p.Longitude, AccuracyM: p.AccuracyM,
+		RecordedAt: p.RecordedAt, BatteryPct: p.BatteryPct, LastUsedAt: p.LastUsedAt}
 }
 
 type recordLocationsRequest struct {
@@ -38,7 +63,7 @@ func (h *locationHandlers) record(w http.ResponseWriter, r *http.Request) {
 	}
 	points := make([]location.Point, 0, len(req.Points))
 	for _, p := range req.Points {
-		points = append(points, location.Point(p))
+		points = append(points, toPoint(p))
 	}
 
 	err := h.service.Record(r.Context(), userIDFromContext(r.Context()), points)
@@ -65,5 +90,15 @@ func (h *locationHandlers) partner(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "internal error")
 		return
 	}
-	writeJSON(w, http.StatusOK, pointJSON(p))
+	if p.Paused {
+		writeJSON(w, http.StatusOK, partnerJSON{Paused: true})
+		return
+	}
+	out := partnerJSON{Latitude: p.Point.Latitude, Longitude: p.Point.Longitude, AccuracyM: p.Point.AccuracyM,
+		RecordedAt: &p.Point.RecordedAt, BatteryPct: p.Point.BatteryPct, LastUsedAt: p.Point.LastUsedAt,
+		Address: p.Address, PlaceName: p.PlaceName}
+	if !p.LiveUntil.IsZero() {
+		out.LiveUntil = &p.LiveUntil
+	}
+	writeJSON(w, http.StatusOK, out)
 }

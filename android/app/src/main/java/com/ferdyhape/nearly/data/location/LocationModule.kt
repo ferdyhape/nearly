@@ -17,7 +17,12 @@ object LocationModule {
     @Singleton
     fun provideDatabase(
         @ApplicationContext context: Context,
-    ): NearlyDatabase = Room.databaseBuilder(context, NearlyDatabase::class.java, "nearly.db").build()
+    ): NearlyDatabase =
+        Room
+            .databaseBuilder(context, NearlyDatabase::class.java, "nearly.db")
+            // Queued points are short-lived; dropping them on a schema change is harmless.
+            .fallbackToDestructiveMigration(true)
+            .build()
 
     @Provides
     fun providePendingPointDao(db: NearlyDatabase): PendingPointDao = db.pendingPointDao()
@@ -28,4 +33,7 @@ object LocationModule {
 abstract class LocationBindings {
     @Binds
     abstract fun bindLocationSource(impl: FusedLocationSource): LocationSource
+
+    @Binds
+    abstract fun bindBatteryReader(impl: AndroidBatteryReader): BatteryReader
 }

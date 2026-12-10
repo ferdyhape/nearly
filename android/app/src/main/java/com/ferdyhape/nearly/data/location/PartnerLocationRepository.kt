@@ -1,6 +1,7 @@
 package com.ferdyhape.nearly.data.location
 
 import com.ferdyhape.nearly.data.network.NearlyApi
+import com.ferdyhape.nearly.data.network.PartnerPointResponse
 import java.io.IOException
 import java.time.Instant
 import javax.inject.Inject
@@ -16,12 +17,19 @@ data class PartnerSpot(
     val longitude: Double,
     val accuracyM: Float,
     val recordedAt: Instant,
+    val batteryPct: Int? = null,
+    val address: String = "",
+    val placeName: String = "",
+    val liveUntil: Instant? = null,
 )
 
 sealed interface PartnerLookup {
     data class Found(
         val spot: PartnerSpot,
     ) : PartnerLookup
+
+    /** The partner paused sharing; nothing else is known (PRD 08). */
+    data object Paused : PartnerLookup
 
     /** The partner has not shared a position yet (HTTP 404). */
     data object None : PartnerLookup
@@ -40,15 +48,29 @@ class PartnerLocationRepository
             try {
                 val response = api.getPartnerLocation()
                 val body = response.body()
-                val recordedAt = body?.let { runCatching { Instant.parse(it.recordedAt) }.getOrNull() }
+                val recordedAt = body?.recordedAt?.let { runCatching { Instant.parse(it) }.getOrNull() }
                 when {
                     response.code() == NOT_FOUND -> PartnerLookup.None
-                    body == null || recordedAt == null -> PartnerLookup.Failed
-                    else -> PartnerLookup.Found(PartnerSpot(body.latitude, body.longitude, body.accuracyM, recordedAt))
+                    body == null -> PartnerLookup.Failed
+                    body.paused -> PartnerLookup.Paused
+                    recordedAt == null -> PartnerLookup.Failed
+                    else -> PartnerLookup.Found(body.toSpot(recordedAt))
                 }
             } catch (_: IOException) {
                 PartnerLookup.Failed
             }
+
+        private fun PartnerPointResponse.toSpot(recordedAt: Instant) =
+            PartnerSpot(
+                latitude = latitude,
+                longitude = longitude,
+                accuracyM = accuracyM,
+                recordedAt = recordedAt,
+                batteryPct = batteryPct,
+                address = address,
+                placeName = placeName,
+                liveUntil = liveUntil?.let { runCatching { Instant.parse(it) }.getOrNull() },
+            )
 
         private companion object {
             const val NOT_FOUND = 404
