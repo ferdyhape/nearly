@@ -25,6 +25,12 @@ class ProfileRepository
             return Profile(profile.name, profile.photoVersion)
         }
 
+        /** The partner's name, or null when they have none or it can't load. */
+        suspend fun partnerName(): String? {
+            val name = runCatching { api.getPartner().body()?.name }.getOrNull()
+            return name?.takeIf { it.isNotBlank() }
+        }
+
         suspend fun saveName(name: String) {
             val response = api.setName(SetNameRequest(name))
             if (!response.isSuccessful) throw ProfileException.from(response.code(), forPhoto = false)

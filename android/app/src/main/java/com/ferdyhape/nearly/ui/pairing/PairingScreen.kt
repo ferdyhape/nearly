@@ -14,6 +14,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -28,6 +29,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -36,9 +38,11 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.ferdyhape.nearly.R
 import com.ferdyhape.nearly.ui.components.NearlyNavigationBar
 import com.ferdyhape.nearly.ui.components.NearlyTab
+import com.ferdyhape.nearly.ui.components.ToastHost
 import com.ferdyhape.nearly.ui.history.HistoryPage
 import com.ferdyhape.nearly.ui.location.InitialLocationSend
 import com.ferdyhape.nearly.ui.location.LocationAccess
+import com.ferdyhape.nearly.ui.location.LocationPermission
 import com.ferdyhape.nearly.ui.location.LocationRequiredContent
 import com.ferdyhape.nearly.ui.location.rememberLocationPermission
 import com.ferdyhape.nearly.ui.map.PartnerMapScreen
@@ -46,7 +50,9 @@ import com.ferdyhape.nearly.ui.places.PlacesPage
 import com.ferdyhape.nearly.ui.profile.ProfileMode
 import com.ferdyhape.nearly.ui.profile.ProfileSection
 import com.ferdyhape.nearly.ui.theme.Dimens
+import com.ferdyhape.nearly.ui.theme.Motion
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.time.Instant
 
 private const val LINK_POLL_INTERVAL_MS = 3_000L
@@ -119,40 +125,94 @@ private fun PairingBody(
     var page by rememberSaveable { mutableStateOf(PairedPage.Map) }
     LaunchedEffect(isPaired) { if (!isPaired) page = PairedPage.Map }
 
-    // Location access is required after the name step, before linking or the map.
+    // Location access is required after linking (mockup order), before the map.
     val location = rememberLocationPermission()
-    val needsLocation =
-        (uiState is PairingUiState.NotPaired || isPaired) && location.access != LocationAccess.Always
+    val needsLocation = isPaired && location.access != LocationAccess.Always
     InitialLocationSend(enabled = isPaired && location.access != LocationAccess.None)
+    val inApp = isPaired && !needsLocation
+
+    val celebrating = rememberLinkCelebration(uiState)
 
     // The keyboard inset is applied to the snackbar and the content so neither is covered.
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(snackbarHostState, Modifier.imePadding()) },
-        bottomBar = { PairedTabBar(page, visible = isPaired && !needsLocation, onPage = { page = it }) },
+        snackbarHost = {
+            Column(Modifier.imePadding()) {
+                SnackbarHost(snackbarHostState)
+                ToastHost()
+            }
+        },
+        bottomBar = { PairedTabBar(page, visible = inApp, onPage = { page = it }) },
     ) { innerPadding ->
-        if (isPaired && !needsLocation && page == PairedPage.Map) {
+        if (celebrating) {
+            LinkedCelebration(Modifier.padding(innerPadding))
+        } else if (inApp && page == PairedPage.Places) {
+            BackHandler { page = PairedPage.Map }
+            PlacesPage(Modifier.padding(innerPadding).consumeWindowInsets(innerPadding))
+        } else if (inApp && page == PairedPage.Map) {
             Box(Modifier.fillMaxSize().padding(innerPadding)) {
                 PartnerMapScreen(
                     onOpenConnection = { page = PairedPage.Connection },
                     onOpenProfile = { page = PairedPage.Profile },
                 )
             }
+        } else if (needsLocation || uiState.isOnboarding()) {
+            Box(Modifier.fillMaxSize().padding(innerPadding).consumeWindowInsets(innerPadding)) {
+                OnboardingContent(uiState, viewModel, busy, fieldError, location.takeIf { needsLocation })
+            }
         } else {
             BackHandler(enabled = isPaired && page != PairedPage.Map) { page = PairedPage.Map }
-            ScrollingContent(
-                innerPadding = innerPadding,
-                back = if (isPaired && !needsLocation && page.tab() == null) ({ page = PairedPage.Map }) else null,
-                backLabel = R.string.map_back,
-            ) {
-                if (needsLocation) {
-                    LocationRequiredContent(location)
-                } else {
-                    PageContent(uiState, viewModel, busy, fieldError, page) { page = it }
-                }
+            val show = PageShow(inApp, needsLocation, page)
+            ScrollingPage(innerPadding, show, location, onBack = { page = PairedPage.Map }) {
+                PageContent(uiState, viewModel, busy, fieldError, page) { page = it }
             }
         }
     }
+}
+
+private data class PageShow(
+    val inApp: Boolean,
+    val needsLocation: Boolean,
+    val page: PairedPage,
+)
+
+@Composable
+private fun ScrollingPage(
+    innerPadding: PaddingValues,
+    show: PageShow,
+    location: LocationPermission,
+    onBack: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    ScrollingContent(
+        innerPadding = innerPadding,
+        back = if (show.inApp && show.page.tab() == null) onBack else null,
+        backLabel = R.string.map_back,
+        // Tab pages (Places, History) start at the top; single-purpose pages stay centred.
+        centered = !(show.inApp && show.page.tab() != null),
+    ) {
+        if (show.needsLocation) LocationRequiredContent(location) else content()
+    }
+}
+
+/** True for a short moment when a pairing completes while this screen is open. */
+@Composable
+private fun rememberLinkCelebration(uiState: PairingUiState): Boolean {
+    var celebrating by remember { mutableStateOf(false) }
+    var wasWaiting by remember { mutableStateOf(false) }
+    val notPaired = uiState is PairingUiState.NotPaired
+    val isPaired = uiState is PairingUiState.Paired
+    LaunchedEffect(notPaired, isPaired) {
+        if (notPaired) {
+            wasWaiting = true
+        } else if (isPaired && wasWaiting) {
+            wasWaiting = false
+            celebrating = true
+            delay(Motion.CELEBRATE)
+            celebrating = false
+        }
+    }
+    return celebrating
 }
 
 @Composable
@@ -166,8 +226,6 @@ private fun PageContent(
 ) {
     if (uiState is PairingUiState.Paired && page == PairedPage.Profile) {
         ProfileSection(ProfileMode.Edit, onSaved = { onPage(PairedPage.Map) })
-    } else if (uiState is PairingUiState.Paired && page == PairedPage.Places) {
-        PlacesPage()
     } else if (uiState is PairingUiState.Paired && page == PairedPage.History) {
         HistoryPage()
     } else {
@@ -216,6 +274,7 @@ private fun ScrollingContent(
     innerPadding: PaddingValues,
     back: (() -> Unit)?,
     backLabel: Int,
+    centered: Boolean,
     content: @Composable () -> Unit,
 ) {
     Column(
@@ -226,8 +285,14 @@ private fun ScrollingContent(
                 .consumeWindowInsets(innerPadding)
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(Dimens.ScreenPadding),
-        verticalArrangement = Arrangement.spacedBy(Dimens.GapField, Alignment.CenterVertically),
+                .padding(
+                    start = Dimens.ScreenPadding,
+                    end = Dimens.ScreenPadding,
+                    top = if (centered) Dimens.ScreenPadding else Dimens.PageTop,
+                    bottom = Dimens.ScreenPadding,
+                ),
+        verticalArrangement =
+            Arrangement.spacedBy(Dimens.GapField, if (centered) Alignment.CenterVertically else Alignment.Top),
     ) {
         content()
         back?.let {

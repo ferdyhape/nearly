@@ -1,14 +1,22 @@
 package com.ferdyhape.nearly.ui.map
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -17,22 +25,33 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Navigation
+import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Sensors
+import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import com.ferdyhape.nearly.R
 import com.ferdyhape.nearly.data.location.PartnerSpot
@@ -43,24 +62,28 @@ import com.ferdyhape.nearly.ui.components.InfoNote
 import com.ferdyhape.nearly.ui.components.PersonDot
 import com.ferdyhape.nearly.ui.components.StatusChip
 import com.ferdyhape.nearly.ui.theme.Dimens
-import com.ferdyhape.nearly.ui.theme.nearly
+import com.ferdyhape.nearly.ui.theme.Motion
 import java.time.Duration
 import java.time.Instant
+import kotlin.math.abs
 
-private const val METERS_PER_KM = 1000
 private const val MINUTES_PER_HOUR = 60
 private const val LARGE_FONT_SCALE = 1.3f
 
-/** What the sheet needs to know about my own sharing: paused, the last short note, and a request in flight. */
+/** What the sheet needs to know about my own sharing: paused, a request in flight, and the live clock. */
 internal data class SharingUi(
     val paused: Boolean,
-    val note: Int?,
     val busy: Boolean,
+    val unreachable: Boolean = false,
+    val refreshing: Boolean = false,
+    val refreshFailed: Boolean = false,
+    val liveClock: String? = null,
 )
 
 /** What the sheet's buttons do. */
 internal data class SheetActions(
     val onLive: () -> Unit,
+    val onStopLive: () -> Unit,
     val onResume: () -> Unit,
     val onRefresh: () -> Unit,
 )
@@ -70,7 +93,10 @@ internal data class ChipSpec(
     val kind: ChipKind,
 )
 
-/** The bottom sheet: who, how fresh, how far (the one big number), three facts, one main action. */
+/**
+ * The bottom sheet: who, how fresh, how far (the one big number), three facts, one main action.
+ * Swipe down (or tap the handle) to fold it to just the header; swipe up to open it again.
+ */
 @Composable
 internal fun PartnerSheet(
     state: PartnerMapState.Shown,
@@ -84,45 +110,123 @@ internal fun PartnerSheet(
         state.own?.let { own ->
             spot?.let { distanceMeters(own.latitude, own.longitude, it.latitude, it.longitude) }
         }
+    val name = state.partnerName.ifBlank { stringResource(R.string.map_partner_label) }
+    var folded by rememberSaveable { mutableStateOf(false) }
+    val dragThreshold = with(LocalDensity.current) { Dimens.DragThreshold.toPx() }
     Surface(
         shape = RoundedCornerShape(topStart = Dimens.RadiusLarge, topEnd = Dimens.RadiusLarge),
         color = MaterialTheme.colorScheme.surface,
         shadowElevation = Dimens.ElevationFloating,
-        modifier = Modifier.fillMaxWidth(),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .pointerInput(Unit) {
+                    var total = 0f
+                    detectVerticalDragGestures(
+                        onDragStart = { total = 0f },
+                        onDragEnd = {
+                            if (abs(total) > dragThreshold) folded = total > 0
+                        },
+                        onVerticalDrag = { _, delta -> total += delta },
+                    )
+                },
     ) {
         Column(
             modifier =
                 Modifier.padding(
                     start = Dimens.ScreenPadding,
                     end = Dimens.ScreenPadding,
-                    top = Dimens.GapTight,
                     bottom = Dimens.ScreenPadding,
                 ),
             verticalArrangement = Arrangement.spacedBy(Dimens.GapField),
         ) {
-            GrabHandle(Modifier.align(Alignment.CenterHorizontally))
-            SheetHeader(spot, minutes, state.partnerPaused, now)
-            if (spot != null && minutes != null) {
-                DistanceReadout(distance)
-                FactsRow(spot)
-            } else {
-                InfoNote(
-                    text = stringResource(if (state.partnerPaused) R.string.map_partner_paused else R.string.map_empty),
-                    warn = state.partnerPaused,
-                )
+            GrabHandle(
+                Modifier.align(Alignment.CenterHorizontally),
+                folded = folded,
+                onToggle = { folded = !folded },
+            )
+            if (spot != null || state.partnerPaused) {
+                SheetHeader(spot, minutes, state.partnerPaused, sharing.paused, now, name)
             }
-            SheetActionsRow(spot, sharing, actions)
+            AnimatedVisibility(
+                visible = !folded,
+                enter = expandVertically(tween(Motion.BASE, easing = Motion.EaseOut), expandFrom = Alignment.Bottom),
+                exit = shrinkVertically(tween(Motion.BASE, easing = Motion.EaseOut), shrinkTowards = Alignment.Bottom),
+            ) {
+                SheetBody(state, spot, minutes, distance, sharing, actions, name)
+            }
         }
     }
 }
 
 @Composable
-private fun GrabHandle(modifier: Modifier) {
+private fun SheetBody(
+    state: PartnerMapState.Shown,
+    spot: PartnerSpot?,
+    minutes: Long?,
+    distance: Double?,
+    sharing: SharingUi,
+    actions: SheetActions,
+    name: String,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(Dimens.GapField)) {
+        if (spot != null && minutes != null) {
+            val stale = minutes >= STALE_AFTER_MINUTES
+            DistanceReadout(distance, dim = sharing.paused || stale, stale = stale)
+            FactsRow(spot, stale)
+            LastUsedLine(spot)
+            if (sharing.refreshFailed) InfoNote(text = stringResource(R.string.map_load_failed), warn = true)
+            if (sharing.unreachable && !state.partnerPaused) {
+                val age = ageWord(minutes)
+                IconNote(stringResource(R.string.map_unreachable, name, age), Icons.Default.WifiOff, warn = true)
+            }
+        } else if (state.partnerPaused) {
+            IconNote(stringResource(R.string.map_partner_paused_note), Icons.Default.Pause, warn = true)
+        } else {
+            NoPositionPanel(name)
+        }
+        SheetActionsRow(spot, sharing, actions, name)
+        if (sharing.paused) {
+            Text(
+                text = stringResource(R.string.map_resume_first),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
+}
+
+@Composable
+private fun ageWord(minutes: Long): String =
+    when {
+        minutes < 1 -> stringResource(R.string.map_age_just_now)
+        minutes < MINUTES_PER_HOUR -> stringResource(R.string.map_age_minutes, minutes.toInt())
+        else -> stringResource(R.string.map_age_hours, (minutes / MINUTES_PER_HOUR).toInt())
+    }
+
+@Composable
+private fun GrabHandle(
+    modifier: Modifier,
+    folded: Boolean,
+    onToggle: () -> Unit,
+) {
+    val label = stringResource(if (folded) R.string.map_sheet_open else R.string.map_sheet_fold)
+    // A slim tap strip around the thin bar; swiping anywhere on the sheet does the same.
     Box(
         modifier
-            .size(width = Dimens.GrabWidth, height = Dimens.GrabHeight)
-            .background(MaterialTheme.colorScheme.outlineVariant, CircleShape),
-    )
+            .height(Dimens.GrabArea)
+            .width(Dimens.GrabWidth * 2)
+            .clickable(onClickLabel = label, role = Role.Button, onClick = onToggle),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            Modifier
+                .size(width = Dimens.GrabWidth, height = Dimens.GrabHeight)
+                .background(MaterialTheme.colorScheme.outlineVariant, CircleShape),
+        )
+    }
 }
 
 @Composable
@@ -130,17 +234,33 @@ private fun SheetHeader(
     spot: PartnerSpot?,
     minutes: Long?,
     partnerPaused: Boolean,
+    iPaused: Boolean,
     now: Instant,
+    label: String,
 ) {
-    val label = stringResource(R.string.map_partner_label)
     val chip = partnerChip(spot, minutes, partnerPaused, now)
+    val stale = minutes != null && minutes >= STALE_AFTER_MINUTES
+    val dim = partnerPaused || stale || iPaused
+    val caption =
+        when {
+            partnerPaused -> stringResource(R.string.map_sharing_paused)
+            stale && minutes != null ->
+                stringResource(R.string.map_old_position) + " \u00B7 " + updatedText(minutes)
+            minutes != null -> updatedText(minutes)
+            else -> null
+        }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.GapField)) {
-        PersonDot(initial = label.take(1).uppercase(), size = Dimens.Avatar48, partner = true)
+        PersonDot(
+            initial = label.take(1).uppercase(),
+            size = Dimens.Avatar48,
+            partner = true,
+            modifier = Modifier.alpha(if (dim) Dimens.OpacityDim else 1f),
+        )
         Column(modifier = Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (minutes != null) {
+            if (caption != null) {
                 Text(
-                    text = updatedText(minutes),
+                    text = caption,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -162,40 +282,18 @@ private fun partnerChip(
     when {
         partnerPaused -> ChipSpec(stringResource(R.string.paused_label), ChipKind.Warn)
         spot == null || minutes == null -> null
-        minutes >= STALE_AFTER_MINUTES -> ChipSpec(stringResource(R.string.map_old_position), ChipKind.Error)
+        minutes >= STALE_AFTER_MINUTES -> ChipSpec(stringResource(R.string.map_stale), ChipKind.Error)
         else -> movementLabel(spot, now)?.let { ChipSpec(it, if (spot.moving) ChipKind.Ok else ChipKind.Neutral) }
     }
-
-/** The one number the screen is about, then what it means. */
-@Composable
-private fun DistanceReadout(distance: Double?) {
-    Row(horizontalArrangement = Arrangement.spacedBy(Dimens.GapTight)) {
-        Text(
-            text = distance?.let { formatDistanceValue(it) } ?: stringResource(R.string.map_distance_unknown),
-            style = MaterialTheme.typography.displaySmall,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.alignByBaseline().weight(1f, fill = false),
-        )
-        if (distance != null) {
-            Text(
-                text = stringResource(R.string.map_from_you),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.alignByBaseline(),
-            )
-        }
-    }
-}
 
 @Composable
 private fun SheetActionsRow(
     spot: PartnerSpot?,
     sharing: SharingUi,
     actions: SheetActions,
+    label: String,
 ) {
     val context = LocalContext.current
-    val label = stringResource(R.string.map_partner_label)
     val largeText = LocalDensity.current.fontScale > LARGE_FONT_SCALE
     val icons: @Composable () -> Unit = {
         if (spot != null) {
@@ -206,8 +304,16 @@ private fun SheetActionsRow(
                 Icon(Icons.Default.Navigation, contentDescription = stringResource(R.string.map_open_in_maps))
             }
         }
-        FilledTonalIconButton(onClick = actions.onRefresh, modifier = Modifier.size(Dimens.MinTouch)) {
-            Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.map_refresh))
+        FilledTonalIconButton(
+            onClick = actions.onRefresh,
+            enabled = !sharing.refreshing,
+            modifier = Modifier.size(Dimens.MinTouch),
+        ) {
+            if (sharing.refreshing) {
+                CircularProgressIndicator(Modifier.size(Dimens.Icon20), strokeWidth = Dimens.SpinnerStroke)
+            } else {
+                Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.map_refresh))
+            }
         }
     }
     // With a large system font the main button gets the full width and the icon buttons drop below it.
@@ -234,22 +340,35 @@ private fun PrimaryAction(
     actions: SheetActions,
     modifier: Modifier,
 ) {
-    Button(
-        onClick = if (sharing.paused) actions.onResume else actions.onLive,
-        enabled = !sharing.busy,
-        contentPadding = PaddingValues(horizontal = Dimens.Space12),
-        modifier = modifier.heightIn(min = Dimens.MinTouch),
-    ) {
-        Icon(
-            if (sharing.paused) Icons.Default.PlayArrow else Icons.Default.Sensors,
-            contentDescription = null,
-            modifier = Modifier.size(Dimens.Icon20),
-        )
+    val label =
+        when {
+            sharing.paused -> stringResource(R.string.pause_resume)
+            sharing.liveClock != null -> stringResource(R.string.map_live_running, sharing.liveClock)
+            else -> stringResource(R.string.live_action)
+        }
+    val icon = if (sharing.paused) Icons.Default.PlayArrow else Icons.Default.Sensors
+    val content: @Composable RowScope.() -> Unit = {
+        Icon(icon, contentDescription = null, modifier = Modifier.size(Dimens.Icon20))
         Spacer(Modifier.width(Dimens.GapTight))
-        Text(
-            stringResource(if (sharing.paused) R.string.pause_resume else R.string.live_action),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+        Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+    val buttonModifier = modifier.heightIn(min = Dimens.MinTouch)
+    val padding = PaddingValues(horizontal = Dimens.Space12)
+    if (!sharing.paused && sharing.liveClock != null) {
+        FilledTonalButton(
+            onClick = actions.onStopLive,
+            enabled = !sharing.busy,
+            contentPadding = padding,
+            modifier = buttonModifier,
+            content = content,
+        )
+    } else {
+        Button(
+            onClick = if (sharing.paused) actions.onResume else actions.onLive,
+            enabled = !sharing.busy,
+            contentPadding = padding,
+            modifier = buttonModifier,
+            content = content,
         )
     }
 }
@@ -260,14 +379,4 @@ internal fun updatedText(minutes: Long): String =
         minutes < 1 -> stringResource(R.string.map_updated_just_now)
         minutes < MINUTES_PER_HOUR -> stringResource(R.string.map_updated_minutes, minutes.toInt())
         else -> stringResource(R.string.map_updated_hours, (minutes / MINUTES_PER_HOUR).toInt())
-    }
-
-/** "2.4 km" or "850 m", without the words around it. */
-@Composable
-internal fun formatDistanceValue(meters: Double): String =
-    if (meters < METERS_PER_KM) {
-        stringResource(R.string.map_distance_value_m, meters.toInt())
-    } else {
-        val locale = LocalConfiguration.current.locales[0]
-        stringResource(R.string.map_distance_value_km, String.format(locale, "%.1f", meters / METERS_PER_KM))
     }

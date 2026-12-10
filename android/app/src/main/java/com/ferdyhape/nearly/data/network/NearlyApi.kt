@@ -93,6 +93,7 @@ data class PartnerPointResponse(
     @SerialName("accuracy_m") val accuracyM: Float = 0f,
     @SerialName("recorded_at") val recordedAt: String? = null,
     @SerialName("battery_pct") val batteryPct: Int? = null,
+    @SerialName("last_used_at") val lastUsedAt: String? = null,
     val address: String = "",
     @SerialName("place_name") val placeName: String = "",
     @SerialName("live_until") val liveUntil: String? = null,
@@ -107,6 +108,7 @@ data class PointRequest(
     @SerialName("accuracy_m") val accuracyM: Float,
     @SerialName("recorded_at") val recordedAt: String,
     @SerialName("battery_pct") val batteryPct: Int? = null,
+    @SerialName("last_used_at") val lastUsedAt: String? = null,
 )
 
 @Serializable

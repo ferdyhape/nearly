@@ -19,7 +19,10 @@ data class NearlyColors(
     val self: Color,
     val onSelf: Color,
     val controlBorder: Color,
+    val scrim: Color,
 )
+
+private const val SCRIM_ALPHA = 0.5f
 
 val LightNearlyColors =
     NearlyColors(
@@ -30,6 +33,7 @@ val LightNearlyColors =
         self = Sky40,
         onSelf = Color.White,
         controlBorder = PlumOutlineStrong,
+        scrim = Aubergine.copy(alpha = SCRIM_ALPHA),
     )
 
 val DarkNearlyColors =
@@ -41,6 +45,7 @@ val DarkNearlyColors =
         self = Sky80,
         onSelf = Sky10,
         controlBorder = AubergineOutline,
+        scrim = Aubergine.copy(alpha = SCRIM_ALPHA),
     )
 
 val LocalNearlyColors = staticCompositionLocalOf { LightNearlyColors }

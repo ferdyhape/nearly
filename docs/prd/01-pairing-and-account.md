@@ -54,3 +54,5 @@ None — answered by the owner (resolved 2026-12-09). Including: after unlink, e
 ## Assumptions and gaps
 
 - The pair is exactly two people (resolved 2026-12-09, Decision #35).
+
+- 2026-12-10 (mockup 3.2 alignment): onboarding has a name step; the notification permission is asked through an in-app dialog before the system prompt; the app language can be set per app from Profile (system default, English, Indonesian) with no backend or database change. See revision-log.

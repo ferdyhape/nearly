@@ -22,7 +22,6 @@
     <string name="pairing_link_title">Link with your partner</string>
     <string name="pairing_link_create_code">Create a code for my partner</string>
     <string name="pairing_link_your_code">Your code</string>
-    <string name="pairing_link_share_hint">Share it with your partner, who enters it below.</string>
     <string name="pairing_link_expires_in">Valid for %1$s more</string>
     <string name="pairing_link_expired">This code has expired.</string>
     <string name="pairing_link_new_code">Create a new code</string>
@@ -41,6 +40,15 @@
     <string name="pairing_error_server">Something went wrong on the server. Try again in a moment.</string>
     <string name="pairing_error_network">Couldn\'t reach the server. Check your connection and try again.</string>
     <string name="pairing_or">or</string>
+    <string name="pairing_unauth_body">Restore your account with the recovery key you saved, or start a new one.</string>
+    <string name="pairing_restore_action">Restore</string>
+    <string name="toast_account_restored">Account restored</string>
+    <string name="notifperm_title">Allow Nearly to send you notifications?</string>
+    <string name="notifperm_body">You get a note when your partner arrives or leaves a place, or when their battery is low.</string>
+    <string name="notifperm_allow">Allow</string>
+    <string name="notifperm_deny">Don\'t allow</string>
+    <string name="toast_notifications_on">Notifications are on</string>
+    <string name="toast_notifications_off">Notifications are off</string>
     <string name="location_none_body">To show where you are to your partner, Nearly needs access to your location.</string>
     <string name="location_none_action">Allow location</string>
     <string name="location_required_title">Share where you are</string>
@@ -60,7 +68,12 @@
     <string name="map_updated_just_now">Updated just now</string>
     <string name="map_updated_minutes">Updated %1$d min ago</string>
     <string name="map_updated_hours">Updated %1$d h ago</string>
+    <string name="map_used_just_now">Phone used just now</string>
+    <string name="map_used_minutes">Phone last used %1$d min ago</string>
+    <string name="map_used_hours">Phone last used %1$d h ago</string>
     <string name="map_old_position">Old position</string>
+    <string name="map_sheet_open">Open details</string>
+    <string name="map_sheet_fold">Fold details</string>
     <string name="map_partner_label">Partner</string>
     <string name="map_open_in_maps">Open in Maps</string>
     <string name="map_focus_me">Show me</string>
@@ -81,6 +94,10 @@
     <string name="profile_remove_photo">Remove photo</string>
     <string name="profile_continue">Continue</string>
     <string name="profile_save">Save</string>
+    <string name="language_title">Language</string>
+    <string name="language_system">System default</string>
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_indonesian" translatable="false">Bahasa Indonesia</string>
     <string name="profile_photo_description">Photo of %1$s</string>
     <string name="profile_error_name">Enter a name of 1 to 30 characters.</string>
     <string name="profile_error_photo">That photo couldn\'t be used. Try a different one.</string>
@@ -93,11 +110,13 @@
     <string name="live_channel">Live sharing</string>
     <string name="live_sharing">Sharing your exact position for a few minutes.</string>
     <string name="live_action">Ask for live position</string>
-    <string name="live_started">Live request sent. It lasts 5 minutes.</string>
-    <string name="live_already">A live session is already running.</string>
-    <string name="live_partner_paused">Your partner has paused sharing.</string>
-    <string name="live_self_paused">You paused sharing. Resume first.</string>
-    <string name="live_failed">Couldn\'t send the request. Try again.</string>
+    <string name="live_started">Request sent</string>
+    <string name="live_already">Already live</string>
+    <string name="live_stopped">Live stopped</string>
+    <string name="live_stop_failed">Couldn\'t stop live</string>
+    <string name="live_partner_paused">Partner paused sharing</string>
+    <string name="live_self_paused">Resume sharing first</string>
+    <string name="live_failed">Couldn\'t send request</string>
     <string name="pause_action">Pause sharing</string>
     <string name="pause_resume">Resume</string>
     <string name="pause_title">Pause sharing</string>
@@ -107,7 +126,7 @@
     <string name="pause_tomorrow">Until tomorrow morning</string>
     <string name="pause_manual">Until I resume</string>
     <string name="pause_banner">You paused sharing.</string>
-    <string name="pause_failed">Couldn\'t change this. Try again.</string>
+    <string name="pause_failed">Couldn\'t change this</string>
     <string name="map_partner_paused">Your partner paused sharing.</string>
     <string name="map_battery">Battery %1$d%%</string>
     <string name="map_span_minutes">%1$d min</string>
@@ -123,6 +142,10 @@
     <string name="history_range_24h">24 hours</string>
     <string name="history_range_7d">7 days</string>
     <string name="history_range_30d">30 days</string>
+    <string name="history_today">Today</string>
+    <string name="history_today_empty">No stays at your saved places yet today.</string>
+    <string name="history_visit_span">%1$s – %2$s</string>
+    <string name="history_visit_since">Since %1$s</string>
     <string name="history_empty">No points in this period.</string>
     <string name="history_load_failed">Couldn\'t load the trail. Your partner may have paused sharing.</string>
     <plurals name="history_summary">
@@ -146,7 +169,14 @@
     <string name="history_delete_title">Delete your history?</string>
     <string name="history_delete_body">Every point you shared is removed for both of you. This can\'t be undone.</string>
     <string name="history_deleted">Your history was deleted.</string>
-    <string name="history_failed">Couldn\'t change this. Try again.</string>
+    <string name="toast_paused">Sharing paused</string>
+    <string name="toast_resumed">Sharing resumed</string>
+    <string name="toast_saved">Saved</string>
+    <string name="toast_place_deleted">Place deleted</string>
+    <string name="toast_photo_updated">Photo updated</string>
+    <string name="toast_photo_removed">Photo removed</string>
+    <string name="toast_retention">History kept for %d days</string>
+    <string name="history_failed">Couldn\'t change this</string>
     <string name="places_title">Places</string>
     <string name="places_subtitle">You both get a note when the other arrives or leaves.</string>
     <string name="places_add">Add where I am</string>
@@ -162,7 +192,7 @@
     <string name="places_delete_title">Delete %1$s?</string>
     <string name="places_delete_body">Both of you stop getting arrive and leave notes for it.</string>
     <string name="places_load_failed">Couldn\'t load places.</string>
-    <string name="places_failed">Couldn\'t save. Check your connection and try again.</string>
+    <string name="places_failed">Couldn\'t save</string>
     <string name="places_no_location">Couldn\'t find where you are. Try again in a moment.</string>
 
     <string name="nav_map">Map</string>
@@ -182,6 +212,16 @@
     <string name="places_item_area">Area around it: %1$d m</string>
     <string name="places_empty_title">No places yet</string>
     <string name="places_empty_body">Add where you are now, like Home or Work, and you both get a note when the other arrives or leaves.</string>
+    <string name="places_type_label">What kind of place?</string>
+    <string name="places_type_home">Home</string>
+    <string name="places_type_work">Work</string>
+    <string name="places_type_cafe">Café</string>
+    <string name="places_type_other">Other</string>
+    <string name="toast_backup_saved">Backup saved as GPX</string>
+    <string name="toast_history_deleted">History deleted</string>
+    <string name="location_not_allowed">Not allowed</string>
+    <string name="history_load_failed_title">Couldn\'t load the trail.</string>
+    <string name="history_load_failed_body">Your partner may have paused sharing.</string>
     <string name="history_manage">Manage history</string>
 
     <string name="location_title">Location</string>
@@ -193,5 +233,22 @@
     <string name="onboarding_step">Step %1$d of %2$d</string>
     <string name="pairing_link_subtitle">Share your code, or enter theirs.</string>
     <string name="pairing_not_linked_description">You and your partner are not linked yet</string>
+    <string name="map_unreachable">Couldn\'t reach %1$s\'s phone. Showing the last known position from %2$s.</string>
+    <string name="map_age_just_now">just now</string>
+    <string name="map_age_minutes">%1$d min ago</string>
+    <string name="map_age_hours">%1$d h ago</string>
+    <string name="map_stale">Stale</string>
+    <string name="map_last_known">last known</string>
+    <string name="map_sharing_paused">Sharing is paused</string>
+    <string name="map_partner_paused_note">Your partner paused sharing. Nothing else is shown until it resumes.</string>
+    <string name="map_empty_body">It shows up here as soon as %1$s\'s phone sends the first position.</string>
+    <string name="map_load_failed_body">Check your connection, then try again.</string>
+    <string name="map_card_place">At marked place: %1$s</string>
+    <string name="map_close">Close</string>
+    <string name="map_live_running">Live %1$s · Stop</string>
+    <string name="map_resume_first">You paused sharing. Resume first to ask for live position.</string>
+    <string name="pause_pill_until">Paused until %1$s</string>
+    <string name="pause_pill_manual">Paused until I resume</string>
+    <string name="pairing_linked_now">You\'re linked with your partner.</string>
 </resources>
 

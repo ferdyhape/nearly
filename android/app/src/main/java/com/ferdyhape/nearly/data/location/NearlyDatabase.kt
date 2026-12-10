@@ -17,6 +17,7 @@ data class PendingPoint(
     val accuracyM: Float,
     val recordedAtMillis: Long,
     val batteryPct: Int? = null,
+    val lastUsedAtMillis: Long? = null,
 )
 
 @Dao
@@ -34,7 +35,7 @@ interface PendingPointDao {
     suspend fun clear()
 }
 
-@Database(entities = [PendingPoint::class], version = 2, exportSchema = false)
+@Database(entities = [PendingPoint::class], version = 3, exportSchema = false)
 abstract class NearlyDatabase : RoomDatabase() {
     abstract fun pendingPointDao(): PendingPointDao
 }

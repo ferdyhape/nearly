@@ -27,7 +27,7 @@ As a partner, I want to see my partner's location on a map, so that I know rough
 **US3 — A map that is clear at a glance** (resolved 2026-12-10, Decisions #51 and #52)
 As a partner, I want the map to be the main screen and show who is where, so that I understand it without reading.
 
-- [ ] Before linking or the map, a forced full page asks for location access in two steps: while using the app, then all the time. Both are required (owner, 2026-12-10).
+- [ ] After linking and before the map, a forced full page asks for location access in two steps: while using the app, then all the time. Both are required (owner, 2026-12-10; order changed to follow mockup 3.2: key, name, link, location 1, location 2).
 - [ ] After linking, the app opens a full-screen map with one bottom panel; account and permission details are on a separate Connection page.
 - [ ] Layout (redesign, 2026-12-10, Decision #54): the map is one of three bottom tabs (Map, Places, History); Profile and Connection are round buttons on the map's top bar; pausing is a "Sharing on" pill; the bottom panel carries the one filled button, "Ask for live position".
 - [ ] Each person is shown by their photo, or initials in a coloured circle, with their name.
@@ -66,3 +66,5 @@ None — answered by the owner (resolved 2026-12-09).
 ## Assumptions and gaps
 
 - None.
+
+- 2026-12-10 (mockup 3.2 alignment): the map has a single focus button instead of separate target buttons; the full address is shown in the partner sheet. See revision-log.

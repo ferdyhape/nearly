@@ -35,11 +35,20 @@ interface ControlsApi {
     @POST("live")
     suspend fun requestLive(): Response<LiveResponse>
 
+    @DELETE("live")
+    suspend fun stopLive(): Response<Unit>
+
     @GET("locations/history")
     suspend fun history(
         @Query("who") who: String,
         @Query("hours") hours: Int,
     ): Response<HistoryResponse>
+
+    @GET("locations/timeline")
+    suspend fun timeline(
+        @Query("who") who: String,
+        @Query("hours") hours: Int,
+    ): Response<TimelineResponse>
 
     @DELETE("locations/me")
     suspend fun deleteMyData(): Response<Unit>
@@ -86,6 +95,19 @@ data class PauseRequest(
 data class LiveResponse(
     val started: Boolean = false,
     @SerialName("live_until") val liveUntil: String? = null,
+)
+
+@Serializable
+data class VisitResponse(
+    val place: String = "",
+    val from: String? = null,
+    val to: String? = null,
+    val ongoing: Boolean = false,
+)
+
+@Serializable
+data class TimelineResponse(
+    val visits: List<VisitResponse> = emptyList(),
 )
 
 @Serializable

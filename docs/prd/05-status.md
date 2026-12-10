@@ -33,6 +33,7 @@ As a partner, I want to see whether my partner is moving or stationary and for h
 As a partner, I want to see when my partner's phone was last used, so that I can tell if they are asleep or active.
 
 - [ ] The last time the phone was used is visible; "used" means the phone was unlocked (resolved 2026-12-09, Decision #27).
+- [ ] The unlock time is recorded on the phone from the unlock broadcast (no polling) and sent only together with a location point while sharing is active (resolved 2026-12-10).
 
 ## 3. Functional Requirements
 

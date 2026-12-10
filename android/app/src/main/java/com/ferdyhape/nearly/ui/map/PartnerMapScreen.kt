@@ -8,13 +8,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -36,11 +34,12 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.ferdyhape.nearly.BuildConfig
 import com.ferdyhape.nearly.R
+import com.ferdyhape.nearly.data.controls.MyControls
 import com.ferdyhape.nearly.data.location.STALE_AFTER_MINUTES
 import com.ferdyhape.nearly.data.location.distanceMeters
+import com.ferdyhape.nearly.ui.pairing.NotificationPermissionRequest
 import com.ferdyhape.nearly.ui.theme.Dimens
 import com.ferdyhape.nearly.ui.theme.Motion
-import com.ferdyhape.nearly.ui.theme.nearly
 import kotlinx.coroutines.delay
 import java.time.Duration
 import java.time.Instant
@@ -64,77 +63,140 @@ fun PartnerMapScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val mine by controlsViewModel.mine.collectAsState()
-    val note by controlsViewModel.message.collectAsState()
-    val busy by controlsViewModel.busy.collectAsState()
+    val sharingClock = sharingBannerClock(mine)
     var pausing by remember { mutableStateOf(false) }
+    var picked by remember { mutableStateOf<FocusTarget?>(null) }
+    val focusState = remember { FocusHolder() }
     val paused = mine?.paused == true
     NotificationPermissionRequest()
     var now by remember { mutableStateOf(Instant.now()) }
-    RefreshEffects(onRefresh = {
+    val refreshMap = {
         viewModel.refresh()
-        controlsViewModel.refresh()
         now = Instant.now()
+    }
+    RefreshEffects(onRefresh = {
+        refreshMap()
+        controlsViewModel.refresh()
     })
+    val actions =
+        SheetActions(controlsViewModel::requestLive, controlsViewModel::stopLive, controlsViewModel::resume, refreshMap)
 
     Box(modifier = Modifier.fillMaxSize()) {
         when (val current = state) {
-            PartnerMapState.Loading -> CenterMessage(stringResource(R.string.pairing_loading))
-            PartnerMapState.Empty -> CenterMessage(stringResource(R.string.map_empty))
-            PartnerMapState.Failed ->
-                CenterMessage(stringResource(R.string.map_load_failed), onRetry = viewModel::refresh)
             is PartnerMapState.Shown ->
                 ShownMap(
                     state = current,
                     now = now,
-                    sharing = SharingUi(paused, note, busy),
-                    actions =
-                        SheetActions(
-                            onLive = controlsViewModel::requestLive,
-                            onResume = controlsViewModel::resume,
-                            onRefresh = {
-                                viewModel.refresh()
-                                now = Instant.now()
-                            },
-                        ),
+                    sharing = sharingUi(current, viewModel, controlsViewModel),
+                    onPick = { picked = it },
+                    actions = actions,
+                    focusState = focusState,
                 )
+            else -> UnshownState(current, onRetry = viewModel::refresh)
         }
-        TopBar(
-            paused = paused,
-            onPill = { if (paused) controlsViewModel.resume() else pausing = true },
-            onProfile = onOpenProfile,
-            onConnection = onOpenConnection,
-            modifier = Modifier.align(Alignment.TopCenter),
-        )
-        if (pausing) {
-            PauseSheet(
-                onPick = {
-                    pausing = false
-                    controlsViewModel.pause(it)
-                },
-                onDismiss = { pausing = false },
+        Column(Modifier.align(Alignment.TopCenter)) {
+            TopBar(
+                paused = paused,
+                pausedUntil = mine?.pausedUntil,
+                onPill = { if (paused) controlsViewModel.resume() else pausing = true },
+                onProfile = onOpenProfile,
+                onConnection = onOpenConnection,
             )
+            BannerStack(paused, sharingClock) {
+                val shown = state as? PartnerMapState.Shown
+                val target = picked
+                if (shown != null && target != null) PickedCard(target, shown, now, onClose = { picked = null })
+            }
         }
+        PauseHost(
+            show = pausing,
+            onPick = {
+                pausing = false
+                controlsViewModel.pause(it)
+            },
+            onDismiss = { pausing = false },
+        )
     }
 }
+
+/** Countdown of the window in which my own exact position is shared; null when none or expired. */
+@Composable
+private fun sharingBannerClock(mine: MyControls?): String? = rememberLiveClock(mine?.liveUntil)?.takeIf { it != "0:00" }
+
+@Composable
+private fun PauseHost(
+    show: Boolean,
+    onPick: (Int) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    if (show) PauseSheet(onPick = onPick, onDismiss = onDismiss)
+}
+
+@Composable
+private fun sharingUi(
+    current: PartnerMapState.Shown,
+    viewModel: PartnerMapViewModel,
+    controlsViewModel: MapControlsViewModel,
+): SharingUi {
+    val mine by controlsViewModel.mine.collectAsState()
+    val busy by controlsViewModel.busy.collectAsState()
+    val liveEndedFrom by controlsViewModel.liveEndedFrom.collectAsState()
+    val refreshing by viewModel.refreshing.collectAsState()
+    val refreshFailed by viewModel.refreshFailed.collectAsState()
+    return SharingUi(
+        paused = mine?.paused == true,
+        busy = busy,
+        unreachable = isUnreachable(current, liveEndedFrom),
+        refreshing = refreshing,
+        refreshFailed = refreshFailed,
+        liveClock = rememberLiveClock(controlsViewModel.liveUntil.collectAsState().value),
+    )
+}
+
+/** A live session ended and no position newer than its start ever arrived. */
+private fun isUnreachable(
+    state: PartnerMapState.Shown,
+    endedFrom: Instant?,
+): Boolean = endedFrom != null && state.spot?.recordedAt?.isBefore(endedFrom) != false
 
 @Composable
 private fun TopBar(
     paused: Boolean,
+    pausedUntil: Instant?,
     onPill: () -> Unit,
     onProfile: () -> Unit,
     onConnection: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier.fillMaxWidth().padding(Dimens.GapField),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens.GapField, vertical = Dimens.GapTight),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        SharingPill(paused = paused, onClick = onPill)
+        SharingPill(paused = paused, pausedUntil = pausedUntil, onClick = onPill)
         Row(horizontalArrangement = Arrangement.spacedBy(Dimens.GapTight)) {
             RoundButton(Icons.Default.Person, R.string.map_profile, onProfile)
             RoundButton(Icons.Default.Favorite, R.string.map_connection, onConnection)
         }
+    }
+}
+
+/** Banners and the tapped-pin card under the top bar, in the mockup's order; they ease in and out. */
+@Composable
+private fun BannerStack(
+    paused: Boolean,
+    liveClock: String?,
+    card: @Composable () -> Unit,
+) {
+    Column(
+        modifier =
+            Modifier
+                .padding(horizontal = Dimens.GapField)
+                .animateContentSize(tween(Motion.BASE, easing = Motion.EaseOut)),
+        verticalArrangement = Arrangement.spacedBy(Dimens.GapTight),
+    ) {
+        SharingBanner(paused)
+        liveClock?.let { TrackBanner(it) }
+        card()
     }
 }
 
@@ -143,20 +205,18 @@ private fun ShownMap(
     state: PartnerMapState.Shown,
     now: Instant,
     sharing: SharingUi,
+    onPick: (FocusTarget?) -> Unit,
     actions: SheetActions,
+    focusState: FocusHolder,
 ) {
-    var focus by remember { mutableStateOf<MapFocus?>(null) }
-    var picked by remember { mutableStateOf<FocusTarget?>(null) }
     val spot = state.spot
     val distance =
         state.own?.let { own ->
             spot?.let { distanceMeters(own.latitude, own.longitude, it.latitude, it.longitude) }
         }
     val distanceLabel = distance?.let { formatDistance(it) }
-
-    fun focusOn(target: FocusTarget) {
-        focus = MapFocus(target, (focus?.nonce ?: 0) + 1)
-    }
+    val stale =
+        spot != null && Duration.between(spot.recordedAt, now).toMinutes() >= STALE_AFTER_MINUTES
     Box(modifier = Modifier.fillMaxSize()) {
         if (BuildConfig.MAP_KEY.isBlank()) {
             CenterMessage(stringResource(R.string.map_key_missing))
@@ -164,66 +224,51 @@ private fun ShownMap(
             PartnerMapView(
                 state = state,
                 distanceLabel = distanceLabel,
-                focus = focus,
+                live = sharing.liveClock != null,
+                dim = state.partnerPaused || stale || sharing.paused,
+                focus = focusState.focus,
                 onPick = { hit ->
-                    picked = hit
-                    hit?.let(::focusOn)
+                    onPick(hit)
+                    hit?.let(focusState::focusOn)
                 },
                 modifier = Modifier.fillMaxSize(),
             )
         }
         Column(
-            modifier =
-                Modifier
-                    .align(Alignment.BottomCenter)
-                    .animateContentSize(tween(Motion.BASE, easing = Motion.EaseOut)),
+            modifier = Modifier.align(Alignment.BottomCenter),
             verticalArrangement = Arrangement.spacedBy(Dimens.GapTight),
         ) {
             Box(Modifier.fillMaxWidth().padding(horizontal = Dimens.GapField), contentAlignment = Alignment.CenterEnd) {
-                FocusButtons(onFocus = ::focusOn)
-            }
-            Column(
-                modifier = Modifier.padding(horizontal = Dimens.GapField),
-                verticalArrangement = Arrangement.spacedBy(Dimens.GapTight),
-            ) {
-                SharingBanner(sharing.paused, sharing.note)
-                picked?.let { PickedCard(it, state, now) }
+                FocusButton(
+                    next = focusState.next,
+                    onFocus = {
+                        onPick(null)
+                        focusState.focusOn(it)
+                    },
+                )
             }
             PartnerSheet(state = state, now = now, sharing = sharing, actions = actions)
         }
     }
 }
 
-@Composable
-private fun PickedCard(
-    target: FocusTarget,
-    state: PartnerMapState.Shown,
-    now: Instant,
-) {
-    val spot = state.spot
-    val own = state.own
-    if (target == FocusTarget.Partner && spot != null) {
-        val minutes = Duration.between(spot.recordedAt, now).toMinutes().coerceAtLeast(0)
-        DetailCard(
-            title = stringResource(R.string.map_partner_label),
-            lines =
-                listOf(
-                    stringResource(R.string.map_card_accuracy, spot.accuracyM.toInt()),
-                    ageText(minutes),
-                ),
-        )
-    } else if (target == FocusTarget.Me && own != null) {
-        DetailCard(
-            title = stringResource(R.string.map_card_you),
-            lines = listOf(stringResource(R.string.map_card_accuracy, own.accuracyM.toInt())),
-        )
+/** The camera target the map should move to; [nonce] makes asking for the same target again count. */
+internal class FocusHolder {
+    var focus by mutableStateOf<MapFocus?>(null)
+
+    /** The target the next tap of the single button moves to: both → partner → me → both. */
+    val next: FocusTarget
+        get() =
+            when (focus?.target ?: FocusTarget.Both) {
+                FocusTarget.Both -> FocusTarget.Partner
+                FocusTarget.Partner -> FocusTarget.Me
+                FocusTarget.Me -> FocusTarget.Both
+            }
+
+    fun focusOn(target: FocusTarget) {
+        focus = MapFocus(target, (focus?.nonce ?: 0) + 1)
     }
 }
-
-@Composable
-private fun ageText(minutes: Long): String =
-    updatedText(minutes) +
-        if (minutes >= STALE_AFTER_MINUTES) " · " + stringResource(R.string.map_old_position) else ""
 
 /** "2.4 km apart": the label on the dashed line between the two points. */
 @Composable
@@ -236,10 +281,7 @@ private fun formatDistance(meters: Double): String =
     }
 
 @Composable
-private fun CenterMessage(
-    text: String,
-    onRetry: (() -> Unit)? = null,
-) {
+private fun CenterMessage(text: String) {
     Column(
         modifier = Modifier.fillMaxSize().padding(Dimens.ScreenPadding),
         verticalArrangement = Arrangement.spacedBy(Dimens.GapField, Alignment.CenterVertically),
@@ -251,11 +293,6 @@ private fun CenterMessage(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
-        onRetry?.let {
-            OutlinedButton(onClick = it, modifier = Modifier.heightIn(min = Dimens.MinTouch)) {
-                Text(stringResource(R.string.pairing_retry))
-            }
-        }
     }
 }
 

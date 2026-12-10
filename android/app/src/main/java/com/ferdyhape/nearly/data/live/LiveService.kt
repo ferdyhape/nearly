@@ -61,10 +61,12 @@ class LiveService : Service() {
         if (job?.isActive != true) {
             job =
                 scope.launch {
-                    val until = controls.controls()?.liveUntil ?: Instant.now().plusSeconds(MAX_SECONDS)
-                    while (Instant.now().isBefore(until)) {
+                    var end = controls.controls()?.liveUntil ?: Instant.now().plusSeconds(MAX_SECONDS)
+                    while (Instant.now().isBefore(end)) {
                         locations.collectAndSend(precise = true)
                         delay(INTERVAL_MS)
+                        // The requester may stop early; if the lookup fails keep the original end.
+                        end = controls.controls()?.let { it.liveUntil ?: Instant.EPOCH } ?: end
                     }
                     stopSelf()
                 }

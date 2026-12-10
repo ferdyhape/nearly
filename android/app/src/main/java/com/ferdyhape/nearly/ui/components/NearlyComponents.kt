@@ -4,19 +4,15 @@ import androidx.annotation.StringRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
@@ -38,18 +34,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.ferdyhape.nearly.R
 import com.ferdyhape.nearly.ui.theme.Dimens
 import com.ferdyhape.nearly.ui.theme.Motion
@@ -232,9 +226,9 @@ fun InfoNote(
 /** An empty or failed state: icon, one line saying what happened, optional help text, optional action. */
 @Composable
 fun StatePanel(
-    icon: ImageVector,
     title: String,
     modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
     body: String? = null,
     isError: Boolean = false,
     action: (@Composable () -> Unit)? = null,
@@ -245,19 +239,21 @@ fun StatePanel(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Dimens.GapTight),
     ) {
-        Box(
-            modifier =
-                Modifier
-                    .size(Dimens.Hero64)
-                    .background(if (isError) scheme.errorContainer else scheme.primaryContainer, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                icon,
-                contentDescription = null,
-                tint = if (isError) scheme.error else scheme.primary,
-                modifier = Modifier.size(Dimens.Icon32),
-            )
+        if (icon != null) {
+            Box(
+                modifier =
+                    Modifier
+                        .size(Dimens.Hero64)
+                        .background(if (isError) scheme.errorContainer else scheme.primaryContainer, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    icon,
+                    contentDescription = null,
+                    tint = if (isError) scheme.error else scheme.primary,
+                    modifier = Modifier.size(Dimens.Icon32),
+                )
+            }
         }
         Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
         if (body != null) {
@@ -269,45 +265,6 @@ fun StatePanel(
             )
         }
         action?.let { Box(Modifier.padding(top = Dimens.GapTight)) { it() } }
-    }
-}
-
-/** Two people and the line between them: dashed while not linked, solid in the primary colour once linked. */
-@Composable
-fun LinkThread(
-    linked: Boolean,
-    description: String,
-    modifier: Modifier = Modifier,
-) {
-    val scheme = MaterialTheme.colorScheme
-    val status = MaterialTheme.nearly
-    val line by animateColorAsState(
-        targetValue = if (linked) scheme.primary else status.controlBorder,
-        animationSpec = tween(Motion.SLOW),
-        label = "thread",
-    )
-    Row(
-        modifier = modifier.width(Dimens.ThreadWidth).semantics { contentDescription = description },
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.GapTight),
-    ) {
-        Box(Modifier.size(Dimens.Avatar24).background(status.self, CircleShape))
-        Canvas(Modifier.weight(1f).height(Dimens.Stroke)) {
-            val dash = Dimens.GapTight.toPx()
-            drawLine(
-                color = line,
-                start = Offset(0f, size.height / 2),
-                end = Offset(size.width, size.height / 2),
-                strokeWidth = Dimens.Stroke.toPx(),
-                pathEffect = if (linked) null else PathEffect.dashPathEffect(floatArrayOf(dash, dash)),
-            )
-        }
-        val partner = Modifier.size(Dimens.Avatar24)
-        if (linked) {
-            Box(partner.background(scheme.primary, CircleShape))
-        } else {
-            Box(partner.border(Dimens.Stroke, status.controlBorder, CircleShape))
-        }
     }
 }
 

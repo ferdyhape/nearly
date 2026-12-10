@@ -29,6 +29,9 @@ import com.ferdyhape.nearly.ui.theme.nearly
 /** Number of onboarding steps: recovery key, name, link, then the two location steps. */
 const val ONBOARDING_STEPS = 5
 
+/** Position of the name step in the [StepBar]. */
+const val NAME_STEP = 2
+
 /** Position of the link step in the [StepBar]. */
 const val LINK_STEP = 3
 

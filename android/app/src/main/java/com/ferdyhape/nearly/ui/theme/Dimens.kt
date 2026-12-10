@@ -6,6 +6,8 @@ import androidx.compose.ui.unit.dp
 object Dimens {
     val ScreenPadding = 24.dp
     val GapSection = 24.dp
+    val PageTop = 48.dp
+    val FabClearance = 96.dp
     val GapField = 16.dp
     val GapTight = 8.dp
     val MinTouch = 48.dp
@@ -43,6 +45,9 @@ object Dimens {
     val Avatar96 = 96.dp
     val Hero64 = 64.dp
 
+    /** The mockup's `--o-dim`: how faded a stale, paused or dimmed element is. */
+    const val OpacityDim = 0.6f
+
     // Component sizes. Chips draw 40 dp but keep a 48 dp touch target (MinTouch).
     val RowHeight = 56.dp
     val RowHeightLarge = 72.dp
@@ -52,6 +57,8 @@ object Dimens {
     val GrabWidth = 32.dp
     val ThreadWidth = 160.dp
     val GrabHeight = 4.dp
+    val GrabArea = 24.dp
+    val DragThreshold = 16.dp
     val ElevationNone = 0.dp
     val ElevationCard = 1.dp
     val ElevationFloating = 8.dp

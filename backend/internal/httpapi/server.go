@@ -38,6 +38,7 @@ func NewHandler(pairingService *pairing.Service, locationService *location.Servi
 			mux.HandleFunc("POST /locations", h.requireAuth(l.record))
 			mux.HandleFunc("GET /locations/partner", h.requireAuth(l.partner))
 			mux.HandleFunc("GET /locations/history", h.requireAuth(l.history))
+			mux.HandleFunc("GET /locations/timeline", h.requireAuth(l.timeline))
 			mux.HandleFunc("DELETE /locations/me", h.requireAuth(l.deleteMyData))
 			mux.HandleFunc("GET /places", h.requireAuth(l.listPlaces))
 			mux.HandleFunc("POST /places", h.requireAuth(l.savePlace))
@@ -51,6 +52,7 @@ func NewHandler(pairingService *pairing.Service, locationService *location.Servi
 			mux.HandleFunc("DELETE /controls/pause", h.requireAuth(l.resume))
 			mux.HandleFunc("PUT /controls/retention", h.requireAuth(l.setRetention))
 			mux.HandleFunc("POST /live", h.requireAuth(l.requestLive))
+			mux.HandleFunc("DELETE /live", h.requireAuth(l.stopLive))
 		}
 
 		if profileService != nil {

@@ -46,3 +46,5 @@ None — answered by the owner (resolved 2026-12-09).
 ## Assumptions and gaps
 
 - Silent live mode and no audit log are the owner's decisions. They sit in tension with the "honest data" principle and with the visible pause (spec Decision #14); revisit if they feel wrong in use.
+
+- 2026-12-10 (mockup 3.2 alignment): the requester can stop a live session early (button shows the countdown and Stop). Backend: DELETE /live clears the live window (204, idempotent) and writes no record, so there is still no audit log. Known gap: the live banner also shows on the requester side. See revision-log.

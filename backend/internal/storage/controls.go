@@ -113,6 +113,12 @@ func (s *ControlsStore) StartLive(ctx context.Context, userID string, until time
 	return n > 0, err
 }
 
+// StopLive closes the live window of userID. It is safe when none is open.
+func (s *ControlsStore) StopLive(ctx context.Context, userID string) error {
+	_, err := s.db.ExecContext(ctx, `UPDATE users SET live_until = NULL WHERE id = ?`, userID)
+	return err
+}
+
 // Place is one saved place of a pair.
 type Place struct {
 	ID        string

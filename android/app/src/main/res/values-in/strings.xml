@@ -22,7 +22,6 @@
     <string name="pairing_link_title">Tautkan dengan pasanganmu</string>
     <string name="pairing_link_create_code">Buat kode untuk pasanganku</string>
     <string name="pairing_link_your_code">Kodemu</string>
-    <string name="pairing_link_share_hint">Bagikan ke pasanganmu, lalu dia memasukkannya di bawah.</string>
     <string name="pairing_link_expires_in">Berlaku %1$s lagi</string>
     <string name="pairing_link_expired">Kode ini sudah kedaluwarsa.</string>
     <string name="pairing_link_new_code">Buat kode baru</string>
@@ -41,6 +40,15 @@
     <string name="pairing_error_server">Terjadi masalah di server. Coba lagi sebentar lagi.</string>
     <string name="pairing_error_network">Tidak bisa menjangkau server. Periksa koneksi, lalu coba lagi.</string>
     <string name="pairing_or">atau</string>
+    <string name="pairing_unauth_body">Pulihkan akunmu dengan kunci pemulihan yang kamu simpan, atau buat akun baru.</string>
+    <string name="pairing_restore_action">Pulihkan</string>
+    <string name="toast_account_restored">Akun dipulihkan</string>
+    <string name="notifperm_title">Izinkan Nearly mengirim notifikasi?</string>
+    <string name="notifperm_body">Kamu mendapat kabar saat pasanganmu tiba atau pergi dari suatu tempat, atau saat baterainya hampir habis.</string>
+    <string name="notifperm_allow">Izinkan</string>
+    <string name="notifperm_deny">Jangan izinkan</string>
+    <string name="toast_notifications_on">Notifikasi aktif</string>
+    <string name="toast_notifications_off">Notifikasi mati</string>
     <string name="location_none_body">Agar lokasimu tampil untuk pasangan, Nearly perlu akses ke lokasi.</string>
     <string name="location_none_action">Izinkan lokasi</string>
     <string name="location_required_title">Bagikan lokasimu</string>
@@ -60,7 +68,12 @@
     <string name="map_updated_just_now">Diperbarui baru saja</string>
     <string name="map_updated_minutes">Diperbarui %1$d menit lalu</string>
     <string name="map_updated_hours">Diperbarui %1$d jam lalu</string>
+    <string name="map_used_just_now">Ponsel baru saja dipakai</string>
+    <string name="map_used_minutes">Ponsel terakhir dipakai %1$d mnt lalu</string>
+    <string name="map_used_hours">Ponsel terakhir dipakai %1$d jam lalu</string>
     <string name="map_old_position">Posisi lama</string>
+    <string name="map_sheet_open">Buka kartu</string>
+    <string name="map_sheet_fold">Lipat kartu</string>
     <string name="map_partner_label">Pasangan</string>
     <string name="map_open_in_maps">Buka di Maps</string>
     <string name="map_focus_me">Tampilkan saya</string>
@@ -81,6 +94,8 @@
     <string name="profile_remove_photo">Hapus foto</string>
     <string name="profile_continue">Lanjut</string>
     <string name="profile_save">Simpan</string>
+    <string name="language_title">Bahasa</string>
+    <string name="language_system">Bawaan sistem</string>
     <string name="profile_photo_description">Foto %1$s</string>
     <string name="profile_error_name">Isi nama 1 sampai 30 karakter.</string>
     <string name="profile_error_photo">Foto itu tidak bisa dipakai. Coba foto lain.</string>
@@ -93,11 +108,13 @@
     <string name="live_channel">Berbagi langsung</string>
     <string name="live_sharing">Membagikan posisi tepatmu selama beberapa menit.</string>
     <string name="live_action">Minta posisi langsung</string>
-    <string name="live_started">Permintaan terkirim. Berlangsung 5 menit.</string>
-    <string name="live_already">Sesi langsung sudah berjalan.</string>
-    <string name="live_partner_paused">Pasanganmu sedang menjeda berbagi.</string>
-    <string name="live_self_paused">Kamu sedang menjeda berbagi. Lanjutkan dulu.</string>
-    <string name="live_failed">Permintaan gagal terkirim. Coba lagi.</string>
+    <string name="live_started">Permintaan terkirim</string>
+    <string name="live_already">Sudah berjalan</string>
+    <string name="live_stopped">Langsung dihentikan</string>
+    <string name="live_stop_failed">Gagal menghentikan</string>
+    <string name="live_partner_paused">Pasangan menjeda berbagi</string>
+    <string name="live_self_paused">Lanjutkan berbagi dulu</string>
+    <string name="live_failed">Gagal mengirim permintaan</string>
     <string name="pause_action">Jeda berbagi</string>
     <string name="pause_resume">Lanjutkan</string>
     <string name="pause_title">Jeda berbagi</string>
@@ -107,7 +124,7 @@
     <string name="pause_tomorrow">Sampai besok pagi</string>
     <string name="pause_manual">Sampai aku lanjutkan</string>
     <string name="pause_banner">Kamu menjeda berbagi.</string>
-    <string name="pause_failed">Gagal mengubah. Coba lagi.</string>
+    <string name="pause_failed">Gagal mengubah</string>
     <string name="map_partner_paused">Pasanganmu menjeda berbagi.</string>
     <string name="map_battery">Baterai %1$d%%</string>
     <string name="map_span_minutes">%1$d mnt</string>
@@ -122,6 +139,10 @@
     <string name="history_range_24h">24 jam</string>
     <string name="history_range_7d">7 hari</string>
     <string name="history_range_30d">30 hari</string>
+    <string name="history_today">Hari ini</string>
+    <string name="history_today_empty">Belum ada kunjungan ke tempat tersimpan hari ini.</string>
+    <string name="history_visit_span">%1$s – %2$s</string>
+    <string name="history_visit_since">Sejak %1$s</string>
     <string name="history_empty">Belum ada titik pada periode ini.</string>
     <string name="history_load_failed">Gagal memuat jejak. Mungkin pasanganmu menjeda berbagi.</string>
     <plurals name="history_summary">
@@ -143,7 +164,14 @@
     <string name="history_delete_title">Hapus riwayatmu?</string>
     <string name="history_delete_body">Semua titik yang kamu bagikan dihapus untuk kalian berdua. Tidak bisa dibatalkan.</string>
     <string name="history_deleted">Riwayatmu sudah dihapus.</string>
-    <string name="history_failed">Gagal mengubah. Coba lagi.</string>
+    <string name="toast_paused">Berbagi dijeda</string>
+    <string name="toast_resumed">Berbagi dilanjutkan</string>
+    <string name="toast_saved">Tersimpan</string>
+    <string name="toast_place_deleted">Tempat dihapus</string>
+    <string name="toast_photo_updated">Foto diperbarui</string>
+    <string name="toast_photo_removed">Foto dihapus</string>
+    <string name="toast_retention">Riwayat disimpan %d hari</string>
+    <string name="history_failed">Gagal mengubah</string>
     <string name="places_action">Tempat</string>
     <string name="places_title">Tempat</string>
     <string name="places_subtitle">Kalian berdua dapat kabar saat salah satu tiba atau pergi.</string>
@@ -160,7 +188,7 @@
     <string name="places_delete_title">Hapus %1$s?</string>
     <string name="places_delete_body">Kalian berdua tidak lagi dapat kabar tiba dan pergi untuk tempat ini.</string>
     <string name="places_load_failed">Tempat gagal dimuat.</string>
-    <string name="places_failed">Gagal menyimpan. Periksa koneksi lalu coba lagi.</string>
+    <string name="places_failed">Gagal menyimpan</string>
     <string name="places_no_location">Lokasimu belum ketemu. Coba lagi sebentar.</string>
 
     <string name="nav_map">Peta</string>
@@ -180,6 +208,16 @@
     <string name="places_item_area">Area di sekitarnya: %1$d m</string>
     <string name="places_empty_title">Belum ada tempat</string>
     <string name="places_empty_body">Tambahkan tempatmu sekarang, seperti Rumah atau Kantor, dan kalian berdua dapat kabar saat salah satu tiba atau pergi.</string>
+    <string name="places_type_label">Tempat seperti apa?</string>
+    <string name="places_type_home">Rumah</string>
+    <string name="places_type_work">Kantor</string>
+    <string name="places_type_cafe">Kafe</string>
+    <string name="places_type_other">Lainnya</string>
+    <string name="toast_backup_saved">Cadangan GPX dibuat</string>
+    <string name="toast_history_deleted">Riwayat dihapus</string>
+    <string name="location_not_allowed">Tidak diizinkan</string>
+    <string name="history_load_failed_title">Jejak gagal dimuat.</string>
+    <string name="history_load_failed_body">Pasanganmu mungkin menjeda berbagi.</string>
     <string name="history_manage">Kelola riwayat</string>
 
     <string name="location_title">Lokasi</string>
@@ -191,5 +229,22 @@
     <string name="onboarding_step">Langkah %1$d dari %2$d</string>
     <string name="pairing_link_subtitle">Bagikan kodemu, atau masukkan kode pasanganmu.</string>
     <string name="pairing_not_linked_description">Kamu dan pasanganmu belum terhubung</string>
+    <string name="map_unreachable">Tidak bisa menjangkau ponsel %1$s. Menampilkan posisi terakhir yang diketahui dari %2$s.</string>
+    <string name="map_age_just_now">baru saja</string>
+    <string name="map_age_minutes">%1$d menit lalu</string>
+    <string name="map_age_hours">%1$d jam lalu</string>
+    <string name="map_stale">Usang</string>
+    <string name="map_last_known">terakhir diketahui</string>
+    <string name="map_sharing_paused">Berbagi dijeda</string>
+    <string name="map_partner_paused_note">Pasanganmu menjeda berbagi. Tidak ada lagi yang ditampilkan sampai dilanjutkan.</string>
+    <string name="map_empty_body">Muncul di sini begitu ponsel %1$s mengirim posisi pertama.</string>
+    <string name="map_load_failed_body">Periksa koneksimu, lalu coba lagi.</string>
+    <string name="map_card_place">Di tempat tersimpan: %1$s</string>
+    <string name="map_close">Tutup</string>
+    <string name="map_live_running">Langsung %1$s · Berhenti</string>
+    <string name="map_resume_first">Kamu menjeda berbagi. Lanjutkan dulu untuk meminta posisi langsung.</string>
+    <string name="pause_pill_until">Dijeda sampai %1$s</string>
+    <string name="pause_pill_manual">Dijeda sampai saya lanjutkan</string>
+    <string name="pairing_linked_now">Kamu sudah terhubung dengan pasanganmu.</string>
 </resources>
 

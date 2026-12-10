@@ -362,3 +362,33 @@ This file is a chronological INDEX pointing to those changes, not a substitute f
 - The map screen reloads the partner point every 45 s, only while the screen is visible (STARTED); no background work. The Updated ... ago text now ticks with the clock; before, it only changed when the partner's data changed.
 
 - 2026-12-10: Phase 2/3 modules built in one pass at owner request; 22 self-made decisions listed in autonomous-decisions.md. PRD behavior unchanged.
+
+### 2026-12-10 - UI consistency pass from mockup 3.2 (no PRD behavior change)
+
+- Places: floating Add button (only when places exist); top padding 48 on tab pages; short celebration when the pair links; live pulse on the partner pin; note when the partner phone is unreachable after live ends; smaller Distance unknown text; fact tiles equal height. Dev script: menu S (scenarios) seeds the dev DB for manual tests.
+- Not done, needs owner decision first: History Today timeline, Phone last used (privacy/retention).
+
+### 2026-12-10 - History Today timeline and Phone last used (owner approved)
+
+- Today timeline: new GET /locations/timeline (who, hours). Visits are computed from stored points and saved places on request (no new table, so retention applies); a visit needs at least 2 consecutive points in one place (Decision #8). History shows today's visits only.
+- Phone last used: the phone records unlock time (USER_PRESENT broadcast, no polling) and sends it only with a location point while sharing is active. Shown on the partner card. Limit: unlocks while the app process is dead are not recorded.
+- PRD 05 and 06 updated.
+
+
+### 2026-12-10 - Mockup 3.2 alignment pass (owner approved each item)
+
+- Map: one focus button cycles both -> partner -> me (replaces three buttons; PRD 02 US3). New "Live m:ss - Stop" button; stopping calls new `DELETE /live` (204, idempotent, clears the live window, no inbox entry, no log, Decision #14/#20). `LiveService` re-reads controls every 15 s only during a running live session and stops early.
+- History: one trail card draws partner and me together with a legend; the Partner/Me toggle is removed (PRD 06). Today timeline still uses the partner.
+- Onboarding: new name step (backend already supports display name); notification permission asks through a dialog first, then the system prompt, once (Android 13+); scrim token; link-thread initials and fill animation; celebrate 1500 ms.
+- Language: per-app language (System / English / Bahasa Indonesia) in Profile edit. Uses `AppCompatDelegate.setApplicationLocales`; no backend, no database. New dependency `androidx.appcompat:appcompat:1.7.0`; theme parent is now `Theme.AppCompat.Light.NoActionBar`; `locales_config.xml` added.
+- Global mockup-style toast and centered pause modal; `EnterMotion` helpers (rise/slide, reduced motion respected).
+- Kept as the owner decided: full-width Address tile, card/sheet fold animation, 24sp distance text, Moving rule, Today timeline, Phone last used.
+- Verified on emulator by looking: map, History, Places, Profile + language dialog, Connection + Unlink dialog, Indonesian UI. Not yet seen: onboarding steps, notification dialog, Live Stop on a live backend (local server needs a restart), toast capture.
+
+- 2026-12-10 — Toast texts shortened on owner request (3 words or fewer where possible). Verified on two emulators: Live request and Stop with toasts. Open finding: live banner shows on the requester side (shared live clock); awaiting owner decision. New dependency androidx.appcompat 1.7.0 (per-app language) and theme parent change.
+
+- 2026-12-10 - Onboarding order now follows mockup 3.2 (key, name, link, location step 1, location step 2); owner chose this over the earlier 'location before link' rule. Location pages are required after linking and before the map (PRD 02 updated).
+- 2026-12-10 - Live banner fixed per role: the requester no longer sees the 'sharing your exact position' banner (only the tracked phone does); the requester's Live button keeps the countdown. Verified onboarding through the map on a fresh device; banner per role not yet verified on two devices.
+- 2026-12-10 - Live banner per role verified on two emulators: requester shows only the 'Live m:ss - Stop' button; the tracked phone shows the 'Sharing your exact position' banner with the same countdown.
+
+- 2026-12-10: Places screen with no places is vertically centered (owner decision, whitespace audit; deviates from mockup top-aligned layout). Banner visibility on the tracked side already refreshes through the existing visible-only 45s poll of the map screen (Decision #49), no new polling added.

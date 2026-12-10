@@ -12,6 +12,12 @@ object Motion {
     const val GLIDE = 800
     const val LOOP = 1600
 
+    /** How long the "you are linked" moment stays before the flow moves on. */
+    const val CELEBRATE = 1500L
+
+    /** How long a toast stays on screen. */
+    const val TOAST = 3200L
+
     /** Delay between items that appear one after another. */
     const val STAGGER = 50
 

@@ -479,3 +479,12 @@ Chronological record of progress: "what was done", not "what was decided" (that 
 **Notes:** map tiles stay light in dark theme; photo picker and the other forms with the keyboard open are not yet checked.
 
 - Moving/stationary status (backend + map panel), History, Widget done; see autonomous-decisions.md and manual-test-plan.md.
+
+
+## 2026-12-10 - Agent - Mockup 3.2 alignment
+
+**Done:** single focus button, Live Stop (`DELETE /live` + Android), one History trail, onboarding name step and notification dialog, per-app language, toast and modal styling. Build, detekt, ktlint, unit and backend tests pass.
+
+**Status:** In progress
+
+**Notes:** onboarding and Live Stop still need a manual look; see revision-log entry of the same date.

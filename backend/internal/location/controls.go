@@ -363,6 +363,16 @@ func (s *Service) RequestLive(ctx context.Context, userID string) (time.Time, bo
 	return cur, false, err
 }
 
+// StopLive lets the requester end a running live session on the partner's
+// phone early. It leaves no message or record and is safe when none runs.
+func (s *Service) StopLive(ctx context.Context, userID string) error {
+	p, err := s.pairOf(ctx, userID)
+	if err != nil {
+		return err
+	}
+	return s.controls.StopLive(ctx, p.UserID)
+}
+
 // History returns the points of userID or their partner over the last
 // hours, oldest first (PRD 06). who is "me" or "partner".
 func (s *Service) History(ctx context.Context, userID, who string, hours int) ([]Point, error) {
