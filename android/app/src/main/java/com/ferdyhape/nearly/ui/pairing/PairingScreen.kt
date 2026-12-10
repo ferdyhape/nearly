@@ -36,6 +36,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.ferdyhape.nearly.R
+import com.ferdyhape.nearly.ui.history.HistoryPage
 import com.ferdyhape.nearly.ui.location.InitialLocationSend
 import com.ferdyhape.nearly.ui.location.LocationAccess
 import com.ferdyhape.nearly.ui.location.LocationRequiredContent
@@ -135,6 +136,7 @@ private fun PairingBody(
                     onOpenConnection = { page = PairedPage.Connection },
                     onOpenProfile = { page = PairedPage.Profile },
                     onOpenPlaces = { page = PairedPage.Places },
+                    onOpenHistory = { page = PairedPage.History },
                 )
             }
         } else {
@@ -167,6 +169,8 @@ private fun PageContent(
         ProfileSection(ProfileMode.Edit, onSaved = { onPage(PairedPage.Map) })
     } else if (uiState is PairingUiState.Paired && page == PairedPage.Places) {
         PlacesPage()
+    } else if (uiState is PairingUiState.Paired && page == PairedPage.History) {
+        HistoryPage()
     } else {
         PairingStateContent(uiState, viewModel, busy, fieldError)
     }
@@ -177,6 +181,7 @@ private enum class PairedPage {
     Connection,
     Profile,
     Places,
+    History,
 }
 
 @Composable

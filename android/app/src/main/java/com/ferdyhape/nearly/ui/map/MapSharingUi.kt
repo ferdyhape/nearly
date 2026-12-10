@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmarks
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.PauseCircle
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.Sensors
@@ -43,6 +44,7 @@ internal fun SharingButtons(
     onPause: () -> Unit,
     controls: MapControlsViewModel,
     onPlaces: () -> Unit,
+    onHistory: () -> Unit,
     modifier: Modifier,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.GapTight)) {
@@ -52,6 +54,7 @@ internal fun SharingButtons(
         ) { if (paused) controls.resume() else onPause() }
         RoundButton(Icons.Default.Sensors, R.string.live_action, controls::requestLive)
         RoundButton(Icons.Default.Bookmarks, R.string.places_action, onPlaces)
+        RoundButton(Icons.Default.History, R.string.history_action, onHistory)
     }
 }
 

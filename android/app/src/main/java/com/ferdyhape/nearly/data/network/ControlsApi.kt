@@ -43,7 +43,17 @@ interface ControlsApi {
 
     @DELETE("locations/me")
     suspend fun deleteMyData(): Response<Unit>
+
+    @PUT("controls/retention")
+    suspend fun setRetention(
+        @Body request: RetentionRequest,
+    ): Response<ControlsResponse>
 }
+
+@Serializable
+data class RetentionRequest(
+    val days: Int,
+)
 
 @Serializable
 data class InboxItemDto(
@@ -62,7 +72,10 @@ data class ControlsResponse(
     val paused: Boolean = false,
     val until: String? = null,
     @SerialName("live_until") val liveUntil: String? = null,
+    @SerialName("retention_days") val retentionDays: Int = DEFAULT_RETENTION_DAYS,
 )
+
+const val DEFAULT_RETENTION_DAYS = 30
 
 @Serializable
 data class PauseRequest(

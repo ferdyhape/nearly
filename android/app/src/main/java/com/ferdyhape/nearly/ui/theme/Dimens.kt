@@ -19,6 +19,9 @@ object Dimens {
     val ButtonHeight = 56.dp
     val GapHeader = 8.dp
     val Hairline = 1.dp
+    val TrailHeight = 200.dp
+    val TrailStroke = 3.dp
+    val TrailDot = 6.dp
 
     /** Tracking of the one-time link code so its characters read apart. */
     val CodeLetterSpacing = 4.sp

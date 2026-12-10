@@ -85,6 +85,7 @@ fun PartnerMapScreen(
     onOpenConnection: () -> Unit,
     onOpenProfile: () -> Unit,
     onOpenPlaces: () -> Unit,
+    onOpenHistory: () -> Unit,
     viewModel: PartnerMapViewModel = hiltViewModel(),
     controlsViewModel: MapControlsViewModel = hiltViewModel(),
 ) {
@@ -124,6 +125,7 @@ fun PartnerMapScreen(
             onPause = { pausing = true },
             controls = controlsViewModel,
             onPlaces = onOpenPlaces,
+            onHistory = onOpenHistory,
             modifier = Modifier.align(Alignment.TopStart).padding(Dimens.GapField),
         )
         Row(
