@@ -47,7 +47,7 @@ jobs:
       - name: Vet
         run: go vet ./...
       - name: Test
-        run: go test ./...
+        run: go test ./... -p 1
       - name: Lint
         uses: golangci/golangci-lint-action@v9
         with:
