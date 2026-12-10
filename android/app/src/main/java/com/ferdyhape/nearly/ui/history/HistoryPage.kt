@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -175,8 +176,9 @@ private fun Note(
 @Composable
 private fun summary(points: List<TrailPoint>): String {
     val formatter = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT).withZone(ZoneId.systemDefault())
-    return stringResource(
-        R.string.history_summary,
+    return pluralStringResource(
+        R.plurals.history_summary,
+        points.size,
         points.size,
         formatter.format(points.first().time),
         formatter.format(points.last().time),
@@ -188,7 +190,7 @@ private fun summary(points: List<TrailPoint>): String {
 private fun TrailSketch(points: List<TrailPoint>) {
     val line = MaterialTheme.colorScheme.primary
     val ring = MaterialTheme.colorScheme.outline
-    val description = stringResource(R.string.history_trail_description, points.size)
+    val description = pluralStringResource(R.plurals.history_trail_description, points.size, points.size)
     Surface(
         shape = RoundedCornerShape(Dimens.RadiusMedium),
         color = MaterialTheme.colorScheme.surfaceVariant,

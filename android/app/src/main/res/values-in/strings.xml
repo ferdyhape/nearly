@@ -120,8 +120,12 @@
     <string name="history_range_30d">30 hari</string>
     <string name="history_empty">Belum ada titik pada periode ini.</string>
     <string name="history_load_failed">Gagal memuat jejak. Mungkin pasanganmu menjeda berbagi.</string>
-    <string name="history_summary">%1$d titik · %2$s sampai %3$s</string>
-    <string name="history_trail_description">Jejak berisi %1$d titik</string>
+    <plurals name="history_summary">
+        <item quantity="other">%1$d titik · %2$s sampai %3$s</item>
+    </plurals>
+    <plurals name="history_trail_description">
+        <item quantity="other">Jejak berisi %1$d titik</item>
+    </plurals>
     <string name="history_export">Cadangkan sebagai GPX</string>
     <string name="history_backup_due">Sudah lama sejak cadangan terakhirmu.</string>
     <string name="history_retention_title">Simpan riwayat selama</string>

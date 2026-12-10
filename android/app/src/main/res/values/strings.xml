@@ -121,8 +121,14 @@
     <string name="history_range_30d">30 days</string>
     <string name="history_empty">No points in this period.</string>
     <string name="history_load_failed">Couldn\'t load the trail. Your partner may have paused sharing.</string>
-    <string name="history_summary">%1$d points · %2$s to %3$s</string>
-    <string name="history_trail_description">Trail of %1$d points</string>
+    <plurals name="history_summary">
+        <item quantity="one">%1$d point · %2$s to %3$s</item>
+        <item quantity="other">%1$d points · %2$s to %3$s</item>
+    </plurals>
+    <plurals name="history_trail_description">
+        <item quantity="one">Trail of %1$d point</item>
+        <item quantity="other">Trail of %1$d points</item>
+    </plurals>
     <string name="history_export">Back up as GPX</string>
     <string name="history_backup_due">It has been a while since your last backup.</string>
     <string name="history_retention_title">Keep history for</string>
