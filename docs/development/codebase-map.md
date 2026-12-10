@@ -43,3 +43,5 @@ Backend tests live next to the code (`*_test.go`) and run with `go test ./...` f
 ## Maintenance
 
 Update this file in the SAME change that adds or removes an entry point or changes a core file's responsibility. Describe responsibilities and relationships, not file lists.
+
+- android data/controls (retention, GPX), data/widget (RemoteViews widget), ui/history, ui/places; backend internal/location/movement.go (moving/stationary).

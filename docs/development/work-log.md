@@ -379,3 +379,5 @@ Chronological record of progress: "what was done", not "what was decided" (that 
 **Status:** 🟡 In progress
 
 **Notes:** map tiles stay light in dark theme; photo picker and the other forms with the keyboard open are not yet checked.
+
+- Moving/stationary status (backend + map panel), History, Widget done; see autonomous-decisions.md and manual-test-plan.md.

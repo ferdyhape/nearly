@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_surface">#FFF7EEF8</color>
+    <color name="widget_text">#FF34253A</color>
+    <color name="widget_text_dim">#FF6F6074</color>
+
+    <dimen name="widget_radius">20dp</dimen>
+    <dimen name="widget_padding">12dp</dimen>
+    <dimen name="widget_gap">4dp</dimen>
+    <dimen name="widget_text_main">20sp</dimen>
+    <dimen name="widget_text_body">14sp</dimen>
+    <dimen name="widget_text_small">12sp</dimen>
+</resources>

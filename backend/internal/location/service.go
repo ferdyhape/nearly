@@ -36,19 +36,23 @@ type Point struct {
 	Longitude  float64
 	AccuracyM  float32
 	RecordedAt time.Time
+	BatteryPct *int
+	LastUsedAt *time.Time
 }
 
 // Service holds the Location & Map rules.
 type Service struct {
 	pairs     *storage.PairingStore
 	locations *storage.LocationStore
+	controls  *storage.ControlsStore
+	geocoder  Geocoder
 	now       func() time.Time
 }
 
 // NewService builds a Service. pairs resolves a user's active pair; the
 // points themselves are only ever stored under that pair.
-func NewService(pairs *storage.PairingStore, locations *storage.LocationStore) *Service {
-	return &Service{pairs: pairs, locations: locations, now: time.Now}
+func NewService(pairs *storage.PairingStore, locations *storage.LocationStore, controls *storage.ControlsStore, geocoder Geocoder) *Service {
+	return &Service{pairs: pairs, locations: locations, controls: controls, geocoder: geocoder, now: time.Now}
 }
 
 // Record stores points reported by userID for their active pair (F5, F6).
@@ -67,6 +71,8 @@ func (s *Service) Record(ctx context.Context, userID string, points []Point) err
 			Longitude:  p.Longitude,
 			AccuracyM:  p.AccuracyM,
 			RecordedAt: p.RecordedAt.UTC().Truncate(time.Millisecond),
+			BatteryPct: p.BatteryPct,
+			LastUsedAt: p.LastUsedAt,
 		})
 	}
 
@@ -77,22 +83,16 @@ func (s *Service) Record(ctx context.Context, userID string, points []Point) err
 	if err != nil {
 		return fmt.Errorf("find active pair: %w", err)
 	}
+	// While paused nothing is stored (PRD 08, spec Decision #19).
+	if st, err := s.controls.Pause(ctx, userID); err == nil && st.Paused {
+		return nil
+	}
+	prev, prevErr := s.locations.LatestPoint(ctx, userID)
 	if err := s.locations.InsertPoints(ctx, pair.ID, userID, stored); err != nil {
 		return fmt.Errorf("store points: %w", err)
 	}
+	s.alertLowBattery(ctx, userID, prev, prevErr == nil, stored)
 	return nil
-}
-
-// PartnerLatest returns the newest point the partner of userID has shared (F1).
-func (s *Service) PartnerLatest(ctx context.Context, userID string) (Point, error) {
-	p, err := s.locations.LatestPartnerPoint(ctx, userID)
-	if errors.Is(err, storage.ErrNotFound) {
-		return Point{}, ErrNoLocation
-	}
-	if err != nil {
-		return Point{}, fmt.Errorf("read partner location: %w", err)
-	}
-	return Point{Latitude: p.Latitude, Longitude: p.Longitude, AccuracyM: p.AccuracyM, RecordedAt: p.RecordedAt}, nil
 }
 
 // PurgeExpired removes points older than each pair's retention setting

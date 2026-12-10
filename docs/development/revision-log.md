@@ -344,3 +344,5 @@ This file is a chronological INDEX pointing to those changes, not a substitute f
 ### 2026-12-10 - Light poll of the partner point on the map (owner approved, Decision #49)
 
 - The map screen reloads the partner point every 45 s, only while the screen is visible (STARTED); no background work. The Updated ... ago text now ticks with the clock; before, it only changed when the partner's data changed.
+
+- 2026-12-10: Phase 2/3 modules built in one pass at owner request; 22 self-made decisions listed in autonomous-decisions.md. PRD behavior unchanged.

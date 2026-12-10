@@ -37,6 +37,20 @@ func NewHandler(pairingService *pairing.Service, locationService *location.Servi
 			l := &locationHandlers{service: locationService}
 			mux.HandleFunc("POST /locations", h.requireAuth(l.record))
 			mux.HandleFunc("GET /locations/partner", h.requireAuth(l.partner))
+			mux.HandleFunc("GET /locations/history", h.requireAuth(l.history))
+			mux.HandleFunc("DELETE /locations/me", h.requireAuth(l.deleteMyData))
+			mux.HandleFunc("GET /places", h.requireAuth(l.listPlaces))
+			mux.HandleFunc("POST /places", h.requireAuth(l.savePlace))
+			mux.HandleFunc("PUT /places/{id}", h.requireAuth(l.savePlace))
+			mux.HandleFunc("DELETE /places/{id}", h.requireAuth(l.deletePlace))
+			mux.HandleFunc("POST /places/events", h.requireAuth(l.placeEvent))
+			mux.HandleFunc("GET /inbox", h.requireAuth(l.inbox))
+			mux.HandleFunc("DELETE /inbox", h.requireAuth(l.ackInbox))
+			mux.HandleFunc("GET /controls", h.requireAuth(l.writeControls))
+			mux.HandleFunc("PUT /controls/pause", h.requireAuth(l.pause))
+			mux.HandleFunc("DELETE /controls/pause", h.requireAuth(l.resume))
+			mux.HandleFunc("PUT /controls/retention", h.requireAuth(l.setRetention))
+			mux.HandleFunc("POST /live", h.requireAuth(l.requestLive))
 		}
 
 		if profileService != nil {

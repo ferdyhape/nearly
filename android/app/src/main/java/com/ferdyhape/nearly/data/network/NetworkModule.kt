@@ -50,5 +50,13 @@ object NetworkModule {
 
     @Provides
     @Singleton
+    fun providePlacesApi(retrofit: Retrofit): PlacesApi = retrofit.create(PlacesApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideControlsApi(retrofit: Retrofit): ControlsApi = retrofit.create(ControlsApi::class.java)
+
+    @Provides
+    @Singleton
     fun provideProfileApi(retrofit: Retrofit): ProfileApi = retrofit.create(ProfileApi::class.java)
 }

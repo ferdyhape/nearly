@@ -25,15 +25,15 @@ Two parts: (1) a template Definition of Done reused for every module, (2) a stat
 | --- | --- | --- | --- | --- |
 | 0 | Setup | 🟡 In progress | #1 merged, #3 open | Backend skeleton, Android project, CI, Android vulnerability scan, and sample-data policy done; open: server database and firewall, subdomain and Cloudflare, FCM, NVD API key (blocks PR #3) |
 | 1 | 01 Pairing & Account | 🟡 In progress | | Backend F1–F5 done (create account, link code/redeem, isolated pair read, unlink, recovery-key device restore) against a local MySQL database; Android client (repository, token store, pairing screen for F1–F5) done, local ktlint/detekt/unit tests/Android Lint/build pass; open: manual real-phone test (needs a reachable backend), VPS deployment; two-emulator manual test and automated HTTP flow tests passed (2026-12-09) |
-| 1 | 02 Location & Map | 🟡 In progress | | Slice 1 backend done (points API, retention purge, HTTP tests); slice 2 Android collection done (15-minute worker while paired, offline queue, permission card, unit tests, emulator-tested); slice 3 map done (MapLibre + MapTiler, full-screen map, distance, old label, Open in Maps); profile (name + photo, PRD 01 US2) in progress on `feat/profile` (backend done and tested, Android next); then map polish (line, cards, focus, dark style; PRD 02 US3), then address |
-| 1 | 03 Named Places & Alerts | ⬜ Not started | | |
-| 1 | 05 Status (battery part) | ⬜ Not started | | |
+| 1 | 02 Location & Map | 🟢 Built, owner test pending | | Points API, worker, map, profile, polish, address all built and emulator-tested (2026-12-10) |
+| 1 | 03 Named Places & Alerts | 🟢 Built, owner test pending | | Places + geofence arrive/leave via server inbox; emulator-tested add/edit; arrive notification verified on emulator; leave not verified |
+| 1 | 05 Status (battery part) | 🟢 Built, owner test pending | | Battery shown on map panel |
 | 1 → 2 | Checkpoint: judge Release 1 against the success criteria | ⬜ Not started | | Owner decides: continue, adjust, or stop |
-| 2 | 04 Live Mode | ⬜ Not started | | |
-| 2 | 05 Status (rest) | ⬜ Not started | | |
-| 2 | 08 Privacy Controls | ⬜ Not started | | |
-| 3 | 06 History | ⬜ Not started | | |
-| 3 | 07 Widget | ⬜ Not started | | |
+| 2 | 04 Live Mode | 🟢 Built, owner test pending | | Foreground service live mode, 5-minute cap; emulator-verified 2026-12-10: request, partner notification, foreground service, auto-stop after 5 min, 409 message |
+| 2 | 05 Status (rest) | 🟢 Built, owner test pending | | Moving/stationary status (backend-tested; Moving not seen on emulator) |
+| 2 | 08 Privacy Controls | 🟢 Built, owner test pending | | Pause, delete history, shared retention; 12 h pause reminder deferred |
+| 3 | 06 History | 🟢 Built, owner test pending | | Trail sketch, retention, GPX export; dark mode not viewed |
+| 3 | 07 Widget | 🟢 Built, owner test pending | | RemoteViews widget; light/dark verified; light/dark and font 2.0 verified (font capped at 1.3x); paused not verified |
 
 **Legend:** ⬜ Not started · 🟡 In progress · 🟢 Done (passed part 1) · 🔴 Blocked (reason in Notes + revision log)
 

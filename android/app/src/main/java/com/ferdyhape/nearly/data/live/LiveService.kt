@@ -1,0 +1,84 @@
+package com.ferdyhape.nearly.data.live
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.Service
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.os.IBinder
+import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
+import com.ferdyhape.nearly.R
+import com.ferdyhape.nearly.data.controls.ControlsRepository
+import com.ferdyhape.nearly.data.location.LocationRepository
+import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import java.time.Instant
+import javax.inject.Inject
+
+/**
+ * Sends a precise position every few seconds until the live session ends (at most five minutes),
+ * then stops. This is the only place precise tracking runs (spec Decision #6).
+ */
+@AndroidEntryPoint
+class LiveService : Service() {
+    @Inject lateinit var controls: ControlsRepository
+
+    @Inject lateinit var locations: LocationRepository
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private var job: Job? = null
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onStartCommand(
+        intent: Intent?,
+        flags: Int,
+        startId: Int,
+    ): Int {
+        val manager = getSystemService(NotificationManager::class.java)
+        manager.createNotificationChannel(
+            NotificationChannel(CHANNEL, getString(R.string.live_channel), NotificationManager.IMPORTANCE_LOW),
+        )
+        val notification: Notification =
+            NotificationCompat
+                .Builder(this, CHANNEL)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setContentTitle(getString(R.string.app_name))
+                .setContentText(getString(R.string.live_sharing))
+                .setOngoing(true)
+                .build()
+        ServiceCompat.startForeground(this, NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
+        if (job?.isActive != true) {
+            job =
+                scope.launch {
+                    val until = controls.controls()?.liveUntil ?: Instant.now().plusSeconds(MAX_SECONDS)
+                    while (Instant.now().isBefore(until)) {
+                        locations.collectAndSend(precise = true)
+                        delay(INTERVAL_MS)
+                    }
+                    stopSelf()
+                }
+        }
+        return START_NOT_STICKY
+    }
+
+    override fun onDestroy() {
+        scope.cancel()
+        super.onDestroy()
+    }
+
+    private companion object {
+        const val CHANNEL = "live_sharing"
+        const val NOTIFICATION_ID = 4001
+        const val INTERVAL_MS = 15_000L
+        const val MAX_SECONDS = 300L
+    }
+}

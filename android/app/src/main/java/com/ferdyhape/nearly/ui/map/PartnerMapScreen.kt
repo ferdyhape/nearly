@@ -1,5 +1,10 @@
 package com.ferdyhape.nearly.ui.map
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Arrangement
@@ -15,21 +20,27 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.PauseCircle
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Sensors
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,6 +51,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -47,6 +59,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.ferdyhape.nearly.BuildConfig
 import com.ferdyhape.nearly.R
+import com.ferdyhape.nearly.data.location.PartnerSpot
 import com.ferdyhape.nearly.data.location.STALE_AFTER_MINUTES
 import com.ferdyhape.nearly.data.location.distanceMeters
 import com.ferdyhape.nearly.ui.theme.Dimens
@@ -71,26 +84,22 @@ private const val LARGE_FONT_SCALE = 1.3f
 fun PartnerMapScreen(
     onOpenConnection: () -> Unit,
     onOpenProfile: () -> Unit,
+    onOpenPlaces: () -> Unit,
+    onOpenHistory: () -> Unit,
     viewModel: PartnerMapViewModel = hiltViewModel(),
+    controlsViewModel: MapControlsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
+    val mine by controlsViewModel.mine.collectAsState()
+    val note by controlsViewModel.message.collectAsState()
+    var pausing by remember { mutableStateOf(false) }
+    NotificationPermissionRequest()
     var now by remember { mutableStateOf(Instant.now()) }
-    LifecycleResumeEffect(Unit) {
+    RefreshEffects(onRefresh = {
         viewModel.refresh()
+        controlsViewModel.refresh()
         now = Instant.now()
-        onPauseOrDispose {}
-    }
-    // Light poll (owner-approved, Decision #49): only while this screen is visible.
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(lifecycle) {
-        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            while (true) {
-                delay(MAP_POLL_INTERVAL_MS)
-                viewModel.refresh()
-                now = Instant.now()
-            }
-        }
-    }
+    })
 
     Box(modifier = Modifier.fillMaxSize()) {
         when (val current = state) {
@@ -99,17 +108,41 @@ fun PartnerMapScreen(
             PartnerMapState.Failed ->
                 CenterMessage(stringResource(R.string.map_load_failed), onRetry = viewModel::refresh)
             is PartnerMapState.Shown ->
-                ShownMap(current, now, onRefresh = {
-                    viewModel.refresh()
-                    now = Instant.now()
-                })
+                ShownMap(
+                    state = current,
+                    now = now,
+                    onRefresh = {
+                        viewModel.refresh()
+                        now = Instant.now()
+                    },
+                    banner = {
+                        SharingBanner(mine?.paused == true, note, onResume = controlsViewModel::resume)
+                    },
+                )
         }
+        SharingButtons(
+            paused = mine?.paused == true,
+            onPause = { pausing = true },
+            controls = controlsViewModel,
+            onPlaces = onOpenPlaces,
+            onHistory = onOpenHistory,
+            modifier = Modifier.align(Alignment.TopStart).padding(Dimens.GapField),
+        )
         Row(
             modifier = Modifier.align(Alignment.TopEnd).padding(Dimens.GapField),
             horizontalArrangement = Arrangement.spacedBy(Dimens.GapTight),
         ) {
             RoundButton(Icons.Default.Person, R.string.map_profile, onOpenProfile)
             RoundButton(Icons.Default.Favorite, R.string.map_connection, onOpenConnection)
+        }
+        if (pausing) {
+            PauseSheet(
+                onPick = {
+                    pausing = false
+                    controlsViewModel.pause(it)
+                },
+                onDismiss = { pausing = false },
+            )
         }
     }
 }
@@ -119,6 +152,7 @@ private fun ShownMap(
     state: PartnerMapState.Shown,
     now: Instant,
     onRefresh: () -> Unit,
+    banner: @Composable () -> Unit,
 ) {
     var focus by remember { mutableStateOf<MapFocus?>(null) }
     var picked by remember { mutableStateOf<FocusTarget?>(null) }
@@ -155,6 +189,7 @@ private fun ShownMap(
             modifier = Modifier.align(Alignment.BottomCenter).padding(Dimens.GapField),
             verticalArrangement = Arrangement.spacedBy(Dimens.GapTight),
         ) {
+            banner()
             picked?.let { PickedCard(it, state, now) }
             InfoPanel(state = state, now = now, onRefresh = onRefresh, modifier = Modifier)
         }
@@ -229,7 +264,7 @@ private fun InfoPanel(
                 verticalArrangement = Arrangement.spacedBy(Dimens.GapTight),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                PanelText(distance, minutes, hasSpot = spot != null, modifier = Modifier.fillMaxWidth())
+                PanelText(distance, minutes, spot, state.partnerPaused, Modifier.fillMaxWidth())
                 Row(horizontalArrangement = Arrangement.spacedBy(Dimens.GapTight)) { actions() }
             }
         } else {
@@ -238,7 +273,7 @@ private fun InfoPanel(
                 horizontalArrangement = Arrangement.spacedBy(Dimens.GapTight),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                PanelText(distance, minutes, hasSpot = spot != null, modifier = Modifier.weight(1f))
+                PanelText(distance, minutes, spot, state.partnerPaused, Modifier.weight(1f))
                 actions()
             }
         }
@@ -249,7 +284,8 @@ private fun InfoPanel(
 private fun PanelText(
     distance: Double?,
     minutes: Long?,
-    hasSpot: Boolean,
+    spot: PartnerSpot?,
+    partnerPaused: Boolean,
     modifier: Modifier,
 ) {
     Column(
@@ -257,9 +293,9 @@ private fun PanelText(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Dimens.GapTight),
     ) {
-        if (!hasSpot || minutes == null) {
+        if (spot == null || minutes == null) {
             Text(
-                stringResource(R.string.map_empty),
+                stringResource(if (partnerPaused) R.string.map_partner_paused else R.string.map_empty),
                 style = MaterialTheme.typography.titleMedium,
                 textAlign = TextAlign.Center,
             )
@@ -280,6 +316,16 @@ private fun PanelText(
                 modifier = Modifier.basicMarquee(),
                 color = if (stale) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            spotDetail(spot, Instant.now())?.let {
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    modifier = Modifier.basicMarquee(),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }
@@ -321,6 +367,25 @@ private fun CenterMessage(
         onRetry?.let {
             OutlinedButton(onClick = it, modifier = Modifier.heightIn(min = Dimens.MinTouch)) {
                 Text(stringResource(R.string.pairing_retry))
+            }
+        }
+    }
+}
+
+/** Reload when the screen returns to the front, and on the visible-only light poll (Decision #49). */
+@Composable
+private fun RefreshEffects(onRefresh: () -> Unit) {
+    val latest by rememberUpdatedState(onRefresh)
+    LifecycleResumeEffect(Unit) {
+        latest()
+        onPauseOrDispose {}
+    }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                delay(MAP_POLL_INTERVAL_MS)
+                latest()
             }
         }
     }

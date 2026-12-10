@@ -51,6 +51,9 @@ interface NearlyApi {
 
 /** Profile endpoints (PRD 01 US2); kept apart from [NearlyApi] to keep each interface small. */
 interface ProfileApi {
+    @GET("profile/partner")
+    suspend fun getPartner(): Response<ProfileResponse>
+
     @GET("profile/me")
     suspend fun getProfile(): ProfileResponse
 
@@ -84,10 +87,17 @@ data class SetNameRequest(
 
 @Serializable
 data class PartnerPointResponse(
-    val latitude: Double,
-    val longitude: Double,
-    @SerialName("accuracy_m") val accuracyM: Float,
-    @SerialName("recorded_at") val recordedAt: String,
+    val paused: Boolean = false,
+    val latitude: Double = 0.0,
+    val longitude: Double = 0.0,
+    @SerialName("accuracy_m") val accuracyM: Float = 0f,
+    @SerialName("recorded_at") val recordedAt: String? = null,
+    @SerialName("battery_pct") val batteryPct: Int? = null,
+    val address: String = "",
+    @SerialName("place_name") val placeName: String = "",
+    @SerialName("live_until") val liveUntil: String? = null,
+    val movement: String = "",
+    @SerialName("stationary_since") val stationarySince: String? = null,
 )
 
 @Serializable
@@ -96,6 +106,7 @@ data class PointRequest(
     val longitude: Double,
     @SerialName("accuracy_m") val accuracyM: Float,
     @SerialName("recorded_at") val recordedAt: String,
+    @SerialName("battery_pct") val batteryPct: Int? = null,
 )
 
 @Serializable
