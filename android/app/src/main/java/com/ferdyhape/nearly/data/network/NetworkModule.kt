@@ -58,5 +58,9 @@ object NetworkModule {
 
     @Provides
     @Singleton
+    fun providePushApi(retrofit: Retrofit): PushApi = retrofit.create(PushApi::class.java)
+
+    @Provides
+    @Singleton
     fun provideProfileApi(retrofit: Retrofit): ProfileApi = retrofit.create(ProfileApi::class.java)
 }

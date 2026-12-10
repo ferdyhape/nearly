@@ -49,6 +49,8 @@ func NewHandler(pairingService *pairing.Service, locationService *location.Servi
 			mux.HandleFunc("POST /places/events", h.requireAuth(l.placeEvent))
 			mux.HandleFunc("GET /inbox", h.requireAuth(l.inbox))
 			mux.HandleFunc("DELETE /inbox", h.requireAuth(l.ackInbox))
+			mux.HandleFunc("PUT /push-token", h.requireAuth(l.setPushToken))
+			mux.HandleFunc("DELETE /push-token", h.requireAuth(l.clearPushToken))
 			mux.HandleFunc("GET /controls", h.requireAuth(l.writeControls))
 			mux.HandleFunc("PUT /controls/pause", h.requireAuth(l.pause))
 			mux.HandleFunc("DELETE /controls/pause", h.requireAuth(l.resume))

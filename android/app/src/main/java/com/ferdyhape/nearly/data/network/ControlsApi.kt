@@ -59,6 +59,19 @@ interface ControlsApi {
     ): Response<ControlsResponse>
 }
 
+/** Registers the FCM wake-up token (spec Decision #7). */
+interface PushApi {
+    @PUT("push-token")
+    suspend fun setPushToken(
+        @Body request: PushTokenRequest,
+    ): Response<Unit>
+}
+
+@Serializable
+data class PushTokenRequest(
+    val token: String,
+)
+
 @Serializable
 data class RetentionRequest(
     val days: Int,

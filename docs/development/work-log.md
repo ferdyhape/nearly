@@ -488,3 +488,12 @@ Chronological record of progress: "what was done", not "what was decided" (that 
 **Status:** In progress
 
 **Notes:** onboarding and Live Stop still need a manual look; see revision-log entry of the same date.
+
+
+## 2026-12-10 - Agent - FCM wake-up push
+
+**Done:** backend FCM sender, token endpoints and storage, wake-ups on live request, place event and low battery; Android messaging service and token registration; owner guide `fcm-setup.md`. Backend `go test ./...` and Android ktlint, detekt, unit tests and assembleDebug pass.
+
+**Status:** In progress
+
+**Notes:** not yet tried with a real push. Owner must set the env var, deploy, and test live with the partner app closed (see fcm-setup.md). Check that a live item shows a notification only as Decision #14 allows.

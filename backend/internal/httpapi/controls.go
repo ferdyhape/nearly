@@ -37,7 +37,7 @@ func decode(w http.ResponseWriter, r *http.Request, v any) bool {
 // fail maps a service error to an HTTP status.
 func fail(w http.ResponseWriter, err error) {
 	switch {
-	case errors.Is(err, location.ErrInvalidPlace), errors.Is(err, location.ErrBadPause), errors.Is(err, location.ErrBadRetention):
+	case errors.Is(err, location.ErrInvalidPlace), errors.Is(err, location.ErrBadPause), errors.Is(err, location.ErrBadRetention), errors.Is(err, location.ErrBadPushToken):
 		writeError(w, http.StatusBadRequest, err.Error())
 	case errors.Is(err, location.ErrNotPaired):
 		writeError(w, http.StatusConflict, "not paired yet")
@@ -131,6 +131,28 @@ func (h *locationHandlers) inbox(w http.ResponseWriter, r *http.Request) {
 		out = append(out, item{i.ID, i.Kind, i.Body, i.CreatedAt})
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"items": out})
+}
+
+func (h *locationHandlers) setPushToken(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Token string `json:"token"`
+	}
+	if !decode(w, r, &req) {
+		return
+	}
+	if err := h.service.SetPushToken(r.Context(), h.uid(r), req.Token); err != nil {
+		fail(w, err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (h *locationHandlers) clearPushToken(w http.ResponseWriter, r *http.Request) {
+	if err := h.service.ClearPushToken(r.Context(), h.uid(r)); err != nil {
+		fail(w, err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
 }
 
 func (h *locationHandlers) ackInbox(w http.ResponseWriter, r *http.Request) {

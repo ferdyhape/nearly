@@ -47,7 +47,16 @@ type Service struct {
 	controls  *storage.ControlsStore
 	geocoder  Geocoder
 	now       func() time.Time
+	waker     Waker
 }
+
+// Waker wakes a phone so it pulls its inbox. The message carries no content.
+type Waker interface {
+	Wake(ctx context.Context, token string) error
+}
+
+// SetWaker enables push wake-ups; without one, phones only pull on their own.
+func (s *Service) SetWaker(w Waker) { s.waker = w }
 
 // NewService builds a Service. pairs resolves a user's active pair; the
 // points themselves are only ever stored under that pair.

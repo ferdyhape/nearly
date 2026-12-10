@@ -245,6 +245,35 @@ func (s *ControlsStore) AckInbox(ctx context.Context, userID string, upToID int6
 	return err
 }
 
+// SetPushToken stores the FCM token of userID, replacing any older one.
+func (s *ControlsStore) SetPushToken(ctx context.Context, userID, token string) error {
+	_, err := s.db.ExecContext(ctx, `
+		INSERT INTO push_tokens (user_id, token) VALUES (?, ?)
+		ON DUPLICATE KEY UPDATE token = VALUES(token)`, userID, token)
+	return err
+}
+
+// PushToken returns the FCM token of userID, or ErrNotFound.
+func (s *ControlsStore) PushToken(ctx context.Context, userID string) (string, error) {
+	var token string
+	err := s.db.QueryRowContext(ctx, `SELECT token FROM push_tokens WHERE user_id = ?`, userID).Scan(&token)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", ErrNotFound
+	}
+	return token, err
+}
+
+// DeletePushToken removes the token of userID; when token is not empty only
+// that exact token is removed (FCM reported it as no longer valid).
+func (s *ControlsStore) DeletePushToken(ctx context.Context, userID, token string) error {
+	if token == "" {
+		_, err := s.db.ExecContext(ctx, `DELETE FROM push_tokens WHERE user_id = ?`, userID)
+		return err
+	}
+	_, err := s.db.ExecContext(ctx, `DELETE FROM push_tokens WHERE user_id = ? AND token = ?`, userID, token)
+	return err
+}
+
 // DeleteMyPoints removes every stored point of userID (PRD 08 delete data).
 func (s *ControlsStore) DeleteMyPoints(ctx context.Context, userID string) error {
 	_, err := s.db.ExecContext(ctx, `DELETE FROM location_points WHERE user_id = ?`, userID)
