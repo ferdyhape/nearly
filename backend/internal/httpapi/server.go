@@ -63,17 +63,6 @@ func NewHandler(pairingService *pairing.Service, locationService *location.Servi
 			mux.HandleFunc("GET /profile/me/photo", h.requireAuth(p.myPhoto))
 			mux.HandleFunc("GET /profile/partner/photo", h.requireAuth(p.partnerPhoto))
 		}
-
-		if profileService != nil {
-			p := &profileHandlers{service: profileService}
-			mux.HandleFunc("GET /profile/me", h.requireAuth(p.me))
-			mux.HandleFunc("PUT /profile/me", h.requireAuth(p.setName))
-			mux.HandleFunc("GET /profile/partner", h.requireAuth(p.partner))
-			mux.HandleFunc("PUT /profile/photo", h.requireAuth(p.setPhoto))
-			mux.HandleFunc("DELETE /profile/photo", h.requireAuth(p.deletePhoto))
-			mux.HandleFunc("GET /profile/me/photo", h.requireAuth(p.myPhoto))
-			mux.HandleFunc("GET /profile/partner/photo", h.requireAuth(p.partnerPhoto))
-		}
 	}
 
 	return mux
