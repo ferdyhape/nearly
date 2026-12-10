@@ -26,6 +26,19 @@ Chronological record of progress: "what was done", not "what was decided" (that 
 
 ---
 
+## 2026-12-10 — Agent — Phase 1 Profile (PRD 01 US2)
+
+**Done:**
+- Backend: migration `00003_user_profile.sql`, `profile` service, `/profile/*` routes, photo files under `NEARLY_PHOTO_DIR`; tests for names, photos, pair isolation.
+- Android: `ProfileApi`, `ProfileRepository`, `PhotoEncoder` (256 px JPEG), `ProfileViewModel`, `Avatar`, `ProfileSection` (setup after account creation; edit on its own page opened from Connection), forced full-page location step after the name (`LocationRequiredContent`), new `PairingUiState.NeedsProfile`, EN/ID strings, unit tests for photo geometry and initials. Verified on emulator 5554: welcome, recovery key, name, location gate, system dialog, link page. Not verified: edit profile page, photo picker, large font, dark mode.
+
+**Status:** 🟡 In progress (on-device check not finished)
+
+**Verification:** backend `go vet`, `go test -p 1 ./...`, golangci-lint 0 issues. Android `ktlintCheck`, `detekt`, `testDebugUnitTest`, `lintDebug`, `assembleDebug` pass. NOT verified on a device: the setup and edit screens, photo picker, keyboard, large font, dark mode (the emulator was showing another build when checked).
+
+**Blockers/notes:**
+- Photo cache is in memory only; the partner's photo and map markers come with the map polish.
+
 ## 2026-12-10 — Agent — Phase 1 Location & Map (slice 3: map)
 
 **Done:**
@@ -356,3 +369,13 @@ Chronological record of progress: "what was done", not "what was decided" (that 
 **Blockers/notes:**
 - Android SDK and Gradle are not on this computer; the owner installs Android Studio, then the Android project is created.
 - Still open in Phase 0: VPS firewall and database user, `nearly.ferdyhape.com` with Cloudflare, FCM project and test push, Android project and Android CI job, sample-data approach.
+
+## 2026-12-10 — Agent — Profile follow-ups and design checks
+
+**Done:**
+- Profile moved out of Connection: round icon buttons (Profile, Connection) on the map; centered text; forced two-step location permission (`LocationRequiredContent`, "all the time" required); light 45 s map poll only while the map is visible (owner approved, Decision #49); own-position fallback so distance is not lost when the system cache expires; `Dimens.CodeLetterSpacing`; spacing rules and consistency status in `04-design-system.md`.
+- Verified on emulator by looking: map, Profile, linked page, forced location page; dark mode and font 1.5 (map, Profile); 360dp width and a 30-character name without spaces.
+
+**Status:** 🟡 In progress
+
+**Notes:** map tiles stay light in dark theme; photo picker and the other forms with the keyboard open are not yet checked.

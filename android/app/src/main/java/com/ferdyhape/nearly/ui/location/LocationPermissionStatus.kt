@@ -30,17 +30,25 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.ferdyhape.nearly.R
 import com.ferdyhape.nearly.ui.pairing.BusyButton
+import com.ferdyhape.nearly.ui.pairing.HeroKind
+import com.ferdyhape.nearly.ui.pairing.ScreenHeader
 import com.ferdyhape.nearly.ui.theme.Dimens
 
-private enum class LocationAccess { None, WhileUsing, Always }
+enum class LocationAccess { None, WhileUsing, Always }
+
+/** Current location access and the action that asks for the next missing step. */
+class LocationPermission(
+    val access: LocationAccess,
+    val request: () -> Unit,
+)
 
 /**
- * Explains and requests location access in two steps (PRD 02, F5): first
- * "while using the app", then "all the time", which Android only grants
- * after the first, and on Android 11+ only from system settings.
+ * Tracks location access in two steps (PRD 02, F5): first "while using the
+ * app", then "all the time", which Android only grants after the first, and on
+ * Android 11+ only from system settings. Re-read whenever the app resumes.
  */
 @Composable
-fun LocationPermissionStatus() {
+fun rememberLocationPermission(): LocationPermission {
     val context = LocalContext.current
     var access by remember { mutableStateOf(context.locationAccess()) }
     LifecycleResumeEffect(Unit) {
@@ -67,12 +75,29 @@ fun LocationPermissionStatus() {
                 access == LocationAccess.None && context.permanentlyDenied() -> context.openAppSettings()
             }
         }
+    val request = {
+        when (access) {
+            LocationAccess.None ->
+                foregroundLauncher.launch(
+                    arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
+                )
+            LocationAccess.WhileUsing -> requestBackground()
+            LocationAccess.Always -> Unit
+        }
+    }
+    return LocationPermission(access, request)
+}
 
+/** The Connection page's status: what is shared and the next permission step, if any. */
+@Composable
+fun LocationPermissionStatus() {
+    val permission = rememberLocationPermission()
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(Dimens.GapField),
     ) {
-        val bodyRes = if (access == LocationAccess.Always) R.string.location_sharing else R.string.location_none_body
+        val bodyRes =
+            if (permission.access == LocationAccess.Always) R.string.location_sharing else R.string.location_none_body
         Text(
             stringResource(bodyRes),
             style = MaterialTheme.typography.bodyLarge,
@@ -80,21 +105,27 @@ fun LocationPermissionStatus() {
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
-        when (access) {
+        when (permission.access) {
             LocationAccess.None ->
-                BusyButton(stringResource(R.string.location_none_action), busy = false, onClick = {
-                    foregroundLauncher.launch(
-                        arrayOf(
-                            Manifest.permission.ACCESS_FINE_LOCATION,
-                            Manifest.permission.ACCESS_COARSE_LOCATION,
-                        ),
-                    )
-                })
+                BusyButton(stringResource(R.string.location_none_action), permission.request, busy = false)
             LocationAccess.WhileUsing ->
-                BusyButton(stringResource(R.string.location_background_action), requestBackground, busy = false)
+                BusyButton(stringResource(R.string.location_background_action), permission.request, busy = false)
             LocationAccess.Always -> Unit
         }
     }
+}
+
+/** Full page shown after the name step until location access is fully granted (all the time) (PRD 02, F5). */
+@Composable
+fun LocationRequiredContent(permission: LocationPermission) {
+    val firstStep = permission.access == LocationAccess.None
+    ScreenHeader(
+        HeroKind.Pin,
+        stringResource(if (firstStep) R.string.location_required_title else R.string.location_always_title),
+        stringResource(if (firstStep) R.string.location_required_body else R.string.location_always_body),
+    )
+    val action = if (firstStep) R.string.location_none_action else R.string.location_background_action
+    BusyButton(stringResource(action), permission.request, busy = false)
 }
 
 private fun Context.has(permission: String): Boolean {

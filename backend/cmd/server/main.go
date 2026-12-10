@@ -14,6 +14,7 @@ import (
 	"github.com/ferdyhape/nearly/backend/internal/httpapi"
 	"github.com/ferdyhape/nearly/backend/internal/location"
 	"github.com/ferdyhape/nearly/backend/internal/pairing"
+	"github.com/ferdyhape/nearly/backend/internal/profile"
 	"github.com/ferdyhape/nearly/backend/internal/storage"
 )
 
@@ -49,12 +50,17 @@ func main() {
 	pairingStore := storage.NewPairingStore(db)
 	pairingService := pairing.NewService(pairingStore)
 	locationService := location.NewService(pairingStore, storage.NewLocationStore(db))
+	photoStore, err := storage.NewPhotoStore(cfg.PhotoDir)
+	if err != nil {
+		log.Fatalf("photos: %v", err)
+	}
+	profileService := profile.NewService(storage.NewProfileStore(db), photoStore)
 
 	go purgeLoop(locationService)
 
 	srv := &http.Server{
 		Addr:              cfg.Addr,
-		Handler:           httpapi.NewHandler(pairingService, locationService),
+		Handler:           httpapi.NewHandler(pairingService, locationService, profileService),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 

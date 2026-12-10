@@ -1,6 +1,7 @@
 package com.ferdyhape.nearly.ui.map
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,29 +10,47 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.ferdyhape.nearly.BuildConfig
 import com.ferdyhape.nearly.R
 import com.ferdyhape.nearly.data.location.STALE_AFTER_MINUTES
 import com.ferdyhape.nearly.data.location.distanceMeters
 import com.ferdyhape.nearly.ui.theme.Dimens
+import kotlinx.coroutines.delay
 import java.time.Duration
 import java.time.Instant
 
@@ -45,15 +64,32 @@ private const val MINUTES_PER_HOUR = 60
  * It reloads when the screen returns to the front or on refresh, never on a
  * timer (spec Decisions #6, #30).
  */
+private const val MAP_POLL_INTERVAL_MS = 45_000L
+private const val LARGE_FONT_SCALE = 1.3f
+
 @Composable
 fun PartnerMapScreen(
     onOpenConnection: () -> Unit,
+    onOpenProfile: () -> Unit,
     viewModel: PartnerMapViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
+    var now by remember { mutableStateOf(Instant.now()) }
     LifecycleResumeEffect(Unit) {
         viewModel.refresh()
+        now = Instant.now()
         onPauseOrDispose {}
+    }
+    // Light poll (owner-approved, Decision #49): only while this screen is visible.
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                delay(MAP_POLL_INTERVAL_MS)
+                viewModel.refresh()
+                now = Instant.now()
+            }
+        }
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -62,27 +98,18 @@ fun PartnerMapScreen(
             PartnerMapState.Empty -> CenterMessage(stringResource(R.string.map_empty))
             PartnerMapState.Failed ->
                 CenterMessage(stringResource(R.string.map_load_failed), onRetry = viewModel::refresh)
-            is PartnerMapState.Shown -> ShownMap(current, onRefresh = viewModel::refresh)
+            is PartnerMapState.Shown ->
+                ShownMap(current, now, onRefresh = {
+                    viewModel.refresh()
+                    now = Instant.now()
+                })
         }
-        ConnectionPill(onOpenConnection, Modifier.align(Alignment.TopEnd).padding(Dimens.GapField))
-    }
-}
-
-@Composable
-private fun ConnectionPill(
-    onClick: () -> Unit,
-    modifier: Modifier,
-) {
-    Surface(
-        onClick = onClick,
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(Dimens.Hairline, MaterialTheme.colorScheme.outlineVariant),
-        shadowElevation = Dimens.GapTight,
-        modifier = modifier.heightIn(min = Dimens.MinTouch),
-    ) {
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = Dimens.GapField)) {
-            Text(stringResource(R.string.map_connection), style = MaterialTheme.typography.labelLarge)
+        Row(
+            modifier = Modifier.align(Alignment.TopEnd).padding(Dimens.GapField),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.GapTight),
+        ) {
+            RoundButton(Icons.Default.Person, R.string.map_profile, onOpenProfile)
+            RoundButton(Icons.Default.Favorite, R.string.map_connection, onOpenConnection)
         }
     }
 }
@@ -90,18 +117,72 @@ private fun ConnectionPill(
 @Composable
 private fun ShownMap(
     state: PartnerMapState.Shown,
+    now: Instant,
     onRefresh: () -> Unit,
 ) {
+    var focus by remember { mutableStateOf<MapFocus?>(null) }
+    var picked by remember { mutableStateOf<FocusTarget?>(null) }
+    val spot = state.spot
+    val distance =
+        state.own?.let { own ->
+            spot?.let { distanceMeters(own.latitude, own.longitude, it.latitude, it.longitude) }
+        }
+    val distanceLabel = distance?.let { formatDistance(it) }
+
+    fun focusOn(target: FocusTarget) {
+        focus = MapFocus(target, (focus?.nonce ?: 0) + 1)
+    }
     Box(modifier = Modifier.fillMaxSize()) {
         if (BuildConfig.MAP_KEY.isBlank()) {
             CenterMessage(stringResource(R.string.map_key_missing))
         } else {
-            PartnerMapView(state = state, modifier = Modifier.fillMaxSize())
+            PartnerMapView(
+                state = state,
+                distanceLabel = distanceLabel,
+                focus = focus,
+                onPick = { hit ->
+                    picked = hit
+                    hit?.let(::focusOn)
+                },
+                modifier = Modifier.fillMaxSize(),
+            )
         }
-        InfoPanel(
-            state = state,
-            onRefresh = onRefresh,
+        FocusButtons(
+            onFocus = ::focusOn,
+            modifier = Modifier.align(Alignment.CenterEnd).padding(Dimens.GapField),
+        )
+        Column(
             modifier = Modifier.align(Alignment.BottomCenter).padding(Dimens.GapField),
+            verticalArrangement = Arrangement.spacedBy(Dimens.GapTight),
+        ) {
+            picked?.let { PickedCard(it, state, now) }
+            InfoPanel(state = state, now = now, onRefresh = onRefresh, modifier = Modifier)
+        }
+    }
+}
+
+@Composable
+private fun PickedCard(
+    target: FocusTarget,
+    state: PartnerMapState.Shown,
+    now: Instant,
+) {
+    val spot = state.spot
+    val own = state.own
+    if (target == FocusTarget.Partner && spot != null) {
+        val minutes = Duration.between(spot.recordedAt, now).toMinutes().coerceAtLeast(0)
+        DetailCard(
+            title = stringResource(R.string.map_partner_label),
+            lines =
+                listOf(
+                    stringResource(R.string.map_card_accuracy, spot.accuracyM.toInt()),
+                    ageText(minutes),
+                ),
+        )
+    } else if (target == FocusTarget.Me && own != null) {
+        DetailCard(
+            title = stringResource(R.string.map_card_you),
+            lines = listOf(stringResource(R.string.map_card_accuracy, own.accuracyM.toInt())),
         )
     }
 }
@@ -109,12 +190,16 @@ private fun ShownMap(
 @Composable
 private fun InfoPanel(
     state: PartnerMapState.Shown,
+    now: Instant,
     onRefresh: () -> Unit,
     modifier: Modifier,
 ) {
     val spot = state.spot
-    val minutes = Duration.between(spot.recordedAt, Instant.now()).toMinutes().coerceAtLeast(0)
-    val distance = state.own?.let { distanceMeters(it.latitude, it.longitude, spot.latitude, spot.longitude) }
+    val minutes = spot?.let { Duration.between(it.recordedAt, now).toMinutes().coerceAtLeast(0) }
+    val distance =
+        state.own?.let { own ->
+            spot?.let { distanceMeters(own.latitude, own.longitude, it.latitude, it.longitude) }
+        }
     val context = LocalContext.current
     val label = stringResource(R.string.map_partner_label)
     Surface(
@@ -123,33 +208,78 @@ private fun InfoPanel(
         shadowElevation = Dimens.GapTight,
         modifier = modifier.fillMaxWidth(),
     ) {
-        Column(
-            modifier = Modifier.padding(Dimens.CardPadding),
-            verticalArrangement = Arrangement.spacedBy(Dimens.GapTight),
-        ) {
+        val largeText = LocalDensity.current.fontScale > LARGE_FONT_SCALE
+        val actions: @Composable () -> Unit = {
+            if (spot != null) {
+                FilledTonalIconButton(
+                    onClick = { openInMaps(context, spot.latitude, spot.longitude, label) },
+                    modifier = Modifier.size(Dimens.MinTouch),
+                ) {
+                    Icon(Icons.Default.Place, contentDescription = stringResource(R.string.map_open_in_maps))
+                }
+            }
+            FilledTonalIconButton(onClick = onRefresh, modifier = Modifier.size(Dimens.MinTouch)) {
+                Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.map_refresh))
+            }
+        }
+        // With a large system font the text gets the full width and the buttons drop below it.
+        if (largeText) {
+            Column(
+                modifier = Modifier.padding(Dimens.CardPadding),
+                verticalArrangement = Arrangement.spacedBy(Dimens.GapTight),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                PanelText(distance, minutes, hasSpot = spot != null, modifier = Modifier.fillMaxWidth())
+                Row(horizontalArrangement = Arrangement.spacedBy(Dimens.GapTight)) { actions() }
+            }
+        } else {
+            Row(
+                modifier = Modifier.padding(Dimens.CardPadding),
+                horizontalArrangement = Arrangement.spacedBy(Dimens.GapTight),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                PanelText(distance, minutes, hasSpot = spot != null, modifier = Modifier.weight(1f))
+                actions()
+            }
+        }
+    }
+}
+
+@Composable
+private fun PanelText(
+    distance: Double?,
+    minutes: Long?,
+    hasSpot: Boolean,
+    modifier: Modifier,
+) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Dimens.GapTight),
+    ) {
+        if (!hasSpot || minutes == null) {
+            Text(
+                stringResource(R.string.map_empty),
+                style = MaterialTheme.typography.titleMedium,
+                textAlign = TextAlign.Center,
+            )
+        } else {
             Text(
                 text = distance?.let { formatDistance(it) } ?: stringResource(R.string.map_distance_unknown),
                 style = MaterialTheme.typography.headlineMedium,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
+            val stale = minutes >= STALE_AFTER_MINUTES
             Text(
                 text = ageText(minutes),
                 style = MaterialTheme.typography.bodyMedium,
-                color =
-                    if (minutes >= STALE_AFTER_MINUTES) {
-                        MaterialTheme.colorScheme.error
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                modifier = Modifier.basicMarquee(),
+                color = if (stale) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(Dimens.GapTight)) {
-                Button(
-                    onClick = { openInMaps(context, spot.latitude, spot.longitude, label) },
-                    modifier = Modifier.weight(1f).heightIn(min = Dimens.MinTouch),
-                ) { Text(stringResource(R.string.map_open_in_maps)) }
-                OutlinedButton(onClick = onRefresh, modifier = Modifier.heightIn(min = Dimens.MinTouch)) {
-                    Text(stringResource(R.string.map_refresh))
-                }
-            }
         }
     }
 }

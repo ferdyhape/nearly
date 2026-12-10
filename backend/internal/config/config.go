@@ -16,6 +16,9 @@ type Config struct {
 	// database. Always read from the environment; never hold a default or
 	// a value checked into the repository (engineering standard).
 	DatabaseURL string
+	// PhotoDir is the directory that holds profile photos, one JPEG file
+	// per user (spec Decision #52).
+	PhotoDir string
 }
 
 // Load reads the configuration from environment variables.
@@ -33,5 +36,10 @@ func Load() (Config, error) {
 		return Config{}, fmt.Errorf("DATABASE_URL is required")
 	}
 
-	return Config{Addr: addr, DatabaseURL: databaseURL}, nil
+	photoDir := os.Getenv("NEARLY_PHOTO_DIR")
+	if photoDir == "" {
+		photoDir = "photos"
+	}
+
+	return Config{Addr: addr, DatabaseURL: databaseURL, PhotoDir: photoDir}, nil
 }

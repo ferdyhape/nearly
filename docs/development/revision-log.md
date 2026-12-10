@@ -33,6 +33,70 @@ This file is a chronological INDEX pointing to those changes, not a substitute f
 **Code impact:** files/modules to adjust (if code already exists).
 ```
 
+-----
+
+## 2026-12-10 — Location "all the time" is required (owner)
+
+**Type:** decision
+**Context:** Open question from the permission gate.
+**Statement/revision:** Owner: "izin all the time wajib".
+**Decision:** The forced location page blocks until access is "all the time": step 1 asks while-using, step 2 (own title and text) sends the user to settings on Android 11+. Verified on Device 2 by revoking background access.
+**Documents updated:** [PRD 02](../prd/02-location-and-map.md) US3, [04-design-system](../architecture/04-design-system.md) 2.3.
+**Code impact:** `PairingScreen.kt`, `LocationPermissionStatus.kt`, strings.
+
+-
+
+## 2026-12-10 — Profile from the map, centered text, location timeout (owner-directed)
+
+**Type:** correction
+**Context:** Owner reviewed the screens: Profile must be reachable from outside Connection, text must be centered, and the partner point never appeared after re-linking.
+**Statement/revision:** The map shows two round icon buttons at the top right: Profile (left) and Connection (right). Connection no longer has an Edit profile button; Back from Profile returns to the map. Map panel and linked page text are centered. `LocationSource.currentFix()` now gives up the fused request after 15 s and falls back to the platform last location, because the fused request could hang (for example after the dev script force-stops Play services) and nothing was sent. The owner also pointed to the Kantong Ajaib design system (latest `main`); its rules (not components) are written in design system 2.2.
+**Decision:** As stated. Points of an unlinked pair are not shown after re-linking (by design); a new send is needed.
+**Documents updated:** [04-design-system](../architecture/04-design-system.md) 2.2.
+**Code impact:** `ui/map/PartnerMapScreen.kt`, `ui/pairing/PairingScreen.kt`, `PairingContent.kt`, `data/location/LocationSource.kt`, strings (`map_profile`).
+
+---
+
+## 2026-12-10 — Profile implementation choices
+
+**Type:** decision
+**Context:** Building PRD 01 US2 (spec Decision #52).
+**Statement/revision:** Photos are decoded with the platform `ImageDecoder` (handles rotation, no new dependency). The profile endpoints live in their own Retrofit interface `ProfileApi` (detekt function limit). The profile step is a new state `NeedsProfile` shown after account creation and whenever an account has no name. The photo is uploaded as soon as it is picked; the name is saved with the button. The photo is cached in memory only for now.
+**Decision:** As stated; no PRD behaviour changed.
+**Documents updated:** [codebase-map](codebase-map.md), [work-log](work-log.md).
+**Code impact:** `ui/profile`, `data/ProfileRepository.kt`, `data/PhotoEncoder.kt`, `data/network/NearlyApi.kt`.
+
+---
+
+## 2026-12-10 — Forced location step and separate profile page (owner-directed)
+
+**Type:** correction
+**Context:** The first profile build put the edit form and the permission card on the Connection page, breaking one focal point per screen. The owner asked for the permission to be its own forced page after the name step, and the profile to be its own page.
+**Statement/revision:** Order is now account, recovery key, name, a full "Share where you are" page, then link or map. The page blocks everything until at least "while using the app" is granted; "all the time" is still asked right after but never blocks. Connection only has an "Edit profile" button that opens a separate profile page (Back returns to Connection).
+**Decision:** As stated. Gate checks "while using" only; confirm with the owner if "all the time" should also be required.
+**Documents updated:** [work-log](work-log.md).
+**Code impact:** `ui/pairing/PairingScreen.kt`, `PairingContent.kt`, `ui/location/LocationPermissionStatus.kt` (`rememberLocationPermission`, `LocationRequiredContent`), `HeroIcon.kt`.
+
+---
+
+## 2026-12-10 — Automatic first send and own-only map (owner-directed)
+
+**Type:** decision
+**Context:** The owner asked why the debug button was needed to share a first position, and wanted the map to show only the user's own point while the partner has not shared yet.
+**Statement/revision:** Once linked and location access is granted, the app queues one immediate send (`LocationScheduler.syncNow`, one-time work) on top of the 15-minute run; no polling is added. If the partner has no point yet but this phone has a recent fix, the map shows only the own point with the message "Your partner hasn't shared a location yet." A linked account always finished the name and location steps first, so a half-set-up partner cannot be in the link.
+**Decision:** As stated; the debug button stays for development only.
+**Documents updated:** [work-log](work-log.md).
+**Code impact:** `data/location/LocationScheduler.kt`, `ui/location/InitialLocationViewModel.kt`, `ui/map/*`.
+
+## 2026-12-10 — Button rules written down, lighter actions (owner-directed)
+
+**Type:** decision
+**Context:** The owner found full-width buttons everywhere and asked that the rules from `design-principles` (ferdy-craft) be written into the project so they are not forgotten.
+**Statement/revision:** One filled primary per screen; secondary actions use icons when clear (Refresh, Open in Maps, Edit) or text buttons at natural width (Unlink in error color, debug, Back). Rules added as section 2.1 of the design system. New dependency `androidx.compose.material:material-icons-core` (AndroidX, free, BOM-managed) for the icons. Dev script gets menu `L` (random Indonesian locations).
+**Decision:** As stated. No `.design-principles/` folder created.
+**Documents updated:** [design system](../architecture/04-design-system.md), [local-testing](local-testing.md).
+**Code impact:** `ui/map/PartnerMapScreen.kt`, `ui/pairing/PairingContent.kt`, `DebugLocationViewModel.kt`, `ui/theme/Dimens.kt` (`IconInline`), `libs.versions.toml`, `app/build.gradle.kts`.
+
 ---
 
 ## 2026-12-10 — Richer map, profile, idea backlog (owner-directed)
@@ -276,3 +340,7 @@ This file is a chronological INDEX pointing to those changes, not a substitute f
 **Code impact:** none yet.
 
 ---
+
+### 2026-12-10 - Light poll of the partner point on the map (owner approved, Decision #49)
+
+- The map screen reloads the partner point every 45 s, only while the screen is visible (STARTED); no background work. The Updated ... ago text now ticks with the clock; before, it only changed when the partner's data changed.

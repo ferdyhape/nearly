@@ -1,4 +1,4 @@
-﻿<resources>
+<resources>
     <string name="app_name">Nearly</string>
 
     <string name="pairing_loading">Memuat</string>
@@ -43,6 +43,11 @@
     <string name="pairing_or">atau</string>
     <string name="location_none_body">Agar lokasimu tampil untuk pasangan, Nearly perlu akses ke lokasi.</string>
     <string name="location_none_action">Izinkan lokasi</string>
+    <string name="location_required_title">Bagikan lokasimu</string>
+    <string name="location_required_body">Nearly butuh lokasimu untuk menampilkannya ke pasanganmu, dan hanya ke pasanganmu. Kamu tidak bisa lanjut tanpa izin ini.</string>
+    <string name="map_profile">Profil</string>
+    <string name="location_always_title">Tetap bagikan di latar belakang</string>
+    <string name="location_always_body">Langkah terakhir: pilih \"Selalu izinkan\" di pengaturan, agar pasanganmu tetap melihatmu saat Nearly ditutup. Kamu tidak bisa lanjut tanpa ini.</string>
     <string name="location_background_action">Selalu izinkan</string>
     <string name="location_sharing">Pasanganmu bisa melihat posisimu.</string>
 
@@ -58,8 +63,27 @@
     <string name="map_old_position">Posisi lama</string>
     <string name="map_partner_label">Pasangan</string>
     <string name="map_open_in_maps">Buka di Maps</string>
+    <string name="map_focus_me">Tampilkan saya</string>
+    <string name="map_focus_partner">Tampilkan pasangan</string>
+    <string name="map_focus_both">Tampilkan keduanya</string>
+    <string name="map_card_you">Kamu</string>
+    <string name="map_card_accuracy">Akurat sekitar %1$d m</string>
     <string name="map_refresh">Segarkan</string>
     <string name="map_connection">Koneksi</string>
     <string name="map_back">Kembali ke peta</string>
+    <string name="profile_setup_title">Kami panggil kamu siapa?</string>
+    <string name="profile_setup_body">Pasanganmu melihat nama dan foto ini di peta.</string>
+    <string name="profile_title">Profilmu</string>
+    <string name="profile_name_label">Nama</string>
+    <string name="profile_name_counter">%1$d/%2$d</string>
+    <string name="profile_add_photo">Tambah foto</string>
+    <string name="profile_change_photo">Ganti foto</string>
+    <string name="profile_remove_photo">Hapus foto</string>
+    <string name="profile_continue">Lanjut</string>
+    <string name="profile_save">Simpan</string>
+    <string name="profile_photo_description">Foto %1$s</string>
+    <string name="profile_error_name">Isi nama 1 sampai 30 karakter.</string>
+    <string name="profile_error_photo">Foto itu tidak bisa dipakai. Coba foto lain.</string>
+    <string name="profile_load_failed">Profilmu tidak bisa dimuat. Periksa koneksi lalu coba lagi.</string>
 </resources>
 

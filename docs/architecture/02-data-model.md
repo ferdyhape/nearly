@@ -22,11 +22,11 @@ erDiagram
     USER ||--o| PAUSE : "may have"
 ```
 
-Built so far (Pairing & Account, PRD 01): USER, DEVICE, PAIR, PAIR_MEMBER, LINK_CODE, in `backend/internal/storage/migrations/00001_pairing_and_account.sql`. Everything else below is still only a proposal.
+Built so far (Pairing & Account, PRD 01; profile columns on USER are in migration `00003`): USER, DEVICE, PAIR, PAIR_MEMBER, LINK_CODE, in `backend/internal/storage/migrations/00001_pairing_and_account.sql`. Everything else below is still only a proposal.
 
 ## 3. Details per Entity
 
-**USER** — one partner. `id` (`CHAR(36)` UUID, not `BINARY(16)` — simpler to read and debug for a two-row table; deviation from the original proposal), `recovery_key_hash` (SHA-256 of the recovery key: high-entropy and random, not a user-chosen password, so a fast deterministic hash is appropriate, unlike a password hash; unique, so F5 can look a user up by it). No display name or other profile field exists; none is required by PRD 01. Does **not** hold a `pair_id` (deviation from the original proposal — see PAIR_MEMBER).
+**USER** — one partner. `id` (`CHAR(36)` UUID, not `BINARY(16)` — simpler to read and debug for a two-row table; deviation from the original proposal), `recovery_key_hash` (SHA-256 of the recovery key: high-entropy and random, not a user-chosen password, so a fast deterministic hash is appropriate, unlike a password hash; unique, so F5 can look a user up by it). Profile (PRD 01 US2, migration `00003_user_profile.sql`): `display_name` (`VARCHAR(30)`, nullable until the user sets it) and `photo_version` (`BIGINT`, the time the photo last changed in ms; 0 means no photo, and the app uses it to refresh its cached copy). The photo itself is a file, one JPEG per user (`<NEARLY_PHOTO_DIR>/<user id>.jpg`, at most 200 KB), not a database column, so the database stays small. Does **not** hold a `pair_id` (deviation from the original proposal — see PAIR_MEMBER).
 
 **DEVICE** — a phone of a user. `id`, `user_id`, `token_hash` (SHA-256 of the bearer token every authenticated request presents), `push_token` (nullable; set once FCM is wired up), `last_seen_at`. A user may have more than one device (confirmed by building it this way: nothing makes `user_id` unique on `devices`) — F5 (move to a new phone) adds a device to an existing user rather than replacing one.
 

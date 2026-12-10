@@ -8,12 +8,13 @@ import (
 
 	"github.com/ferdyhape/nearly/backend/internal/location"
 	"github.com/ferdyhape/nearly/backend/internal/pairing"
+	"github.com/ferdyhape/nearly/backend/internal/profile"
 	"github.com/ferdyhape/nearly/backend/internal/ratelimit"
 )
 
 // NewHandler returns the HTTP handler for the backend. pairingService is
 // nil in tests that only exercise /healthz.
-func NewHandler(pairingService *pairing.Service, locationService *location.Service) http.Handler {
+func NewHandler(pairingService *pairing.Service, locationService *location.Service, profileService *profile.Service) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", healthz)
 
@@ -36,6 +37,17 @@ func NewHandler(pairingService *pairing.Service, locationService *location.Servi
 			l := &locationHandlers{service: locationService}
 			mux.HandleFunc("POST /locations", h.requireAuth(l.record))
 			mux.HandleFunc("GET /locations/partner", h.requireAuth(l.partner))
+		}
+
+		if profileService != nil {
+			p := &profileHandlers{service: profileService}
+			mux.HandleFunc("GET /profile/me", h.requireAuth(p.me))
+			mux.HandleFunc("PUT /profile/me", h.requireAuth(p.setName))
+			mux.HandleFunc("GET /profile/partner", h.requireAuth(p.partner))
+			mux.HandleFunc("PUT /profile/photo", h.requireAuth(p.setPhoto))
+			mux.HandleFunc("DELETE /profile/photo", h.requireAuth(p.deletePhoto))
+			mux.HandleFunc("GET /profile/me/photo", h.requireAuth(p.myPhoto))
+			mux.HandleFunc("GET /profile/partner/photo", h.requireAuth(p.partnerPhoto))
 		}
 	}
 

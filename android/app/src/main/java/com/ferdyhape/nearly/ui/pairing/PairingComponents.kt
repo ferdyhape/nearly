@@ -209,7 +209,7 @@ private fun CopyButton(
     }
 }
 
-enum class HeroKind { Partners, Linked, Alert, Key }
+enum class HeroKind { Partners, Linked, Alert, Key, Pin }
 
 fun formatCountdown(seconds: Long): String {
     val minutes = seconds / SECONDS_PER_MINUTE

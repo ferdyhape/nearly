@@ -32,10 +32,11 @@ Typical start: press **2** (start backend) and **5** (install the app on all dev
 | 3 | Stop the backend this menu started (an external backend is left alone). |
 | 4 | Fix `adb reverse` now on all devices. |
 | 5 | Build and install the debug app on **all** connected devices, so none keeps an old build. |
-| 6 | **Reset** app data (account, token) on all devices. Asks to confirm. |
+| 6 | **Install the latest app, then reset** app data (account, token) on all devices. Asks to confirm. |
 | 7 | **Reset** the local database's data tables. Asks to confirm. Needs `MYSQL_PWD` in `scripts\.env.dev`. |
-| 8 | **Reset** everything: database and app data (full fresh start). Asks to confirm. |
+| 8 | **Reset** everything: database, then install the latest app and clear app data (full fresh start). Asks to confirm. |
 | 9 | Show the last lines of the backend log. |
+| L | Move every emulator to a random place in Indonesia (a city plus a small offset), refresh the mock position and trigger one send. Reopen the map or tap Refresh to see it. |
 | 0 | Quit; stops the backend this menu started. |
 
 Nothing is reset unless you choose 6, 7 or 8 and answer `y`.

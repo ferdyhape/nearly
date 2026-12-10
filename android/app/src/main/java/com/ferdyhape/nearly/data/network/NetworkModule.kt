@@ -47,4 +47,8 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideNearlyApi(retrofit: Retrofit): NearlyApi = retrofit.create(NearlyApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideProfileApi(retrofit: Retrofit): ProfileApi = retrofit.create(ProfileApi::class.java)
 }

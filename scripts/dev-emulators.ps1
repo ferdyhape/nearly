@@ -143,6 +143,7 @@ function Reset-App {
     $devices = Get-Devices
     if ($devices.Count -eq 0) { Warn 'No devices connected.'; return }
     if (-not (Confirm 'Clear app data (account, token) on ALL devices?')) { Warn 'Cancelled.'; return }
+    Install-App
     $i = 0
     foreach ($id in $devices) { $i++; Step $i $devices.Count "Clearing app data on $id"; & $adb -s $id shell pm clear $Package | Out-Null }
     Ok 'App data cleared (open the app again on each device)'
@@ -167,9 +168,38 @@ function Reset-All {
     $db = if ($env:NEARLY_DB_NAME) { $env:NEARLY_DB_NAME } else { 'nearly_dev' }
     mysql -u $user $db -e 'SET FOREIGN_KEY_CHECKS=0; TRUNCATE location_points; TRUNCATE link_codes; TRUNCATE pair_members; TRUNCATE pairs; TRUNCATE devices; TRUNCATE users; SET FOREIGN_KEY_CHECKS=1;'
     if ($LASTEXITCODE -ne 0) { Warn 'mysql failed'; return }
+    Install-App
     Step 2 2 "Clearing app data on $($devices.Count) device(s)"
     foreach ($id in $devices) { & $adb -s $id shell pm clear $Package | Out-Null }
     Ok 'Fresh start: database and apps are empty'
+}
+
+function Set-RandomLocation {
+    $devices = Get-Devices
+    if ($devices.Count -eq 0) { Warn 'No devices connected.'; return }
+    # Real Indonesian cities with a small jitter, so every point lands on land.
+    $cities = @(
+        'Jakarta|-6.2088|106.8456', 'Bandung|-6.9175|107.6191', 'Semarang|-6.9667|110.4167',
+        'Yogyakarta|-7.7956|110.3695', 'Surabaya|-7.2575|112.7521', 'Denpasar|-8.6500|115.2167',
+        'Medan|3.5952|98.6722', 'Palembang|-2.9761|104.7754', 'Makassar|-5.1477|119.4327',
+        'Balikpapan|-1.2379|116.8529', 'Pontianak|-0.0263|109.3425', 'Manado|1.4748|124.8421'
+    )
+    $inv = [Globalization.CultureInfo]::InvariantCulture
+    $i = 0
+    foreach ($id in $devices) {
+        $i++
+        $c = ($cities | Get-Random).Split('|')
+        $lat = [math]::Round([double]::Parse($c[1], $inv) + (Get-Random -Minimum -200 -Maximum 200) / 10000.0, 5)
+        $lng = [math]::Round([double]::Parse($c[2], $inv) + (Get-Random -Minimum -200 -Maximum 200) / 10000.0, 5)
+        Step $i $devices.Count "[$id] $($c[0])"
+        $loc = [string]::Format($inv, '{0},{1}', $lat, $lng)
+        & $adb -s $id shell cmd location providers add-test-provider network 2>&1 | Out-Null
+        & $adb -s $id shell cmd location providers set-test-provider-enabled network true | Out-Null
+        & $adb -s $id shell cmd location providers set-test-provider-location network --location $loc --accuracy 10 | Out-Null
+        & $adb -s $id shell am force-stop com.google.android.gms | Out-Null
+        & $adb -s $id shell am broadcast -n "$Package/.debug.SyncNowReceiver" | Out-Null
+    }
+    Ok 'Locations refreshed and a send was triggered (reopen the map, or tap Refresh)'
 }
 
 function Show-Log {
@@ -186,10 +216,11 @@ function Show-Menu {
     Write-Host '   3  Stop backend'
     Write-Host '   4  Fix adb reverse now'
     Write-Host '   5  Build & install app on ALL devices'
-    Write-Host '   6  Reset app data (all devices)      [asks to confirm]'
+    Write-Host '   6  Install latest app + reset app data  [asks to confirm]'
     Write-Host '   7  Reset database                    [asks to confirm]'
-    Write-Host '   8  Reset everything (DB + apps)      [asks to confirm]'
+    Write-Host '   8  Install latest app + reset DB & apps [asks to confirm]'
     Write-Host '   9  Show backend log'
+    Write-Host '   L  Refresh emulator locations (random, Indonesia) + send'
     Write-Host '   0  Quit (stops the backend this menu started)'
     Write-Host '  adb reverse is re-applied automatically while idle.' -ForegroundColor DarkGray
     Write-Host '  Choose: ' -NoNewline
@@ -223,6 +254,7 @@ try {
                 '7' { Reset-Db }
                 '8' { Reset-All }
                 '9' { Show-Log }
+                'l' { Set-RandomLocation }
                 '0' { return }
                 default { Warn "Unknown choice '$key'" }
             }

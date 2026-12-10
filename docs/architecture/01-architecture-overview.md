@@ -55,6 +55,12 @@ One repository, `android/` and `backend/` (decided in Phase 0). The backend foll
   - `GET /pairs/me` (authenticated) → `{pair_id}`, or 404 once unlinked or if never paired.
   - `DELETE /pairs/me` (authenticated) → 204. Ends the caller's active pair (F4); the pair's data stays accessible to both former partners (spec Decisions #32, #36), and either may link with someone new right away (spec Decision #46).
   - `POST /devices/recovery` (no device-token auth; the recovery key itself is the credential) `{recovery_key}` → `{device_token}`. Adds a new device to the account the key belongs to (F5, moving to a new phone). The recovery key is not rotated — it stays usable if the phone is replaced again later.
+- Profile (PRD 01 US2, spec Decision #52), all authenticated:
+  - `GET /profile/me` and `GET /profile/partner` → `{name, photo_version}` (`photo_version` 0 = no photo). The partner profile is 404 unless the caller has an active pair.
+  - `PUT /profile/me` `{name}` → 204; the name is trimmed, 1–30 characters, no control characters, otherwise 400.
+  - `PUT /profile/photo` (raw JPEG body) → 204. 413 above 200 KB, 400 if it is not a JPEG or a side is above 1024 px. The server decodes and re-encodes it, which removes metadata.
+  - `DELETE /profile/photo` → 204.
+  - `GET /profile/me/photo` and `GET /profile/partner/photo` → `image/jpeg`, 404 without a photo (or, for the partner, without an active pair).
 - Backend → partner's phone via FCM push (decided).
 - No other interface is decided.
 

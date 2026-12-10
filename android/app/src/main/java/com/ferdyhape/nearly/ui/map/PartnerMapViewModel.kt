@@ -23,12 +23,13 @@ sealed interface PartnerMapState {
     data object Failed : PartnerMapState
 
     data class Shown(
-        val spot: PartnerSpot,
+        /** Null while the partner has shared nothing; the map then shows only your own point. */
+        val spot: PartnerSpot?,
         val own: Fix?,
     ) : PartnerMapState
 }
 
-/** Loads the partner's point on demand (screen visible or the user taps refresh); never on a timer. */
+/** Loads the partner's point on demand: screen visible, refresh tap, or the visible-only light poll. */
 @HiltViewModel
 class PartnerMapViewModel
     @Inject
@@ -39,14 +40,24 @@ class PartnerMapViewModel
         private val _state = MutableStateFlow<PartnerMapState>(PartnerMapState.Loading)
         val state: StateFlow<PartnerMapState> = _state.asStateFlow()
 
+        private var ownCache: Fix? = null
+
+        /** The system cache ages out after 20 min: fall back to the last point used, then to one reading. */
+        private suspend fun ownFix(): Fix? {
+            val fix = source.lastKnownFix() ?: ownCache ?: source.currentFix()
+            ownCache = fix
+            return fix
+        }
+
         fun refresh() {
             viewModelScope.launch {
                 // A failed reload keeps the point already shown; only a first load can end in Failed.
                 val previous = _state.value
                 _state.value =
                     when (val lookup = repository.latest()) {
-                        is PartnerLookup.Found -> PartnerMapState.Shown(lookup.spot, source.lastKnownFix())
-                        PartnerLookup.None -> PartnerMapState.Empty
+                        is PartnerLookup.Found -> PartnerMapState.Shown(lookup.spot, ownFix())
+                        PartnerLookup.None ->
+                            ownFix()?.let { PartnerMapState.Shown(null, it) } ?: PartnerMapState.Empty
                         PartnerLookup.Failed ->
                             previous.takeIf { it is PartnerMapState.Shown } ?: PartnerMapState.Failed
                     }

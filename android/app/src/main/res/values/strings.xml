@@ -1,4 +1,4 @@
-﻿<resources>
+<resources>
     <string name="app_name">Nearly</string>
 
     <string name="pairing_loading">Loading</string>
@@ -43,6 +43,11 @@
     <string name="pairing_or">or</string>
     <string name="location_none_body">To show where you are to your partner, Nearly needs access to your location.</string>
     <string name="location_none_action">Allow location</string>
+    <string name="location_required_title">Share where you are</string>
+    <string name="location_required_body">Nearly needs your location to show you to your partner, and only to your partner. You can\'t continue without it.</string>
+    <string name="map_profile">Profile</string>
+    <string name="location_always_title">Keep sharing in the background</string>
+    <string name="location_always_body">Last step: choose \"Allow all the time\" in settings, so your partner still sees you when Nearly is closed. You can\'t continue without it.</string>
     <string name="location_background_action">Allow all the time</string>
     <string name="location_sharing">Your partner can see where you are.</string>
 
@@ -58,8 +63,27 @@
     <string name="map_old_position">Old position</string>
     <string name="map_partner_label">Partner</string>
     <string name="map_open_in_maps">Open in Maps</string>
+    <string name="map_focus_me">Show me</string>
+    <string name="map_focus_partner">Show my partner</string>
+    <string name="map_focus_both">Show both</string>
+    <string name="map_card_you">You</string>
+    <string name="map_card_accuracy">Accurate to about %1$d m</string>
     <string name="map_refresh">Refresh</string>
     <string name="map_connection">Connection</string>
     <string name="map_back">Back to map</string>
+    <string name="profile_setup_title">What should we call you?</string>
+    <string name="profile_setup_body">Your partner sees this name and photo on the map.</string>
+    <string name="profile_title">Your profile</string>
+    <string name="profile_name_label">Name</string>
+    <string name="profile_name_counter">%1$d/%2$d</string>
+    <string name="profile_add_photo">Add a photo</string>
+    <string name="profile_change_photo">Change photo</string>
+    <string name="profile_remove_photo">Remove photo</string>
+    <string name="profile_continue">Continue</string>
+    <string name="profile_save">Save</string>
+    <string name="profile_photo_description">Photo of %1$s</string>
+    <string name="profile_error_name">Enter a name of 1 to 30 characters.</string>
+    <string name="profile_error_photo">That photo couldn\'t be used. Try a different one.</string>
+    <string name="profile_load_failed">Couldn\'t load your profile. Check your connection and try again.</string>
 </resources>
 

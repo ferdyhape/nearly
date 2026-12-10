@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -40,11 +39,12 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ferdyhape.nearly.BuildConfig
 import com.ferdyhape.nearly.R
 import com.ferdyhape.nearly.ui.location.LocationPermissionStatus
+import com.ferdyhape.nearly.ui.profile.ProfileMode
+import com.ferdyhape.nearly.ui.profile.ProfileSection
 import com.ferdyhape.nearly.ui.theme.Dimens
 
 // Must match the backend's link code (6 characters, Crockford-style alphabet).
@@ -52,7 +52,6 @@ private const val LINK_CODE_LENGTH = 6
 private const val LINK_CODE_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
 private const val SKELETON_TITLE_WIDTH = 0.6f
 private const val SKELETON_LINE_WIDTH = 0.8f
-private val CODE_LETTER_SPACING = 4.sp
 
 @Composable
 private fun SkeletonBar(
@@ -101,6 +100,7 @@ fun PairingStateContent(
         is PairingUiState.LoadFailed -> LoadFailedContent(onRetry = viewModel::refresh)
         is PairingUiState.NoAccount -> NoAccountContent(viewModel, busy, fieldError)
         is PairingUiState.ShowRecoveryKey -> ShowRecoveryKeyContent(state, viewModel)
+        is PairingUiState.NeedsProfile -> ProfileSection(ProfileMode.Setup, onSaved = viewModel::refresh)
         is PairingUiState.NotPaired -> NotPairedContent(state, viewModel, busy, fieldError)
         is PairingUiState.Paired -> PairedContent(viewModel, busy)
     }
@@ -270,7 +270,7 @@ private fun PartnerCodeField(
         textStyle =
             MaterialTheme.typography.titleLarge.copy(
                 textAlign = TextAlign.Center,
-                letterSpacing = CODE_LETTER_SPACING,
+                letterSpacing = Dimens.CodeLetterSpacing,
             ),
         isError = error != null,
         supportingText = error?.let { { Text(stringResource(it.error.messageRes())) } },
@@ -294,19 +294,23 @@ fun PairedContent(
 ) {
     var confirming by rememberSaveable { mutableStateOf(false) }
 
-    ScreenHeader(HeroKind.Linked, stringResource(R.string.pairing_paired_title), bottomGap = 0.dp)
-    LocationPermissionStatus()
-    if (BuildConfig.DEBUG) DebugSendLocation()
-    val danger = MaterialTheme.colorScheme.error
-    OutlinedButton(
-        onClick = { confirming = true },
-        enabled = !busy,
-        shape = CircleShape,
-        border = BorderStroke(Dimens.Hairline, danger),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = danger),
-        modifier = Modifier.fillMaxWidth().heightIn(min = Dimens.ButtonHeight),
+    ScreenHeader(HeroKind.Linked, stringResource(R.string.pairing_paired_title))
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Dimens.GapTight),
     ) {
-        Text(stringResource(R.string.pairing_unlink), style = MaterialTheme.typography.labelLarge)
+        LocationPermissionStatus()
+        if (BuildConfig.DEBUG) DebugSendLocation()
+        val danger = MaterialTheme.colorScheme.error
+        TextButton(
+            onClick = { confirming = true },
+            enabled = !busy,
+            colors = ButtonDefaults.textButtonColors(contentColor = danger),
+            modifier = Modifier.heightIn(min = Dimens.MinTouch),
+        ) {
+            Text(stringResource(R.string.pairing_unlink), style = MaterialTheme.typography.labelLarge)
+        }
     }
 
     if (confirming) {

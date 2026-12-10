@@ -47,7 +47,7 @@ jobs:
       - name: Vet
         run: go vet ./...
       - name: Test
-        run: go test ./...
+        run: go test ./... -p 1
       - name: Lint
         uses: golangci/golangci-lint-action@v9
         with:
@@ -81,4 +81,4 @@ jobs:
       - name: Dependency vulnerability scan
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
-        run: ./gradlew dependencyCheckAnalyze
+        run: ./gradlew dependencyCheckAnalyze --no-configuration-cache
