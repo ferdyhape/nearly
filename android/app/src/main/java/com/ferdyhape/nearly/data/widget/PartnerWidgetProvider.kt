@@ -5,6 +5,7 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import com.ferdyhape.nearly.MainActivity
@@ -39,6 +40,7 @@ class PartnerWidgetProvider : AppWidgetProvider() {
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
                 )
             views.setOnClickPendingIntent(R.id.widget_root, open)
+            capFontScale(context, views)
             when (snapshot.kind) {
                 WidgetKind.Empty -> showOnly(views, context.getString(R.string.widget_hint_open))
                 WidgetKind.Paused -> showOnly(views, context.getString(R.string.map_partner_paused))
@@ -46,6 +48,28 @@ class PartnerWidgetProvider : AppWidgetProvider() {
             }
             return views
         }
+
+        /** A one-row widget cannot grow with the system font; text stops scaling past 1.3x. */
+        private fun capFontScale(
+            context: Context,
+            views: RemoteViews,
+        ) {
+            val scale = context.resources.configuration.fontScale
+            if (scale <= MAX_FONT_SCALE) return
+            val factor = MAX_FONT_SCALE / scale
+            val sizes =
+                mapOf(
+                    R.id.widget_main to R.dimen.widget_text_main,
+                    R.id.widget_battery to R.dimen.widget_text_body,
+                    R.id.widget_as_of to R.dimen.widget_text_small,
+                )
+            sizes.forEach { (id, dimen) ->
+                val px = context.resources.getDimension(dimen) * factor
+                views.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_PX, px)
+            }
+        }
+
+        private const val MAX_FONT_SCALE = 1.3f
 
         private fun showOnly(
             views: RemoteViews,
