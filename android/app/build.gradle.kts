@@ -86,6 +86,10 @@ dependencyCheck {
     System.getenv("NVD_API_KEY")?.takeIf { it.isNotBlank() }?.let { nvd.apiKey = it }
     failBuildOnCVSS = 7.0f
     formats = listOf("HTML")
+    // Only what ships in the APK; compiler and build-tool classpaths never
+    // reach the phone.
+    scanConfigurations = listOf("releaseRuntimeClasspath")
+    suppressionFile = rootProject.file("config/dependency-check/suppressions.xml").path
     analyzers.apply {
         // File-type analyzers for ecosystems this project does not use
         // (Node, .NET, Ruby, Go, Swift/Cocoapods, C/C++, ...) disable
