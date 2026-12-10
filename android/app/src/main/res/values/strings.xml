@@ -110,5 +110,24 @@
     <string name="pause_failed">Couldn\'t change this. Try again.</string>
     <string name="map_partner_paused">Your partner paused sharing.</string>
     <string name="map_battery">Battery %1$d%%</string>
+    <string name="places_action">Places</string>
+    <string name="places_title">Places</string>
+    <string name="places_subtitle">You both get a note when the other arrives or leaves.</string>
+    <string name="places_empty">No places yet. Stand where you want one and add it.</string>
+    <string name="places_add">Add where I am</string>
+    <string name="places_full">Place limit reached</string>
+    <string name="places_add_title">Add this spot</string>
+    <string name="places_edit_title">Edit place</string>
+    <string name="places_name">Name</string>
+    <string name="places_area">Area around it</string>
+    <string name="places_radius">%1$d m</string>
+    <string name="places_save">Save</string>
+    <string name="places_delete">Delete</string>
+    <string name="places_cancel">Cancel</string>
+    <string name="places_delete_title">Delete %1$s?</string>
+    <string name="places_delete_body">Both of you stop getting arrive and leave notes for it.</string>
+    <string name="places_load_failed">Couldn\'t load places.</string>
+    <string name="places_failed">Couldn\'t save. Check your connection and try again.</string>
+    <string name="places_no_location">Couldn\'t find where you are. Try again in a moment.</string>
 </resources>
 

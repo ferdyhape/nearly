@@ -110,5 +110,24 @@
     <string name="pause_failed">Gagal mengubah. Coba lagi.</string>
     <string name="map_partner_paused">Pasanganmu menjeda berbagi.</string>
     <string name="map_battery">Baterai %1$d%%</string>
+    <string name="places_action">Tempat</string>
+    <string name="places_title">Tempat</string>
+    <string name="places_subtitle">Kalian berdua dapat kabar saat salah satu tiba atau pergi.</string>
+    <string name="places_empty">Belum ada tempat. Berdirilah di tempat yang ingin disimpan, lalu tambahkan.</string>
+    <string name="places_add">Tambah tempat ini</string>
+    <string name="places_full">Batas tempat tercapai</string>
+    <string name="places_add_title">Tambah tempat ini</string>
+    <string name="places_edit_title">Ubah tempat</string>
+    <string name="places_name">Nama</string>
+    <string name="places_area">Area di sekitarnya</string>
+    <string name="places_radius">%1$d m</string>
+    <string name="places_save">Simpan</string>
+    <string name="places_delete">Hapus</string>
+    <string name="places_cancel">Batal</string>
+    <string name="places_delete_title">Hapus %1$s?</string>
+    <string name="places_delete_body">Kalian berdua tidak lagi dapat kabar tiba dan pergi untuk tempat ini.</string>
+    <string name="places_load_failed">Tempat gagal dimuat.</string>
+    <string name="places_failed">Gagal menyimpan. Periksa koneksi lalu coba lagi.</string>
+    <string name="places_no_location">Lokasimu belum ketemu. Coba lagi sebentar.</string>
 </resources>
 

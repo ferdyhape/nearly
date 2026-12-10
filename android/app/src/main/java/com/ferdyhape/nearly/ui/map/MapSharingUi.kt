@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bookmarks
 import androidx.compose.material.icons.filled.PauseCircle
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.Sensors
@@ -41,6 +42,7 @@ internal fun SharingButtons(
     paused: Boolean,
     onPause: () -> Unit,
     controls: MapControlsViewModel,
+    onPlaces: () -> Unit,
     modifier: Modifier,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.GapTight)) {
@@ -49,6 +51,7 @@ internal fun SharingButtons(
             if (paused) R.string.pause_resume else R.string.pause_action,
         ) { if (paused) controls.resume() else onPause() }
         RoundButton(Icons.Default.Sensors, R.string.live_action, controls::requestLive)
+        RoundButton(Icons.Default.Bookmarks, R.string.places_action, onPlaces)
     }
 }
 
@@ -103,7 +106,7 @@ internal fun NotificationPermissionRequest() {
 /** Place name or address, then the partner battery: the second line of the panel (PRD 03, PRD 05). */
 @Composable
 internal fun spotDetail(spot: PartnerSpot): String? {
-    val where = spot.placeName ?: spot.address
+    val where = (spot.placeName ?: spot.address)?.takeIf { it.isNotBlank() }
     val battery = spot.batteryPct?.let { stringResource(R.string.map_battery, it) }
     return listOfNotNull(where, battery).takeIf { it.isNotEmpty() }?.joinToString(" · ")
 }

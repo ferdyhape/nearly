@@ -84,6 +84,7 @@ private const val LARGE_FONT_SCALE = 1.3f
 fun PartnerMapScreen(
     onOpenConnection: () -> Unit,
     onOpenProfile: () -> Unit,
+    onOpenPlaces: () -> Unit,
     viewModel: PartnerMapViewModel = hiltViewModel(),
     controlsViewModel: MapControlsViewModel = hiltViewModel(),
 ) {
@@ -122,6 +123,7 @@ fun PartnerMapScreen(
             paused = mine?.paused == true,
             onPause = { pausing = true },
             controls = controlsViewModel,
+            onPlaces = onOpenPlaces,
             modifier = Modifier.align(Alignment.TopStart).padding(Dimens.GapField),
         )
         Row(

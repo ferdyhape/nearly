@@ -41,6 +41,7 @@ import com.ferdyhape.nearly.ui.location.LocationAccess
 import com.ferdyhape.nearly.ui.location.LocationRequiredContent
 import com.ferdyhape.nearly.ui.location.rememberLocationPermission
 import com.ferdyhape.nearly.ui.map.PartnerMapScreen
+import com.ferdyhape.nearly.ui.places.PlacesPage
 import com.ferdyhape.nearly.ui.profile.ProfileMode
 import com.ferdyhape.nearly.ui.profile.ProfileSection
 import com.ferdyhape.nearly.ui.theme.Dimens
@@ -133,6 +134,7 @@ private fun PairingBody(
                 PartnerMapScreen(
                     onOpenConnection = { page = PairedPage.Connection },
                     onOpenProfile = { page = PairedPage.Profile },
+                    onOpenPlaces = { page = PairedPage.Places },
                 )
             }
         } else {
@@ -163,6 +165,8 @@ private fun PageContent(
 ) {
     if (uiState is PairingUiState.Paired && page == PairedPage.Profile) {
         ProfileSection(ProfileMode.Edit, onSaved = { onPage(PairedPage.Map) })
+    } else if (uiState is PairingUiState.Paired && page == PairedPage.Places) {
+        PlacesPage()
     } else {
         PairingStateContent(uiState, viewModel, busy, fieldError)
     }
@@ -172,6 +176,7 @@ private enum class PairedPage {
     Map,
     Connection,
     Profile,
+    Places,
 }
 
 @Composable
