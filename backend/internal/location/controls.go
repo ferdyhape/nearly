@@ -36,6 +36,7 @@ var (
 	ErrPaused       = errors.New("location: sharing is paused")
 	ErrPartnerPause = errors.New("location: partner has paused sharing")
 	ErrBadPause     = errors.New("location: invalid pause")
+	ErrBadRetention = errors.New("location: invalid retention")
 )
 
 // PartnerView is what a user sees of their partner. When Paused is true no
@@ -268,9 +269,25 @@ func (s *Service) AckInbox(ctx context.Context, userID string, upTo int64) error
 
 // Controls is the sharing state of one user.
 type Controls struct {
-	Paused    bool
-	Until     *time.Time
-	LiveUntil time.Time
+	Paused        bool
+	Until         *time.Time
+	LiveUntil     time.Time
+	RetentionDays int
+}
+
+// MaxRetentionDays is the longest history retention, six months (Decision #15).
+const MaxRetentionDays = 180
+
+// SetRetention sets the one retention setting shared by both partners.
+func (s *Service) SetRetention(ctx context.Context, userID string, days int) error {
+	if days < 1 || days > MaxRetentionDays {
+		return ErrBadRetention
+	}
+	p, err := s.pairOf(ctx, userID)
+	if err != nil {
+		return err
+	}
+	return s.controls.SetRetention(ctx, p.PairID, days)
 }
 
 // MyControls returns the pause and live state of userID.
@@ -283,7 +300,11 @@ func (s *Service) MyControls(ctx context.Context, userID string) (Controls, erro
 	if err != nil {
 		return Controls{}, err
 	}
-	c := Controls{Paused: st.Paused, Until: st.Until}
+	days, err := s.controls.Retention(ctx, userID)
+	if err != nil {
+		return Controls{}, err
+	}
+	c := Controls{Paused: st.Paused, Until: st.Until, RetentionDays: days}
 	if live.After(s.now()) {
 		c.LiveUntil = live
 	}

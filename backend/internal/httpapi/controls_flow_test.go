@@ -159,6 +159,25 @@ func TestFlowLiveSession(t *testing.T) {
 	}
 }
 
+func TestFlowRetentionSetting(t *testing.T) {
+	e := newFlowEnv(t)
+	a, b := e.pairTwo()
+	if _, c := e.call(http.MethodGet, "/controls", a.token, nil); c["retention_days"] != float64(30) {
+		t.Fatalf("default retention: %v", c)
+	}
+	for _, bad := range []int{0, -1, 181} {
+		if st, _ := e.call(http.MethodPut, "/controls/retention", a.token, map[string]any{"days": bad}); st != http.StatusBadRequest {
+			t.Fatalf("days %d: want 400, got %d", bad, st)
+		}
+	}
+	if st, c := e.call(http.MethodPut, "/controls/retention", a.token, map[string]any{"days": 180}); st != http.StatusOK || c["retention_days"] != float64(180) {
+		t.Fatalf("set: %d %v", st, c)
+	}
+	if _, c := e.call(http.MethodGet, "/controls", b.token, nil); c["retention_days"] != float64(180) {
+		t.Fatalf("partner sees shared setting: %v", c)
+	}
+}
+
 func TestFlowBatteryAlertHistoryAndDelete(t *testing.T) {
 	e := newFlowEnv(t)
 	a, b := e.pairTwo()

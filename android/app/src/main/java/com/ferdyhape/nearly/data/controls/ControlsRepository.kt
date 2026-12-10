@@ -2,7 +2,9 @@ package com.ferdyhape.nearly.data.controls
 
 import com.ferdyhape.nearly.data.network.ControlsApi
 import com.ferdyhape.nearly.data.network.ControlsResponse
+import com.ferdyhape.nearly.data.network.DEFAULT_RETENTION_DAYS
 import com.ferdyhape.nearly.data.network.PauseRequest
+import com.ferdyhape.nearly.data.network.RetentionRequest
 import java.io.IOException
 import java.time.Instant
 import javax.inject.Inject
@@ -13,6 +15,7 @@ data class MyControls(
     val paused: Boolean,
     val pausedUntil: Instant?,
     val liveUntil: Instant?,
+    val retentionDays: Int = DEFAULT_RETENTION_DAYS,
 )
 
 sealed interface LiveResult {
@@ -72,6 +75,9 @@ class ControlsRepository
             }
         }
 
+        suspend fun setRetention(days: Int): MyControls? =
+            call { api.setRetention(RetentionRequest(days)) }?.takeIf { it.isSuccessful }?.body()?.toControls()
+
         suspend fun deleteMyData(): Boolean = call { api.deleteMyData() }?.isSuccessful == true
 
         private suspend fun <T> call(block: suspend () -> retrofit2.Response<T>): retrofit2.Response<T>? =
@@ -81,7 +87,10 @@ class ControlsRepository
                 null
             }
 
-        private fun ControlsResponse.toControls() = MyControls(paused, until?.toInstant(), liveUntil?.toInstant())
+        private fun ControlsResponse.toControls(): MyControls {
+            val live = liveUntil?.toInstant()
+            return MyControls(paused, until?.toInstant(), live, retentionDays)
+        }
 
         private fun String.toInstant(): Instant? = runCatching { Instant.parse(this) }.getOrNull()
 

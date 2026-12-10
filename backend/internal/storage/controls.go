@@ -71,6 +71,25 @@ func (s *ControlsStore) SetPause(ctx context.Context, userID string, paused bool
 	return err
 }
 
+// Retention returns the retention days of the pair of userID.
+func (s *ControlsStore) Retention(ctx context.Context, userID string) (int, error) {
+	var days int
+	err := s.db.QueryRowContext(ctx, `
+		SELECT p.retention_days FROM pair_members me
+		JOIN pairs p ON p.id = me.pair_id AND p.unlinked_at IS NULL
+		WHERE me.user_id = ?`, userID).Scan(&days)
+	if errors.Is(err, sql.ErrNoRows) {
+		return 30, nil
+	}
+	return days, err
+}
+
+// SetRetention stores the retention days of an active pair.
+func (s *ControlsStore) SetRetention(ctx context.Context, pairID string, days int) error {
+	_, err := s.db.ExecContext(ctx, `UPDATE pairs SET retention_days = ? WHERE id = ?`, days, pairID)
+	return err
+}
+
 // LiveUntil returns when the live window of userID ends, zero when none.
 func (s *ControlsStore) LiveUntil(ctx context.Context, userID string) (time.Time, error) {
 	var t sql.NullTime

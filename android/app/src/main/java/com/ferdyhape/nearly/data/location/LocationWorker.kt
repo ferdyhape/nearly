@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.ferdyhape.nearly.data.alerts.InboxRepository
+import com.ferdyhape.nearly.data.places.GeofenceManager
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
@@ -15,6 +16,8 @@ interface LocationWorkerEntryPoint {
     fun locationRepository(): LocationRepository
 
     fun inboxRepository(): InboxRepository
+
+    fun geofenceManager(): GeofenceManager
 }
 
 /** The ~15-minute power-saving run (PRD 02 F5, spec Decision #23). */
@@ -26,6 +29,7 @@ class LocationWorker(
         val entry = EntryPointAccessors.fromApplication(applicationContext, LocationWorkerEntryPoint::class.java)
         entry.locationRepository().collectAndSend()
         entry.inboxRepository().pull()
+        entry.geofenceManager().syncFromServer()
         // A failed send keeps its points; the next periodic run retries, so
         // there are no extra wake-ups.
         return Result.success()

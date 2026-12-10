@@ -49,6 +49,7 @@ func NewHandler(pairingService *pairing.Service, locationService *location.Servi
 			mux.HandleFunc("GET /controls", h.requireAuth(l.writeControls))
 			mux.HandleFunc("PUT /controls/pause", h.requireAuth(l.pause))
 			mux.HandleFunc("DELETE /controls/pause", h.requireAuth(l.resume))
+			mux.HandleFunc("PUT /controls/retention", h.requireAuth(l.setRetention))
 			mux.HandleFunc("POST /live", h.requireAuth(l.requestLive))
 		}
 

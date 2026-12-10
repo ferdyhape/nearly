@@ -22,6 +22,7 @@ type controlsJSON struct {
 	Paused    bool       `json:"paused"`
 	Until     *time.Time `json:"until,omitempty"`
 	LiveUntil *time.Time `json:"live_until,omitempty"`
+	Retention int        `json:"retention_days"`
 }
 
 func decode(w http.ResponseWriter, r *http.Request, v any) bool {
@@ -36,7 +37,7 @@ func decode(w http.ResponseWriter, r *http.Request, v any) bool {
 // fail maps a service error to an HTTP status.
 func fail(w http.ResponseWriter, err error) {
 	switch {
-	case errors.Is(err, location.ErrInvalidPlace), errors.Is(err, location.ErrBadPause):
+	case errors.Is(err, location.ErrInvalidPlace), errors.Is(err, location.ErrBadPause), errors.Is(err, location.ErrBadRetention):
 		writeError(w, http.StatusBadRequest, err.Error())
 	case errors.Is(err, location.ErrNotPaired):
 		writeError(w, http.StatusConflict, "not paired yet")
@@ -151,7 +152,7 @@ func (h *locationHandlers) writeControls(w http.ResponseWriter, r *http.Request)
 		fail(w, err)
 		return
 	}
-	out := controlsJSON{Paused: c.Paused, Until: c.Until}
+	out := controlsJSON{Paused: c.Paused, Until: c.Until, Retention: c.RetentionDays}
 	if !c.LiveUntil.IsZero() {
 		out.LiveUntil = &c.LiveUntil
 	}
@@ -166,6 +167,20 @@ func (h *locationHandlers) pause(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := h.service.Pause(r.Context(), h.uid(r), req.Minutes); err != nil {
+		fail(w, err)
+		return
+	}
+	h.writeControls(w, r)
+}
+
+func (h *locationHandlers) setRetention(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Days int `json:"days"`
+	}
+	if !decode(w, r, &req) {
+		return
+	}
+	if err := h.service.SetRetention(r.Context(), h.uid(r), req.Days); err != nil {
 		fail(w, err)
 		return
 	}
