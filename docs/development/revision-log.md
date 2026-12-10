@@ -35,6 +35,22 @@ This file is a chronological INDEX pointing to those changes, not a substitute f
 
 -----
 
+## 2026-12-10 — UI redesign direction approved (mockup v3-2) and design tokens
+
+**Type:** decision
+**Context:** The owner asked for a visual redesign and reviewed HTML mockups in `html-playground/` (v1 to v3-2, kept out of the app). The owner approved the v3 look (plum palette, pill buttons, filled icons) as rebuilt on one token set in `redesign-mockup-v3-2.html`, and asked to start the Kotlin work "based on tokens". The owner also said animation is fine and new UI strings (English and Indonesian) will be added as the work goes.
+**Statement/revision:** "gunakan redesign-mockup-v3-2.html ... pastikan berbasis token tetap"; "mengenai animasi tidak ada masalah, pun juga string ... kita tambahkan nanti"; if a mockup needs new tokens, create them and base everything on tokens.
+**Decision:**
+- Token rule stays: screens use only `ui/theme` tokens. New tokens were added for what the mockup needs: status colours (moss, amber, berry), a "self" colour (sky), a strong control border, extra space/icon/avatar/hero sizes, a 4-size 2-weight type scale (12/16/24/48 sp; 400/600), and motion durations.
+- Type scale change: title 26 sp bold becomes 24 sp semibold; secondary text 14 sp becomes 12 sp captions where it is a caption, 16 sp where it is body.
+- Navigation: Map, Places and History become three bottom tabs; Profile and Connection stay as round buttons on the map's top bar (replaces the Places and History round buttons of Decisions #51/#52; their other behaviour is unchanged).
+- Pausing moves into a "Sharing on" pill at the top left; "Ask for live position" becomes the one filled button on the map panel (live behaviour of PRD 04 unchanged).
+- Motion is allowed and uses the new duration tokens; it must stop under the system reduced-motion setting.
+- Delivered in slices. Slice 1 (this change): tokens, theme, bottom navigation, and the map screen. Later slices: Places, History, Profile and Connection, pairing and onboarding screens, dialogs, widget.
+- Not changed: PRDs behaviour, data model, backend. Partner name and photo are not loaded by the app yet, so the panel shows the generic partner label and initial.
+**Documents updated:** [spec](../spec/specification.md) (Decision #54), [PRD 02](../prd/02-location-and-map.md) (US3 layout line), [design system](../architecture/04-design-system.md) (section 7, tokens and redesign), [manual test plan](manual-test-plan.md) (section 10), [checklist](checklist.md) (tracker row), this log.
+**Code impact:** `ui/theme/*` (Color, Dimens, Type, new Motion, Theme), new `ui/components`, `ui/pairing/PairingScreen.kt`, `ui/map/*`, `ui/profile/Avatar.kt`, string resources (en, in).
+
 ## 2026-12-10 — Location "all the time" is required (owner)
 
 **Type:** decision

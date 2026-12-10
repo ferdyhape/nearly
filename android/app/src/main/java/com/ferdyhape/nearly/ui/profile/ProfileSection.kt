@@ -13,6 +13,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -35,9 +40,12 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.ferdyhape.nearly.R
+import com.ferdyhape.nearly.ui.components.StepBar
+import com.ferdyhape.nearly.ui.components.nearlyFieldColors
 import com.ferdyhape.nearly.ui.pairing.BusyButton
 import com.ferdyhape.nearly.ui.pairing.SectionCard
 import com.ferdyhape.nearly.ui.theme.Dimens
+import com.ferdyhape.nearly.ui.theme.nearly
 
 /** Longest display name; the server enforces the same limit (PRD 01 US2). */
 const val MAX_NAME_LENGTH = 30
@@ -85,6 +93,7 @@ private fun ProfileForm(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Dimens.GapField),
     ) {
+        if (mode == ProfileMode.Setup) StepBar(2)
         Text(
             stringResource(titleRes),
             style = MaterialTheme.typography.titleLarge,
@@ -135,11 +144,20 @@ private fun PhotoActions(
     onRemove: () -> Unit,
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(Dimens.GapTight), verticalAlignment = Alignment.CenterVertically) {
-        TextButton(onClick = onPick, enabled = !busy, modifier = Modifier.heightIn(min = Dimens.MinTouch)) {
-            Text(stringResource(if (hasPhoto) R.string.profile_change_photo else R.string.profile_add_photo))
+        FilledTonalButton(onClick = onPick, enabled = !busy, modifier = Modifier.heightIn(min = Dimens.MinTouch)) {
+            Icon(Icons.Default.PhotoCamera, contentDescription = null, modifier = Modifier.size(Dimens.Icon20))
+            Text(
+                stringResource(if (hasPhoto) R.string.profile_change_photo else R.string.profile_add_photo),
+                modifier = Modifier.padding(start = Dimens.GapTight),
+            )
         }
         if (hasPhoto) {
-            TextButton(onClick = onRemove, enabled = !busy, modifier = Modifier.heightIn(min = Dimens.MinTouch)) {
+            TextButton(
+                onClick = onRemove,
+                enabled = !busy,
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                modifier = Modifier.heightIn(min = Dimens.MinTouch),
+            ) {
                 Text(stringResource(R.string.profile_remove_photo))
             }
         }
@@ -165,7 +183,8 @@ private fun NameField(
                 Text(stringResource(R.string.profile_name_counter, value.length, MAX_NAME_LENGTH))
             }
         },
-        shape = MaterialTheme.shapes.medium,
+        shape = MaterialTheme.shapes.small,
+        colors = nearlyFieldColors(),
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { onDone() }),
         modifier = Modifier.fillMaxWidth(),
@@ -183,7 +202,7 @@ private fun ErrorLine(error: ProfileError) {
     Text(
         stringResource(res),
         color = MaterialTheme.colorScheme.error,
-        style = MaterialTheme.typography.bodyMedium,
+        style = MaterialTheme.typography.bodySmall,
         textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth(),
     )
@@ -199,8 +218,8 @@ private fun ProfileSkeleton() {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Dimens.GapField),
     ) {
-        Box(Modifier.size(Dimens.HeroIconSize).background(block, CircleShape))
-        Box(Modifier.fillMaxWidth().height(Dimens.SkeletonButton).background(block, MaterialTheme.shapes.medium))
+        Box(Modifier.size(Dimens.Avatar96).background(block, CircleShape))
+        Box(Modifier.fillMaxWidth().height(Dimens.ButtonHeight).background(block, MaterialTheme.shapes.small))
         Box(Modifier.fillMaxWidth().height(Dimens.SkeletonButton).background(block, CircleShape))
     }
 }

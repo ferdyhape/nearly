@@ -1,31 +1,28 @@
 package com.ferdyhape.nearly.ui.pairing
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -39,12 +36,19 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.sp
 import com.ferdyhape.nearly.BuildConfig
 import com.ferdyhape.nearly.R
+import com.ferdyhape.nearly.ui.components.ChipKind
+import com.ferdyhape.nearly.ui.components.LINK_STEP
+import com.ferdyhape.nearly.ui.components.LinkThread
+import com.ferdyhape.nearly.ui.components.OrDivider
+import com.ferdyhape.nearly.ui.components.StatusChip
+import com.ferdyhape.nearly.ui.components.StepBar
+import com.ferdyhape.nearly.ui.components.nearlyFieldColors
 import com.ferdyhape.nearly.ui.location.LocationPermissionStatus
 import com.ferdyhape.nearly.ui.profile.ProfileMode
 import com.ferdyhape.nearly.ui.profile.ProfileSection
+import com.ferdyhape.nearly.ui.theme.CodeTextStyle
 import com.ferdyhape.nearly.ui.theme.Dimens
 
 // Must match the backend's link code (6 characters, Crockford-style alphabet).
@@ -133,12 +137,7 @@ fun NoAccountContent(
     )
     SectionCard {
         BusyButton(stringResource(R.string.pairing_create_account), viewModel::createAccount, busy)
-        Text(
-            stringResource(R.string.pairing_or),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.align(Alignment.CenterHorizontally),
-        )
+        OrDivider(stringResource(R.string.pairing_or))
         OutlinedTextField(
             value = recoveryKeyInput,
             onValueChange = {
@@ -148,7 +147,8 @@ fun NoAccountContent(
             label = { Text(stringResource(R.string.pairing_recovery_key_label)) },
             isError = keyError != null,
             supportingText = keyError?.let { { Text(stringResource(R.string.pairing_error_recovery_key)) } },
-            shape = MaterialTheme.shapes.medium,
+            shape = MaterialTheme.shapes.small,
+            colors = nearlyFieldColors(),
             keyboardOptions =
                 KeyboardOptions(
                     capitalization = KeyboardCapitalization.None,
@@ -174,6 +174,7 @@ fun ShowRecoveryKeyContent(
     state: PairingUiState.ShowRecoveryKey,
     viewModel: PairingViewModel,
 ) {
+    StepBar(1)
     ScreenHeader(
         HeroKind.Key,
         stringResource(R.string.pairing_save_key_title),
@@ -196,7 +197,8 @@ fun NotPairedContent(
     val expired = state.linkCode != null && secondsLeft == 0L
     val link = { viewModel.redeemLinkCode(codeInput) }
 
-    ScreenHeader(HeroKind.Partners, stringResource(R.string.pairing_link_title))
+    StepBar(LINK_STEP)
+    LinkHeader()
     SectionCard {
         if (state.linkCode != null && !expired) {
             Text(
@@ -205,10 +207,7 @@ fun NotPairedContent(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
-            CodeCard(
-                state.linkCode,
-                caption = secondsLeft?.let { stringResource(R.string.pairing_link_expires_in, formatCountdown(it)) },
-            )
+            CodeCard(state.linkCode, note = { secondsLeft?.let { CountdownChip(it) } })
             Text(
                 stringResource(R.string.pairing_link_share_hint),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -216,18 +215,18 @@ fun NotPairedContent(
                 modifier = Modifier.fillMaxWidth(),
             )
         } else {
-            if (expired) Text(stringResource(R.string.pairing_link_expired))
+            if (expired) {
+                StatusChip(
+                    stringResource(R.string.pairing_link_expired),
+                    ChipKind.Error,
+                    Modifier.align(Alignment.CenterHorizontally),
+                )
+            }
             val label = if (expired) R.string.pairing_link_new_code else R.string.pairing_link_create_code
-            BusyButton(stringResource(label), viewModel::createLinkCode, busy)
+            BusyButton(stringResource(label), viewModel::createLinkCode, busy, outlined = expired)
         }
     }
-    Text(
-        stringResource(R.string.pairing_or),
-        style = MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.fillMaxWidth().padding(vertical = Dimens.GapTight),
-        textAlign = TextAlign.Center,
-    )
+    OrDivider(stringResource(R.string.pairing_or))
     SectionCard {
         PartnerCodeField(
             value = codeInput,
@@ -267,14 +266,11 @@ private fun PartnerCodeField(
             )
         },
         singleLine = true,
-        textStyle =
-            MaterialTheme.typography.titleLarge.copy(
-                textAlign = TextAlign.Center,
-                letterSpacing = Dimens.CodeLetterSpacing,
-            ),
+        textStyle = CodeTextStyle.copy(textAlign = TextAlign.Center),
         isError = error != null,
         supportingText = error?.let { { Text(stringResource(it.error.messageRes())) } },
-        shape = MaterialTheme.shapes.medium,
+        shape = MaterialTheme.shapes.small,
+        colors = nearlyFieldColors(),
         keyboardOptions =
             KeyboardOptions(
                 capitalization = KeyboardCapitalization.Characters,
@@ -293,13 +289,22 @@ fun PairedContent(
     busy: Boolean,
 ) {
     var confirming by rememberSaveable { mutableStateOf(false) }
+    // The line fills in when the page opens: the small "you are linked" moment.
+    var joined by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { joined = true }
 
-    ScreenHeader(HeroKind.Linked, stringResource(R.string.pairing_paired_title))
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Dimens.GapTight),
+        verticalArrangement = Arrangement.spacedBy(Dimens.GapField),
     ) {
+        LinkThread(linked = joined, description = stringResource(R.string.pairing_linked_description))
+        Text(
+            stringResource(R.string.pairing_paired_title),
+            style = MaterialTheme.typography.titleLarge,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.semantics { heading() },
+        )
         LocationPermissionStatus()
         if (BuildConfig.DEBUG) DebugSendLocation()
         val danger = MaterialTheme.colorScheme.error

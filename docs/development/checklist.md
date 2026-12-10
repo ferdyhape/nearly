@@ -34,6 +34,7 @@ Two parts: (1) a template Definition of Done reused for every module, (2) a stat
 | 2 | 08 Privacy Controls | 🟢 Built, owner test pending | | Pause, delete history, shared retention; 12 h pause reminder deferred |
 | 3 | 06 History | 🟢 Built, owner test pending | | Trail sketch, retention, GPX export; dark mode not viewed |
 | 3 | 07 Widget | 🟢 Built, owner test pending | | RemoteViews widget; light/dark verified; light/dark and font 2.0 verified (font capped at 1.3x); paused not verified |
+| – | UI redesign (spec #54) | 🟡 Built, owner device check pending | | Five slices built on design tokens (tokens, bottom tabs and map, Places and History, Profile and Connection, pairing and onboarding, dialogs, notifications and widget); automatic checks pass; not yet looked at on a device. Checks to run: [manual-test-plan.md](manual-test-plan.md) section 10; open items in [04-design-system.md](../architecture/04-design-system.md) section 7 |
 
 **Legend:** ⬜ Not started · 🟡 In progress · 🟢 Done (passed part 1) · 🔴 Blocked (reason in Notes + revision log)
 

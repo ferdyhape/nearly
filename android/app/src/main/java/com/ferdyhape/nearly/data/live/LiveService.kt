@@ -9,6 +9,7 @@ import android.content.pm.ServiceInfo
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
 import com.ferdyhape.nearly.R
 import com.ferdyhape.nearly.data.controls.ControlsRepository
 import com.ferdyhape.nearly.data.location.LocationRepository
@@ -51,6 +52,7 @@ class LiveService : Service() {
             NotificationCompat
                 .Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notification)
+                .setColor(ContextCompat.getColor(this, R.color.notification_accent))
                 .setContentTitle(getString(R.string.app_name))
                 .setContentText(getString(R.string.live_sharing))
                 .setOngoing(true)

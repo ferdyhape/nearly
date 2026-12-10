@@ -28,14 +28,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.ferdyhape.nearly.R
+import com.ferdyhape.nearly.ui.components.NearlyNavigationBar
+import com.ferdyhape.nearly.ui.components.NearlyTab
 import com.ferdyhape.nearly.ui.history.HistoryPage
 import com.ferdyhape.nearly.ui.location.InitialLocationSend
 import com.ferdyhape.nearly.ui.location.LocationAccess
@@ -129,21 +129,20 @@ private fun PairingBody(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState, Modifier.imePadding()) },
+        bottomBar = { PairedTabBar(page, visible = isPaired && !needsLocation, onPage = { page = it }) },
     ) { innerPadding ->
         if (isPaired && !needsLocation && page == PairedPage.Map) {
             Box(Modifier.fillMaxSize().padding(innerPadding)) {
                 PartnerMapScreen(
                     onOpenConnection = { page = PairedPage.Connection },
                     onOpenProfile = { page = PairedPage.Profile },
-                    onOpenPlaces = { page = PairedPage.Places },
-                    onOpenHistory = { page = PairedPage.History },
                 )
             }
         } else {
             BackHandler(enabled = isPaired && page != PairedPage.Map) { page = PairedPage.Map }
             ScrollingContent(
                 innerPadding = innerPadding,
-                back = if (isPaired && !needsLocation) ({ page = PairedPage.Map }) else null,
+                back = if (isPaired && !needsLocation && page.tab() == null) ({ page = PairedPage.Map }) else null,
                 backLabel = R.string.map_back,
             ) {
                 if (needsLocation) {
@@ -183,6 +182,34 @@ private enum class PairedPage {
     Places,
     History,
 }
+
+@Composable
+private fun PairedTabBar(
+    page: PairedPage,
+    visible: Boolean,
+    onPage: (PairedPage) -> Unit,
+) {
+    val current = page.tab()
+    if (visible && current != null) {
+        NearlyNavigationBar(selected = current, onSelect = { onPage(it.toPage()) })
+    }
+}
+
+/** The bottom-bar tab a page belongs to; Profile and Connection are sub-pages with a Back button. */
+private fun PairedPage.tab(): NearlyTab? =
+    when (this) {
+        PairedPage.Map -> NearlyTab.Map
+        PairedPage.Places -> NearlyTab.Places
+        PairedPage.History -> NearlyTab.History
+        else -> null
+    }
+
+private fun NearlyTab.toPage(): PairedPage =
+    when (this) {
+        NearlyTab.Map -> PairedPage.Map
+        NearlyTab.Places -> PairedPage.Places
+        NearlyTab.History -> PairedPage.History
+    }
 
 @Composable
 private fun ScrollingContent(

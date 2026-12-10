@@ -1,20 +1,27 @@
 package com.ferdyhape.nearly.ui.places
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.WifiOff
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -28,12 +35,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.ferdyhape.nearly.R
 import com.ferdyhape.nearly.data.controls.Place
+import com.ferdyhape.nearly.ui.components.PageHeader
+import com.ferdyhape.nearly.ui.components.StatePanel
 import com.ferdyhape.nearly.ui.pairing.BusyButton
-import com.ferdyhape.nearly.ui.pairing.HeroKind
-import com.ferdyhape.nearly.ui.pairing.ScreenHeader
 import com.ferdyhape.nearly.ui.theme.Dimens
 
-/** The shared places page (PRD 03 US1): a short list, one primary action. */
+/** The shared places page (PRD 03 US1): a short list of places, one primary action. */
 @Composable
 fun PlacesPage(viewModel: PlacesViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsState()
@@ -41,30 +48,38 @@ fun PlacesPage(viewModel: PlacesViewModel = hiltViewModel()) {
     val error by viewModel.error.collectAsState()
     var editing by remember { mutableStateOf<Place?>(null) }
     var adding by rememberSaveable { mutableStateOf(false) }
+    val startAdding = {
+        viewModel.dismissError()
+        adding = true
+    }
 
-    ScreenHeader(HeroKind.Pin, stringResource(R.string.places_title), stringResource(R.string.places_subtitle))
+    PageHeader(
+        icon = Icons.Default.Place,
+        title = stringResource(R.string.places_title),
+        subtitle = stringResource(R.string.places_subtitle),
+    )
     when (val current = state) {
         PlacesState.Loading ->
             Text(stringResource(R.string.pairing_loading), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        PlacesState.Failed -> {
-            Text(stringResource(R.string.places_load_failed), color = MaterialTheme.colorScheme.error)
-            TextButton(onClick = viewModel::load, modifier = Modifier.heightIn(min = Dimens.MinTouch)) {
-                Text(stringResource(R.string.pairing_retry))
+        PlacesState.Failed ->
+            StatePanel(
+                icon = Icons.Default.WifiOff,
+                title = stringResource(R.string.places_load_failed),
+                body = stringResource(R.string.pairing_load_failed_body),
+                isError = true,
+            ) {
+                Button(onClick = viewModel::load, modifier = Modifier.heightIn(min = Dimens.MinTouch)) {
+                    Text(stringResource(R.string.pairing_retry))
+                }
             }
-        }
-        is PlacesState.Loaded -> PlaceList(current.places) { editing = it }
+        is PlacesState.Loaded ->
+            if (current.places.isEmpty()) {
+                EmptyPlaces(onAdd = startAdding)
+            } else {
+                PlaceList(current.places) { editing = it }
+                AddButton(full = current.places.size >= MAX_PLACES, onClick = startAdding)
+            }
     }
-    val full = (state as? PlacesState.Loaded)?.places?.size?.let { it >= MAX_PLACES } == true
-    BusyButton(
-        text = stringResource(if (full) R.string.places_full else R.string.places_add),
-        onClick = {
-            viewModel.dismissError()
-            adding = true
-        },
-        busy = false,
-        enabled = state is PlacesState.Loaded && !full,
-        modifier = Modifier.fillMaxWidth(),
-    )
     if (adding) {
         PlaceSheet(
             place = null,
@@ -88,45 +103,90 @@ fun PlacesPage(viewModel: PlacesViewModel = hiltViewModel()) {
 }
 
 @Composable
+private fun EmptyPlaces(onAdd: () -> Unit) {
+    StatePanel(
+        icon = Icons.Default.Place,
+        title = stringResource(R.string.places_empty_title),
+        body = stringResource(R.string.places_empty_body),
+    ) {
+        Button(onClick = onAdd, modifier = Modifier.heightIn(min = Dimens.ButtonHeight)) {
+            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(Dimens.Icon20))
+            Text(stringResource(R.string.places_add), modifier = Modifier.padding(start = Dimens.GapTight))
+        }
+    }
+}
+
+@Composable
+private fun AddButton(
+    full: Boolean,
+    onClick: () -> Unit,
+) {
+    BusyButton(
+        text = stringResource(if (full) R.string.places_full else R.string.places_add),
+        onClick = onClick,
+        busy = false,
+        enabled = !full,
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+@Composable
 private fun PlaceList(
     places: List<Place>,
     onOpen: (Place) -> Unit,
 ) {
-    if (places.isEmpty()) {
-        Text(
-            stringResource(R.string.places_empty),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-        )
-        return
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Dimens.GapTight)) {
+        places.forEach { place -> PlaceRow(place) { onOpen(place) } }
     }
-    Column(modifier = Modifier.fillMaxWidth()) {
-        places.forEachIndexed { index, place ->
-            if (index > 0) HorizontalDivider()
-            Row(
+}
+
+/** One place as a card: an icon tile, the name, and the size of its area. */
+@Composable
+private fun PlaceRow(
+    place: Place,
+    onClick: () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(Dimens.RadiusMedium),
+        color = scheme.surface,
+        shadowElevation = Dimens.ElevationCard,
+        border = BorderStroke(Dimens.Hairline, scheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.heightIn(min = Dimens.RowHeightLarge).padding(Dimens.CardPadding),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Dimens.GapField),
+        ) {
+            Box(
                 modifier =
                     Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = Dimens.MinTouch)
-                        .clickable { onOpen(place) }
-                        .padding(vertical = Dimens.GapField),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Dimens.GapField),
+                        .size(Dimens.Avatar48)
+                        .background(scheme.primaryContainer, RoundedCornerShape(Dimens.RadiusSmall)),
+                contentAlignment = Alignment.Center,
             ) {
+                Icon(Icons.Default.Place, contentDescription = null, tint = scheme.onPrimaryContainer)
+            }
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     place.name,
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
-                    modifier = Modifier.weight(1f).basicMarquee(),
+                    modifier = Modifier.basicMarquee(),
                 )
                 Text(
-                    stringResource(R.string.places_radius, place.radiusM),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    stringResource(R.string.places_item_area, place.radiusM),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = scheme.onSurfaceVariant,
                 )
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
             }
+            Icon(
+                Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = scheme.onSurfaceVariant,
+            )
         }
     }
 }

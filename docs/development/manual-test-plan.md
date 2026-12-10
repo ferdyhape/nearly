@@ -41,9 +41,46 @@ Use two devices or emulators (see [local-testing.md](local-testing.md)). Run eac
 - Add the widget; check distance, battery, "As of" time.
 - Agent saw: light and dark OK. Font scale 2.0 fixed (text capped at 1.3x) and verified. Paused state not verified.
 
-## 9. UI/UX corrections to look for
+## 9. UI/UX corrections to look for (the redesign has its own list in section 10)
 - Touch targets at least 48dp, text never clipped at font 2.0, snackbars above the keyboard.
 - Record anything off here and report it.
+
+## 10. Redesign check (spec Decision #54, design system section 7)
+Run on a phone or emulator, light and dark theme, English and Indonesian, font scale 1.0, 1.5 and 2.0, and at 320 dp width (Developer options, smallest width). Nothing below has been looked at on a device yet; the agent only ran the automatic checks (ktlint, detekt, unit tests, lint, assemble).
+
+**Look and proportions (all screens)**
+- Text uses only four sizes; secondary text is now 16 or 12 sp (was 14). Look for clipped or overlapping text, especially on the map sheet, Places cards, History controls, Connection, and the link step.
+- Buttons are pills and at least 48 dp tall; full-width form buttons are 56 dp. Cards are 20 dp, sheets and dialogs 28 dp, fields 12 dp.
+- Dark theme: dialogs, sheets, the bottom bar and the widget use the aubergine surfaces (no lavender tint). The strong field border is visible on both themes.
+- Contrast: status chips (green, amber, red), grey captions on the cards, and the text on the filled button are readable.
+
+**Navigation**
+- Map, Places and History are bottom tabs; the selected tab keeps its state when you switch. Back from a tab returns to the map.
+- Profile and Connection are round buttons on the map and open pages with a "Back to map" button (no bottom bar there).
+- The bottom bar is hidden on the onboarding steps and on the forced location page.
+
+**Map (PRD 02, 04, 08)**
+- "Sharing on" pill pauses (opens the choice sheet) and, while paused, shows "Paused" and resumes on tap.
+- The sheet shows partner header and status chip (Moving, Stationary N min, Old position, Paused), distance as the big number, three fact tiles (Near or Address, Battery, Accuracy), and one filled button: "Ask for live position", or "Resume" while you are paused.
+- States: partner paused (note instead of numbers), nothing shared yet, failed load with retry, no map key message.
+- Tapping a point opens the detail card; focus buttons (me, partner, both) still move the camera.
+- Large font: the main button goes full width and the two icon buttons drop below it.
+
+**Places and History (PRD 03, 06)**
+- Places: header, cards with area, empty state with an add button, failed state with retry, add button disabled at 50 places. The add and edit form is now a centred dialog; delete still asks first.
+- History: "Partner or me" and range controls, trail in the right colour (partner primary, me blue), empty and failed states, "Manage history" opens and closes with a slide and contains backup, retention and delete. The backup-due note shows outside it.
+
+**Profile, Connection, onboarding (PRD 01, 02)**
+- Connection: link thread fills in when the page opens; location row shows On or Off with the permission button when needed; Unlink asks first.
+- Profile: avatar (initials on blue), add, change and remove photo, name counter, error under the field.
+- Onboarding step bar (5 bars) on recovery key, name, link, and the two location steps. Link step: dashed thread, code card with copy icon, countdown chip turning amber in the last minute, expired state with a tonal "Create a new code" button.
+
+**Notifications and widget (PRD 03, 05, 07)**
+- Alert and live-sharing notifications show the plum accent colour.
+- Widget: 24 sp distance, one detail line "Battery N% · As of time", amber text when the partner is paused, readable in dark theme, still capped at font 1.3x. An already installed widget updates on its next change.
+
+**Motion**
+- Sheet resize, segmented control, step bar, chevron, thread line and "Manage history" animate; with system animations turned off (Developer options, animator duration scale off) they do not animate and nothing breaks.
 
 ## Not done by the agent
 - Real-device test, VPS deployment, Cloudflare, FCM (optional, `google-services.json` kept local only).

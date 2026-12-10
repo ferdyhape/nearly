@@ -149,7 +149,6 @@
     <string name="history_failed">Couldn\'t change this. Try again.</string>
     <string name="places_title">Places</string>
     <string name="places_subtitle">You both get a note when the other arrives or leaves.</string>
-    <string name="places_empty">No places yet. Stand where you want one and add it.</string>
     <string name="places_add">Add where I am</string>
     <string name="places_full">Place limit reached</string>
     <string name="places_add_title">Add this spot</string>
@@ -165,5 +164,34 @@
     <string name="places_load_failed">Couldn\'t load places.</string>
     <string name="places_failed">Couldn\'t save. Check your connection and try again.</string>
     <string name="places_no_location">Couldn\'t find where you are. Try again in a moment.</string>
+
+    <string name="nav_map">Map</string>
+    <string name="sharing_on">Sharing on</string>
+    <string name="paused_label">Paused</string>
+    <string name="map_from_you">from you</string>
+    <string name="map_distance_value_m">%1$d m</string>
+    <string name="map_distance_value_km">%1$s km</string>
+    <string name="map_fact_near">Near</string>
+    <string name="map_fact_address">Address</string>
+    <string name="map_fact_battery">Battery</string>
+    <string name="map_fact_accuracy">Accuracy</string>
+    <string name="map_battery_value">%1$d%%</string>
+    <string name="map_accuracy_value">±%1$d m</string>
+    <string name="value_unknown">–</string>
+
+    <string name="places_item_area">Area around it: %1$d m</string>
+    <string name="places_empty_title">No places yet</string>
+    <string name="places_empty_body">Add where you are now, like Home or Work, and you both get a note when the other arrives or leaves.</string>
+    <string name="history_manage">Manage history</string>
+
+    <string name="location_title">Location</string>
+    <string name="location_allowed_always">Allowed all the time</string>
+    <string name="state_on">On</string>
+    <string name="state_off">Off</string>
+    <string name="pairing_linked_description">You and your partner are linked</string>
+
+    <string name="onboarding_step">Step %1$d of %2$d</string>
+    <string name="pairing_link_subtitle">Share your code, or enter theirs.</string>
+    <string name="pairing_not_linked_description">You and your partner are not linked yet</string>
 </resources>
 

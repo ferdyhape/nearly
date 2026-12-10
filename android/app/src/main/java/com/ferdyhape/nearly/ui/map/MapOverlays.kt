@@ -1,6 +1,5 @@
 package com.ferdyhape.nearly.ui.map
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -49,12 +48,11 @@ fun RoundButton(
         onClick = onClick,
         shape = CircleShape,
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(Dimens.Hairline, MaterialTheme.colorScheme.outlineVariant),
-        shadowElevation = Dimens.GapTight,
+        shadowElevation = Dimens.ElevationFloating,
         modifier = Modifier.size(Dimens.MinTouch),
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = stringResource(label), tint = MaterialTheme.colorScheme.primary)
+            Icon(icon, contentDescription = stringResource(label), tint = MaterialTheme.colorScheme.onSurface)
         }
     }
 }
@@ -67,9 +65,9 @@ fun DetailCard(
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        shape = RoundedCornerShape(Dimens.RadiusLarge),
+        shape = RoundedCornerShape(Dimens.RadiusMedium),
         color = MaterialTheme.colorScheme.surface,
-        shadowElevation = Dimens.GapTight,
+        shadowElevation = Dimens.ElevationFloating,
         modifier = modifier.fillMaxWidth(),
     ) {
         Column(
@@ -80,7 +78,7 @@ fun DetailCard(
             lines.forEach {
                 Text(
                     it,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis,

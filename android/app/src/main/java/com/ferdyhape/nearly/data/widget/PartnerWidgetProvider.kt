@@ -42,8 +42,10 @@ class PartnerWidgetProvider : AppWidgetProvider() {
             views.setOnClickPendingIntent(R.id.widget_root, open)
             capFontScale(context, views)
             when (snapshot.kind) {
-                WidgetKind.Empty -> showOnly(views, context.getString(R.string.widget_hint_open))
-                WidgetKind.Paused -> showOnly(views, context.getString(R.string.map_partner_paused))
+                WidgetKind.Empty ->
+                    showOnly(context, views, context.getString(R.string.widget_hint_open), warn = false)
+                WidgetKind.Paused ->
+                    showOnly(context, views, context.getString(R.string.map_partner_paused), warn = true)
                 WidgetKind.Shown -> showDetail(context, views, snapshot)
             }
             return views
@@ -60,8 +62,7 @@ class PartnerWidgetProvider : AppWidgetProvider() {
             val sizes =
                 mapOf(
                     R.id.widget_main to R.dimen.widget_text_main,
-                    R.id.widget_battery to R.dimen.widget_text_body,
-                    R.id.widget_as_of to R.dimen.widget_text_small,
+                    R.id.widget_detail to R.dimen.widget_text_small,
                 )
             sizes.forEach { (id, dimen) ->
                 val px = context.resources.getDimension(dimen) * factor
@@ -72,12 +73,15 @@ class PartnerWidgetProvider : AppWidgetProvider() {
         private const val MAX_FONT_SCALE = 1.3f
 
         private fun showOnly(
+            context: Context,
             views: RemoteViews,
             text: String,
+            warn: Boolean,
         ) {
             views.setTextViewText(R.id.widget_main, text)
-            views.setViewVisibility(R.id.widget_battery, View.GONE)
-            views.setViewVisibility(R.id.widget_as_of, View.GONE)
+            val color = if (warn) R.color.widget_warn else R.color.widget_text
+            views.setTextColor(R.id.widget_main, context.getColor(color))
+            views.setViewVisibility(R.id.widget_detail, View.GONE)
         }
 
         private fun showDetail(
@@ -86,14 +90,15 @@ class PartnerWidgetProvider : AppWidgetProvider() {
             snapshot: WidgetSnapshot,
         ) {
             views.setTextViewText(R.id.widget_main, distanceText(context, snapshot.distanceM))
-            val battery = snapshot.batteryPct
-            views.setViewVisibility(R.id.widget_battery, if (battery == null) View.GONE else View.VISIBLE)
-            if (battery != null) {
-                views.setTextViewText(R.id.widget_battery, context.getString(R.string.map_battery, battery))
-            }
+            views.setTextColor(R.id.widget_main, context.getColor(R.color.widget_text))
             val time = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(snapshot.asOfMillis))
-            views.setTextViewText(R.id.widget_as_of, context.getString(R.string.widget_as_of, time))
-            views.setViewVisibility(R.id.widget_as_of, View.VISIBLE)
+            val detail =
+                listOfNotNull(
+                    snapshot.batteryPct?.let { context.getString(R.string.map_battery, it) },
+                    context.getString(R.string.widget_as_of, time),
+                ).joinToString(" · ")
+            views.setTextViewText(R.id.widget_detail, detail)
+            views.setViewVisibility(R.id.widget_detail, View.VISIBLE)
         }
 
         private fun distanceText(

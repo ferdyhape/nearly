@@ -29,6 +29,7 @@ As a partner, I want the map to be the main screen and show who is where, so tha
 
 - [ ] Before linking or the map, a forced full page asks for location access in two steps: while using the app, then all the time. Both are required (owner, 2026-12-10).
 - [ ] After linking, the app opens a full-screen map with one bottom panel; account and permission details are on a separate Connection page.
+- [ ] Layout (redesign, 2026-12-10, Decision #54): the map is one of three bottom tabs (Map, Places, History); Profile and Connection are round buttons on the map's top bar; pausing is a "Sharing on" pill; the bottom panel carries the one filled button, "Ask for live position".
 - [ ] Each person is shown by their photo, or initials in a coloured circle, with their name.
 - [ ] A dashed line joins the two points with the distance on it.
 - [ ] Tapping a point opens a detail card (name, accuracy, age of position, address when available) and focuses the camera on it.

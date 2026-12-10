@@ -147,7 +147,6 @@
     <string name="places_action">Tempat</string>
     <string name="places_title">Tempat</string>
     <string name="places_subtitle">Kalian berdua dapat kabar saat salah satu tiba atau pergi.</string>
-    <string name="places_empty">Belum ada tempat. Berdirilah di tempat yang ingin disimpan, lalu tambahkan.</string>
     <string name="places_add">Tambah tempat ini</string>
     <string name="places_full">Batas tempat tercapai</string>
     <string name="places_add_title">Tambah tempat ini</string>
@@ -163,5 +162,34 @@
     <string name="places_load_failed">Tempat gagal dimuat.</string>
     <string name="places_failed">Gagal menyimpan. Periksa koneksi lalu coba lagi.</string>
     <string name="places_no_location">Lokasimu belum ketemu. Coba lagi sebentar.</string>
+
+    <string name="nav_map">Peta</string>
+    <string name="sharing_on">Berbagi aktif</string>
+    <string name="paused_label">Dijeda</string>
+    <string name="map_from_you">dari kamu</string>
+    <string name="map_distance_value_m">%1$d m</string>
+    <string name="map_distance_value_km">%1$s km</string>
+    <string name="map_fact_near">Dekat</string>
+    <string name="map_fact_address">Alamat</string>
+    <string name="map_fact_battery">Baterai</string>
+    <string name="map_fact_accuracy">Akurasi</string>
+    <string name="map_battery_value">%1$d%%</string>
+    <string name="map_accuracy_value">±%1$d m</string>
+    <string name="value_unknown">–</string>
+
+    <string name="places_item_area">Area di sekitarnya: %1$d m</string>
+    <string name="places_empty_title">Belum ada tempat</string>
+    <string name="places_empty_body">Tambahkan tempatmu sekarang, seperti Rumah atau Kantor, dan kalian berdua dapat kabar saat salah satu tiba atau pergi.</string>
+    <string name="history_manage">Kelola riwayat</string>
+
+    <string name="location_title">Lokasi</string>
+    <string name="location_allowed_always">Diizinkan setiap saat</string>
+    <string name="state_on">Aktif</string>
+    <string name="state_off">Mati</string>
+    <string name="pairing_linked_description">Kamu dan pasanganmu terhubung</string>
+
+    <string name="onboarding_step">Langkah %1$d dari %2$d</string>
+    <string name="pairing_link_subtitle">Bagikan kodemu, atau masukkan kode pasanganmu.</string>
+    <string name="pairing_not_linked_description">Kamu dan pasanganmu belum terhubung</string>
 </resources>
 

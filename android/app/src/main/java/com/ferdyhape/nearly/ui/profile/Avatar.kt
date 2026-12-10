@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import com.ferdyhape.nearly.ui.theme.Dimens
+import com.ferdyhape.nearly.ui.theme.nearly
 
 /** The person's photo, or their initials in a coloured circle when there is no photo. */
 @Composable
@@ -30,17 +31,17 @@ fun Avatar(
     photo: Bitmap?,
     description: String,
     modifier: Modifier = Modifier,
-    size: Dp = Dimens.HeroIconSize,
+    size: Dp = Dimens.Avatar96,
 ) {
     val base = modifier.size(size).clip(CircleShape).semantics { contentDescription = description }
     if (photo != null) {
         Image(photo.asImageBitmap(), contentDescription = null, modifier = base, contentScale = ContentScale.Crop)
     } else {
-        Box(base.background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
+        Box(base.background(MaterialTheme.nearly.self), contentAlignment = Alignment.Center) {
             Text(
                 initialsOf(name),
-                style = MaterialTheme.typography.displayMedium,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.nearly.onSelf,
             )
         }
     }

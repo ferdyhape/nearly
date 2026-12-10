@@ -26,6 +26,104 @@ Chronological record of progress: "what was done", not "what was decided" (that 
 
 ---
 
+## 2026-12-10 — Agent — UI redesign, slice 5 (dialogs, notifications, widget)
+
+**Done:**
+- Theme: surface-container roles set so dialogs and sheets follow the app's surfaces.
+- Pause sheet choices as tonal rows; place form as a centred dialog.
+- Notification accent colour on alert and live-sharing notifications.
+- Widget: new radius, surface, 24 sp distance and one detail line; amber text when the partner is paused; light and dark colours in `widget.xml` and `values-night/widget.xml`.
+
+**Files changed (if any):**
+- `ui/theme/Theme.kt`, `ui/map/PauseSheet.kt`, `ui/places/PlaceSheet.kt`, `data/alerts/AlertNotifier.kt`, `data/live/LiveService.kt`, `data/widget/PartnerWidgetProvider.kt`, `res/layout/widget_partner.xml`, `res/values/widget.xml`, `res/values-night/widget.xml`, `res/values/colors.xml`.
+- Docs: design system (slice 5 notes and open items), this log.
+
+**Status:** 🟡 In progress (redesign built; owner device check pending)
+
+**Verification (if any):** see the pull request description for the check results. Not yet looked at on a phone or emulator.
+
+**Blockers/notes (optional):**
+- Widget text ids changed (`widget_battery` and `widget_as_of` became `widget_detail`); an installed widget refreshes on its next update.
+
+## 2026-12-10 — Agent — UI redesign, slice 4 (pairing and onboarding)
+
+**Done:**
+- New shared components: `StepBar`, `OrDivider`, `nearlyFieldColors()` (in `ui/components/FormComponents.kt`).
+- Link step: link thread header, code card with a copy icon button and a countdown chip, expired state with an error chip and a tonal button, divider, partner code field in the code text style.
+- Recovery key: step bar, card with a tonal copy button (key still marked sensitive).
+- Name step and location steps show the step bar; every text field (welcome, link, profile, place) uses the strong border and the small shape.
+- English and Indonesian strings for the new text.
+
+**Files changed (if any):**
+- `ui/components/FormComponents.kt`, `ui/pairing/PairingContent.kt`, `ui/pairing/PairingComponents.kt`, `ui/profile/ProfileSection.kt`, `ui/location/LocationPermissionStatus.kt`, `ui/places/PlaceSheet.kt`, `res/values*/strings.xml`.
+- Docs: design system (slice 4 notes), this log.
+
+**Status:** 🟡 In progress (slice 5 remains)
+
+**Verification (if any):** see the pull request description for the check results. Not yet looked at on a phone or emulator.
+
+**Blockers/notes (optional):**
+- The "restore with recovery key" input stays inline on the welcome page (the mockup used a dialog); changing it would change the flow.
+
+## 2026-12-10 — Agent — UI redesign, slice 3 (Profile and Connection)
+
+**Done:**
+- New shared components: `LinkThread` and `SettingRow` (in `ui/components`), a `ThreadWidth` token.
+- Connection page: link thread, title, location access as a setting card with an On or Off chip, Unlink unchanged in behaviour.
+- Profile form: avatar in the "self" colour at 96 dp, tonal photo button with an icon and a red remove button, name field with the strong control border, skeleton sized from tokens.
+- English and Indonesian strings for the new text.
+
+**Files changed (if any):**
+- `ui/components/NearlyComponents.kt`, `ui/pairing/PairingContent.kt` (PairedContent), `ui/location/LocationPermissionStatus.kt`, `ui/profile/ProfileSection.kt`, `ui/profile/Avatar.kt`, `ui/theme/Dimens.kt`, `res/values*/strings.xml`.
+- Docs: design system (slice 3 notes), this log.
+
+**Status:** 🟡 In progress (slices 4 and 5 remain)
+
+**Verification (if any):** see the pull request description for the check results. Not yet looked at on a phone or emulator.
+
+**Blockers/notes (optional):**
+- The link thread dots carry no initials because the app does not load the partner's name yet.
+
+## 2026-12-10 — Agent — UI redesign, slice 2 (Places and History)
+
+**Done:**
+- New shared components: `PageHeader`, `SegmentedControl`, `InfoNote`, `StatePanel` (in `ui/components`), plus a `RowHeightLarge` token.
+- Places page: centred header, place cards with an icon tile and area, guided empty state with an add button, failed state with retry, add button disabled at the 50-place limit.
+- History page: centred header, segmented "partner or me" and range controls, trail card (partner in the primary colour, me in the "self" colour), empty and failed states, and a collapsible "Manage history" section (backup, retention, delete) with a slide animation.
+- English and Indonesian strings for the new text.
+
+**Files changed (if any):**
+- `ui/components/NearlyComponents.kt`, `ui/places/PlacesPage.kt`, `ui/history/HistoryPage.kt`, `ui/map/PartnerSheet.kt` and `SheetParts.kt` (note moved to `InfoNote`), `ui/theme/Dimens.kt`, `res/values*/strings.xml`.
+- Docs: design system (slice 2 notes), this log.
+
+**Status:** 🟡 In progress (slices 3 to 5 remain)
+
+**Verification (if any):** see the pull request description for the ktlint, detekt, unit test, lint and assemble results. Not yet looked at on a phone or emulator.
+
+**Blockers/notes (optional):**
+- The mockup's place-type picker and "Today" timeline are not built: the app has no place type and no event history (needs an owner decision and a data change).
+
+## 2026-12-10 — Agent — UI redesign, slice 1 (tokens, bottom navigation, map)
+
+**Done:**
+- Logged the owner's approval of mockup v3-2 and the token rule (revision log, spec Decision #54, design system section 7).
+- Added tokens: status and "self" colours with `MaterialTheme.nearly`, space, size, elevation and motion tokens, a 4-size 2-weight type scale, new error roles; wired in `Theme.kt`.
+- Added bottom navigation (Map, Places, History) in `PairingScreen`; Profile and Connection stay as round buttons.
+- Rebuilt the map screen: "Sharing on" pill, top round buttons, bottom sheet with partner header and status chip, 48 sp distance, three fact tiles, one filled "Ask for live position" button (or "Resume" while paused), restyled banner and detail card, sheet size animation.
+- Added English and Indonesian strings for the new text.
+
+**Files changed (if any):**
+- `ui/theme/*` (Color, NearlyColors, Dimens, Type, Motion, Theme), `ui/components/NearlyComponents.kt`, `ui/map/*` (PartnerMapScreen, PartnerSheet, SheetParts, MapSharingUi, MapOverlays), `ui/pairing/PairingScreen.kt`, `ui/profile/Avatar.kt`, `res/values*/strings.xml`.
+- Docs: revision log, spec, design system, codebase map.
+
+**Status:** 🟡 In progress (slices 2 to 5 remain)
+
+**Verification (if any):** `compileDebugKotlin` passes. Full checks (ktlint, detekt, unit tests, lint, assemble) are reported in the pull request. Not yet looked at on a phone or emulator.
+
+**Blockers/notes (optional):**
+- Gradle cannot run inside the agent's sandbox (no loopback networking); builds were run in the owner's terminal.
+- Text sizes changed app-wide (secondary text is now 16 or 12 sp instead of 14); other screens need their own slice and an emulator check at large font.
+
 ## 2026-12-10 — Agent — Phase 1 Profile (PRD 01 US2)
 
 **Done:**

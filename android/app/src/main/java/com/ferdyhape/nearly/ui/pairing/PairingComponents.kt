@@ -13,10 +13,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -36,11 +41,13 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.ferdyhape.nearly.R
+import com.ferdyhape.nearly.ui.components.ChipKind
+import com.ferdyhape.nearly.ui.components.LinkThread
+import com.ferdyhape.nearly.ui.components.StatusChip
 import com.ferdyhape.nearly.ui.theme.CodeTextStyle
 import com.ferdyhape.nearly.ui.theme.Dimens
 import com.ferdyhape.nearly.ui.theme.RecoveryKeyTextStyle
@@ -51,6 +58,7 @@ import java.time.Instant
 
 private const val COUNTDOWN_TICK_MS = 1_000L
 private const val SECONDS_PER_MINUTE = 60
+private const val LOW_SECONDS = 60L
 private const val IS_SENSITIVE_EXTRA = "android.content.extra.IS_SENSITIVE"
 private const val KEY_GROUP_SIZE = 4
 private const val KEY_GROUPS_PER_LINE = 4
@@ -139,74 +147,111 @@ fun BusyButton(
 private fun String.groupedForReading(): String =
     chunked(KEY_GROUP_SIZE).chunked(KEY_GROUPS_PER_LINE).joinToString("\n") { it.joinToString(" ") }
 
-/** A code as the focal point: white panel with a hairline border, code on top, caption and copy below. */
+/** A code as the focal point: white panel with a hairline border, the code, then an optional note under it. */
 @Composable
 fun CodeCard(
     code: String,
     sensitive: Boolean = false,
-    caption: String? = null,
+    note: (@Composable () -> Unit)? = null,
 ) {
     Surface(
         color = MaterialTheme.colorScheme.surface,
         shape = MaterialTheme.shapes.large,
+        shadowElevation = Dimens.ElevationCard,
         border = BorderStroke(Dimens.Hairline, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(Dimens.CardPadding),
+            horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(Dimens.GapField),
         ) {
             val shown = if (sensitive) code.groupedForReading() else code
-            SelectionContainer {
-                Text(
-                    shown,
-                    style = if (sensitive) RecoveryKeyTextStyle else CodeTextStyle,
-                    color = MaterialTheme.colorScheme.primary,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(top = Dimens.GapTight),
-                )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Dimens.GapField),
+            ) {
+                SelectionContainer {
+                    Text(
+                        shown,
+                        style = if (sensitive) RecoveryKeyTextStyle else CodeTextStyle,
+                        color = MaterialTheme.colorScheme.primary,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+                if (!sensitive) CopyAction(code, sensitive = false, iconOnly = true)
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    caption.orEmpty(),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f),
-                )
-                CopyButton(code, sensitive)
-            }
+            note?.invoke()
+            if (sensitive) CopyAction(code, sensitive = true, iconOnly = false)
         }
     }
 }
 
+/** Copies [code]; a key is marked sensitive so the system hides it from clipboard previews. */
 @Composable
-private fun CopyButton(
+private fun CopyAction(
     code: String,
     sensitive: Boolean,
+    iconOnly: Boolean,
 ) {
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     var copied by remember(code) { mutableStateOf(false) }
-    FilledTonalButton(
-        onClick = {
-            scope.launch {
-                val clip = ClipData.newPlainText("code", code)
-                if (sensitive) {
-                    clip.description.extras = PersistableBundle().apply { putBoolean(IS_SENSITIVE_EXTRA, true) }
-                }
-                clipboard.setClipEntry(ClipEntry(clip))
-                copied = true
+    val copy: () -> Unit = {
+        scope.launch {
+            val clip = ClipData.newPlainText("code", code)
+            if (sensitive) {
+                clip.description.extras = PersistableBundle().apply { putBoolean(IS_SENSITIVE_EXTRA, true) }
             }
-        },
-        modifier = Modifier.heightIn(min = Dimens.MinTouch),
-        shape = CircleShape,
-        colors =
-            ButtonDefaults.filledTonalButtonColors(
-                containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-            ),
-    ) {
-        Text(stringResource(if (copied) R.string.pairing_copied else R.string.pairing_copy))
+            clipboard.setClipEntry(ClipEntry(clip))
+            copied = true
+        }
     }
+    val label = stringResource(if (copied) R.string.pairing_copied else R.string.pairing_copy)
+    val icon = if (copied) Icons.Default.Check else Icons.Default.ContentCopy
+    if (iconOnly) {
+        FilledTonalIconButton(onClick = copy, modifier = Modifier.size(Dimens.MinTouch)) {
+            Icon(icon, contentDescription = label)
+        }
+    } else {
+        FilledTonalButton(onClick = copy, modifier = Modifier.heightIn(min = Dimens.MinTouch), shape = CircleShape) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(Dimens.Icon20))
+            Text(label, modifier = Modifier.padding(start = Dimens.GapTight))
+        }
+    }
+}
+
+/** Top of the link step: the two people not yet joined, the title, and one line of help. */
+@Composable
+fun LinkHeader() {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(top = Dimens.GapField),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Dimens.GapField),
+    ) {
+        LinkThread(linked = false, description = stringResource(R.string.pairing_not_linked_description))
+        Text(
+            stringResource(R.string.pairing_link_title),
+            style = MaterialTheme.typography.titleLarge,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.semantics { heading() },
+        )
+        Text(
+            stringResource(R.string.pairing_link_subtitle),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+/** Time left on the link code; turns amber in the last minute. */
+@Composable
+fun CountdownChip(seconds: Long) {
+    StatusChip(
+        text = stringResource(R.string.pairing_link_expires_in, formatCountdown(seconds)),
+        kind = if (seconds < LOW_SECONDS) ChipKind.Warn else ChipKind.Primary,
+    )
 }
 
 enum class HeroKind { Partners, Linked, Alert, Key, Pin }

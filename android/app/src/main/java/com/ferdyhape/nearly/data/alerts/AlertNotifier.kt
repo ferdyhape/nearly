@@ -45,6 +45,7 @@ class AlertNotifier
                 NotificationCompat
                     .Builder(context, CHANNEL)
                     .setSmallIcon(R.drawable.ic_notification)
+                    .setColor(ContextCompat.getColor(context, R.color.notification_accent))
                     .setContentTitle(context.getString(R.string.app_name))
                     .setContentText(text)
                     .setStyle(NotificationCompat.BigTextStyle().bigText(text))
