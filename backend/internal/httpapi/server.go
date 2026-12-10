@@ -3,6 +3,7 @@
 package httpapi
 
 import (
+	_ "embed"
 	"encoding/json"
 	"net/http"
 
@@ -16,6 +17,7 @@ import (
 // nil in tests that only exercise /healthz.
 func NewHandler(pairingService *pairing.Service, locationService *location.Service, profileService *profile.Service) http.Handler {
 	mux := http.NewServeMux()
+	mux.HandleFunc("GET /{$}", landing)
 	mux.HandleFunc("GET /healthz", healthz)
 
 	if pairingService != nil {
@@ -68,6 +70,17 @@ func NewHandler(pairingService *pairing.Service, locationService *location.Servi
 	}
 
 	return mux
+}
+
+//go:embed landing.html
+var landingPage []byte
+
+// landing is the only public web page: a soft pointer to the GitHub repository.
+func landing(w http.ResponseWriter, _ *http.Request) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; img-src data:")
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	_, _ = w.Write(landingPage)
 }
 
 func healthz(w http.ResponseWriter, _ *http.Request) {

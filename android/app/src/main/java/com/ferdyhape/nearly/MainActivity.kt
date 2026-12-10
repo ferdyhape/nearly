@@ -24,20 +24,26 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // Debug builds only: `--ez hold_loading true` keeps the loading screen up to test a stuck start.
+        val hold = BuildConfig.DEBUG && intent.getBooleanExtra(EXTRA_HOLD_LOADING, false)
         setContent {
             NearlyTheme {
                 var splash by rememberSaveable { mutableStateOf(true) }
                 LaunchedEffect(Unit) {
-                    if (splash) {
+                    if (splash && !hold) {
                         delay(LOADING_MIN_MS)
                         splash = false
                     }
                 }
                 Box {
                     PairingScreen()
-                    AnimatedVisibility(visible = splash, exit = fadeOut()) { LoadingScreen() }
+                    AnimatedVisibility(visible = splash, exit = fadeOut()) { LoadingScreen(hold = hold) }
                 }
             }
         }
+    }
+
+    private companion object {
+        const val EXTRA_HOLD_LOADING = "hold_loading"
     }
 }

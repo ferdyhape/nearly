@@ -323,6 +323,30 @@ function Start-ScenarioMenu {
     }
 }
 
+function Hold-Loading {
+    $devices = Get-Devices
+    if ($devices.Count -eq 0) { Warn 'No devices connected.'; return }
+    $i = 0
+    foreach ($id in $devices) {
+        $i++; Step $i $devices.Count "[$id] restarting app with the loading screen held (debug build only)"
+        $p = Get-AppPackage $id
+        & $adb -s $id shell am force-stop $p | Out-Null
+        & $adb -s $id shell am start -n "$Package/.MainActivity" --ez hold_loading true | Out-Null
+    }
+    Ok 'Loading screen is held (looks stuck). Use R to restore.'
+}
+
+function Restore-Loading {
+    $devices = Get-Devices
+    if ($devices.Count -eq 0) { Warn 'No devices connected.'; return }
+    foreach ($id in $devices) {
+        $p = Get-AppPackage $id
+        & $adb -s $id shell am force-stop $p | Out-Null
+        & $adb -s $id shell am start -n "$Package/.MainActivity" | Out-Null
+    }
+    Ok 'App restarted normally'
+}
+
 function Show-Log {
     foreach ($f in @($serverLog, "$serverLog.err")) {
         if (Test-Path $f) { Write-Host "  --- $f (last 20 lines)" -ForegroundColor DarkGray; Get-Content $f -Tail 20 | ForEach-Object { Write-Host "  $_" } }
@@ -343,6 +367,8 @@ function Show-Menu {
     Write-Host '   9  Show backend log'
     Write-Host '   L  Refresh emulator locations (random, Indonesia) + send'
     Write-Host '   S  Scenarios (partner states, alerts, address...)  -> sub menu'
+    Write-Host '   H  Hold the loading screen (looks stuck, for testing)'
+    Write-Host '   R  Restore: restart the app normally'
     Write-Host '   0  Quit (stops the backend this menu started)'
     Write-Host '  adb reverse is re-applied automatically while idle.' -ForegroundColor DarkGray
     Write-Host '  Choose: ' -NoNewline
@@ -378,6 +404,8 @@ try {
                 '9' { Show-Log }
                 'l' { Set-RandomLocation }
                 's' { Start-ScenarioMenu }
+                'h' { Hold-Loading }
+                'r' { Restore-Loading }
                 '0' { return }
                 default { Warn "Unknown choice '$key'" }
             }

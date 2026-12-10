@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -32,10 +31,15 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ferdyhape.nearly.ui.theme.Aubergine
@@ -47,12 +51,19 @@ import com.ferdyhape.nearly.ui.theme.Plum30
 import com.ferdyhape.nearly.ui.theme.Plum40
 import com.ferdyhape.nearly.ui.theme.PlumInkVariant
 import com.ferdyhape.nearly.ui.theme.PlumOutlineVariant
+import kotlinx.coroutines.delay
 
 private const val PHOTO_RES_NAME = "loading_photo"
 private const val POLAROID_TILT = -5f
 private const val POLAROID_WIDTH_FRACTION = 0.66f
 private const val TRACK_WIDTH_FRACTION = 0.56f
-private const val PROGRESS_MS = 1200
+private const val PROGRESS_MS = 3000
+private const val HOLD_PROGRESS = 0.7f
+private const val BYLINE_DELAY_MS = 700L
+private const val BYLINE_FADE_MS = 900
+private const val BYLINE_RISE_PX = 14f
+private val BYLINE_SPACING = 1.6.sp
+private val ByLineGap = 6.dp
 private const val TAPE_ALPHA = 0.8f
 private val PolaroidPadding = 9.dp
 private val PolaroidCaptionPad = 34.dp
@@ -67,15 +78,18 @@ private val PhotoRadius = 3.dp
 private val CaptionOffset = 24.dp
 
 /** Minimum time the overlay stays up so the bar can finish. */
-const val LOADING_MIN_MS = PROGRESS_MS.toLong() + 200L
+const val LOADING_MIN_MS = PROGRESS_MS.toLong() + 300L
 
 /**
  * Cold-start loading screen: the owner's photo in a tilted polaroid frame, the wordmark, and a
  * progress bar. The photo is a local resource that is not in the repository; without it a plain
- * placeholder fills the frame.
+ * placeholder fills the frame. [hold] (debug testing only) stalls the bar so the screen looks stuck.
  */
 @Composable
-fun LoadingScreen(modifier: Modifier = Modifier) {
+fun LoadingScreen(
+    modifier: Modifier = Modifier,
+    hold: Boolean = false,
+) {
     val dark = isSystemInDarkTheme()
     val background = if (dark) Aubergine else Blush90
     val ink = if (dark) Color.White else Plum30
@@ -83,7 +97,10 @@ fun LoadingScreen(modifier: Modifier = Modifier) {
     val trackColor = if (dark) AubergineVariant else PlumOutlineVariant
     val accent = if (dark) Orchid80 else Plum40
     val progress = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { progress.animateTo(1f, tween(PROGRESS_MS, easing = FastOutSlowInEasing)) }
+    LaunchedEffect(hold) {
+        val target = if (hold) HOLD_PROGRESS else 1f
+        progress.animateTo(target, tween(PROGRESS_MS, easing = FastOutSlowInEasing))
+    }
 
     Column(
         modifier = modifier.fillMaxSize().background(background),
@@ -98,7 +115,7 @@ fun LoadingScreen(modifier: Modifier = Modifier) {
             fontWeight = FontWeight.ExtraBold,
             modifier = Modifier.padding(top = WordmarkGap),
         )
-        Text(text = "by ferdyhape.com", color = soft, style = MaterialTheme.typography.labelSmall)
+        ByLine(soft = soft, accent = accent)
         Box(
             Modifier
                 .padding(top = TrackGap)
@@ -111,6 +128,38 @@ fun LoadingScreen(modifier: Modifier = Modifier) {
                 },
         )
     }
+}
+
+@Composable
+private fun ByLine(
+    soft: Color,
+    accent: Color,
+) {
+    val reveal = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        delay(BYLINE_DELAY_MS)
+        reveal.animateTo(1f, tween(BYLINE_FADE_MS))
+    }
+    val text =
+        buildAnnotatedString {
+            withStyle(SpanStyle(color = soft, fontStyle = FontStyle.Italic, fontWeight = FontWeight.Light)) {
+                append("by ")
+            }
+            withStyle(SpanStyle(color = accent, fontWeight = FontWeight.SemiBold)) { append("ferdyhape") }
+            withStyle(SpanStyle(color = soft, fontWeight = FontWeight.Light)) { append(".com") }
+        }
+    Text(
+        text = text,
+        fontSize = 13.sp,
+        letterSpacing = BYLINE_SPACING,
+        modifier =
+            Modifier
+                .padding(top = ByLineGap)
+                .graphicsLayer {
+                    alpha = reveal.value
+                    translationY = (1f - reveal.value) * BYLINE_RISE_PX
+                },
+    )
 }
 
 @SuppressLint("DiscouragedApi")
