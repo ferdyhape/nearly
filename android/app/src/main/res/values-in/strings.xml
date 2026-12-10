@@ -126,6 +126,10 @@
     <plurals name="history_trail_description">
         <item quantity="other">Jejak berisi %1$d titik</item>
     </plurals>
+    <string name="widget_label">Nearly</string>
+    <string name="widget_description">Jarak ke pasangan dan baterainya, sekali lihat.</string>
+    <string name="widget_hint_open">Buka Nearly untuk memuat</string>
+    <string name="widget_as_of">Per %1$s</string>
     <string name="history_export">Cadangkan sebagai GPX</string>
     <string name="history_backup_due">Sudah lama sejak cadangan terakhirmu.</string>
     <string name="history_retention_title">Simpan riwayat selama</string>

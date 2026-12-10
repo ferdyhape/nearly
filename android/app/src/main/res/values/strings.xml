@@ -129,6 +129,10 @@
         <item quantity="one">Trail of %1$d point</item>
         <item quantity="other">Trail of %1$d points</item>
     </plurals>
+    <string name="widget_label">Nearly</string>
+    <string name="widget_description">Distance to your partner and their battery, at a glance.</string>
+    <string name="widget_hint_open">Open Nearly to load</string>
+    <string name="widget_as_of">As of %1$s</string>
     <string name="history_export">Back up as GPX</string>
     <string name="history_backup_due">It has been a while since your last backup.</string>
     <string name="history_retention_title">Keep history for</string>
