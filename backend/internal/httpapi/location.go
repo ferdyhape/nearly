@@ -36,6 +36,8 @@ type partnerJSON struct {
 	Address    string     `json:"address,omitempty"`
 	PlaceName  string     `json:"place_name,omitempty"`
 	LiveUntil  *time.Time `json:"live_until,omitempty"`
+	Movement   string     `json:"movement,omitempty"`
+	Since      *time.Time `json:"stationary_since,omitempty"`
 }
 
 func toPoint(p pointJSON) location.Point {
@@ -96,7 +98,10 @@ func (h *locationHandlers) partner(w http.ResponseWriter, r *http.Request) {
 	}
 	out := partnerJSON{Latitude: p.Point.Latitude, Longitude: p.Point.Longitude, AccuracyM: p.Point.AccuracyM,
 		RecordedAt: &p.Point.RecordedAt, BatteryPct: p.Point.BatteryPct, LastUsedAt: p.Point.LastUsedAt,
-		Address: p.Address, PlaceName: p.PlaceName}
+		Address: p.Address, PlaceName: p.PlaceName, Movement: p.Movement}
+	if !p.StationarySince.IsZero() {
+		out.Since = &p.StationarySince
+	}
 	if !p.LiveUntil.IsZero() {
 		out.LiveUntil = &p.LiveUntil
 	}

@@ -47,6 +47,10 @@ type PartnerView struct {
 	Address   string
 	PlaceName string
 	LiveUntil time.Time
+	// Movement is "moving", "stationary" or empty when too few points exist;
+	// StationarySince is set only once they have stayed past the dwell threshold.
+	Movement        string
+	StationarySince time.Time
 }
 
 // PartnerLatest returns the newest point the partner of userID has shared
@@ -82,6 +86,9 @@ func (s *Service) PartnerLatest(ctx context.Context, userID string) (PartnerView
 	}
 	if t, err := s.controls.LiveUntil(ctx, partner.UserID); err == nil && t.After(s.now()) {
 		v.LiveUntil = t
+	}
+	if recent, err := s.locations.PointsSince(ctx, partner.UserID, p.RecordedAt.Add(-movementWindow), movementLimit); err == nil {
+		v.Movement, v.StationarySince = MovementOf(recent)
 	}
 	return v, nil
 }

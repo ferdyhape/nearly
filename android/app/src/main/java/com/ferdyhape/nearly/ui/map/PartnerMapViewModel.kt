@@ -7,6 +7,7 @@ import com.ferdyhape.nearly.data.location.LocationSource
 import com.ferdyhape.nearly.data.location.PartnerLocationRepository
 import com.ferdyhape.nearly.data.location.PartnerLookup
 import com.ferdyhape.nearly.data.location.PartnerSpot
+import com.ferdyhape.nearly.data.widget.WidgetUpdater
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -38,6 +39,7 @@ class PartnerMapViewModel
     constructor(
         private val repository: PartnerLocationRepository,
         private val source: LocationSource,
+        private val widget: WidgetUpdater,
     ) : ViewModel() {
         private val _state = MutableStateFlow<PartnerMapState>(PartnerMapState.Loading)
         val state: StateFlow<PartnerMapState> = _state.asStateFlow()
@@ -55,8 +57,9 @@ class PartnerMapViewModel
             viewModelScope.launch {
                 // A failed reload keeps the point already shown; only a first load can end in Failed.
                 val previous = _state.value
+                val lookup = repository.latest()
                 _state.value =
-                    when (val lookup = repository.latest()) {
+                    when (lookup) {
                         is PartnerLookup.Found -> PartnerMapState.Shown(lookup.spot, ownFix())
                         PartnerLookup.Paused -> PartnerMapState.Shown(null, ownFix(), partnerPaused = true)
                         PartnerLookup.None ->
@@ -64,6 +67,7 @@ class PartnerMapViewModel
                         PartnerLookup.Failed ->
                             previous.takeIf { it is PartnerMapState.Shown } ?: PartnerMapState.Failed
                     }
+                widget.update(lookup, ownCache)
             }
         }
     }

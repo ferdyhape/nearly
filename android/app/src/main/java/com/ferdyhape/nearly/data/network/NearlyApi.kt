@@ -96,6 +96,8 @@ data class PartnerPointResponse(
     val address: String = "",
     @SerialName("place_name") val placeName: String = "",
     @SerialName("live_until") val liveUntil: String? = null,
+    val movement: String = "",
+    @SerialName("stationary_since") val stationarySince: String? = null,
 )
 
 @Serializable

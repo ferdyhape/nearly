@@ -110,6 +110,10 @@
     <string name="pause_failed">Couldn\'t change this. Try again.</string>
     <string name="map_partner_paused">Your partner paused sharing.</string>
     <string name="map_battery">Battery %1$d%%</string>
+    <string name="map_span_minutes">%1$d min</string>
+    <string name="map_span_hours">%1$d h</string>
+    <string name="map_moving">Moving</string>
+    <string name="map_stationary">Stationary · %1$s</string>
     <string name="places_action">Places</string>
     <string name="history_action">History</string>
     <string name="history_title">History</string>
@@ -129,6 +133,10 @@
         <item quantity="one">Trail of %1$d point</item>
         <item quantity="other">Trail of %1$d points</item>
     </plurals>
+    <string name="widget_label">Nearly</string>
+    <string name="widget_description">Distance to your partner and their battery, at a glance.</string>
+    <string name="widget_hint_open">Open Nearly to load</string>
+    <string name="widget_as_of">As of %1$s</string>
     <string name="history_export">Back up as GPX</string>
     <string name="history_backup_due">It has been a while since your last backup.</string>
     <string name="history_retention_title">Keep history for</string>
