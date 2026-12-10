@@ -11,4 +11,27 @@
         <packageUrl regex="true">^pkg:maven/androidx\.sqlite/.*$</packageUrl>
         <cpe>cpe:/a:sqlite:sqlite</cpe>
     </suppress>
+    <!--
+      CVE-2026-53914: unsafe deserialization in the Kotlin compiler's build
+      cache metadata (fixed in Kotlin 2.4.20). It is a build-time flaw in the
+      compiler; the kotlin-stdlib jars that ship in the APK contain no such
+      code. Remove this entry when the Kotlin version is upgraded to 2.4.20+.
+    -->
+    <suppress until="2027-06-30">
+        <notes>Build-time compiler flaw, not present in kotlin-stdlib at runtime.</notes>
+        <packageUrl regex="true">^pkg:maven/org\.jetbrains\.kotlin/kotlin-stdlib.*$</packageUrl>
+        <cve>CVE-2026-53914</cve>
+    </suppress>
+    <!--
+      CVE-2026-15432: Tink's ChunkedMacVerification compares tags in
+      non-constant time (tink-android before 1.21.0). It arrives through
+      androidx.security:security-crypto, which uses Tink AEAD only; the app
+      never calls the chunked MAC API (checked with a source search).
+      Remove this entry when security-crypto ships Tink 1.21.0+.
+    -->
+    <suppress until="2027-06-30">
+        <notes>Chunked MAC verification is not used; security-crypto only uses Tink AEAD.</notes>
+        <packageUrl regex="true">^pkg:maven/com\.google\.crypto\.tink/tink-android@.*$</packageUrl>
+        <cve>CVE-2026-15432</cve>
+    </suppress>
 </suppressions>
