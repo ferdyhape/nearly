@@ -22,7 +22,7 @@ class LocationRepositoryTest {
     private val source = FakeSource(Fix(LAT, LNG, ACCURACY, TIME))
     private val dao = FakeDao()
     private val api = FakeApi()
-    private val repository = LocationRepository(source, dao, api)
+    private val repository = LocationRepository(FakeBattery, source, dao, api)
 
     @Test
     fun `a sent point leaves the queue`() =
@@ -108,10 +108,14 @@ class LocationRepositoryTest {
     }
 }
 
+private object FakeBattery : BatteryReader {
+    override fun percent() = 80
+}
+
 private class FakeSource(
     var fix: Fix?,
 ) : LocationSource {
-    override suspend fun currentFix() = fix
+    override suspend fun currentFix(precise: Boolean) = fix
 
     override fun lastKnownFix() = fix
 }

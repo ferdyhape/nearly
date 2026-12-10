@@ -21,6 +21,7 @@ enum class SyncResult { Done, RetryLater }
 class LocationRepository
     @Inject
     constructor(
+        private val battery: BatteryReader,
         private val source: LocationSource,
         private val dao: PendingPointDao,
         private val api: NearlyApi,
@@ -30,8 +31,8 @@ class LocationRepository
         var lastReport: String = ""
             private set
 
-        suspend fun collectAndSend(): SyncResult {
-            val current = source.currentFix()
+        suspend fun collectAndSend(precise: Boolean = false): SyncResult {
+            val current = source.currentFix(precise)
             lastReport = if (current == null) "No position from the phone" else "Got a position"
             Log.d(TAG, "fix=${current != null}")
             current?.let { fix ->
@@ -41,6 +42,7 @@ class LocationRepository
                         longitude = fix.longitude,
                         accuracyM = fix.accuracyM,
                         recordedAtMillis = fix.timeMillis,
+                        batteryPct = battery.percent(),
                     ),
                 )
             }
@@ -80,6 +82,7 @@ class LocationRepository
                 longitude = longitude,
                 accuracyM = accuracyM,
                 recordedAt = Instant.ofEpochMilli(recordedAtMillis).toString(),
+                batteryPct = batteryPct,
             )
 
         private companion object {

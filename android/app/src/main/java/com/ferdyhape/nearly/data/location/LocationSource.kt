@@ -29,7 +29,7 @@ data class Fix(
 /** Reads the phone's position once; replaceable in tests. */
 interface LocationSource {
     /** The current position, or null when permission is missing or no fix is available. */
-    suspend fun currentFix(): Fix?
+    suspend fun currentFix(precise: Boolean = false): Fix?
 
     /** The newest position the system already holds. Cheap: it never asks the hardware for a new fix. */
     fun lastKnownFix(): Fix?
@@ -47,14 +47,14 @@ class FusedLocationSource
         @ApplicationContext private val context: Context,
     ) : LocationSource {
         @SuppressLint("MissingPermission")
-        override suspend fun currentFix(): Fix? {
+        override suspend fun currentFix(precise: Boolean): Fix? {
             val granted =
                 ContextCompat.checkSelfPermission(context, android.Manifest.permission.ACCESS_COARSE_LOCATION) ==
                     PackageManager.PERMISSION_GRANTED
             if (!granted) return null
 
             val client = LocationServices.getFusedLocationProviderClient(context)
-            val fused = withTimeoutOrNull(FUSED_TIMEOUT_MS) { fresh(client) ?: recentLast(client) }
+            val fused = withTimeoutOrNull(FUSED_TIMEOUT_MS) { fresh(client, precise) ?: recentLast(client) }
             return fused ?: platformLast()
         }
 
@@ -79,13 +79,18 @@ class FusedLocationSource
         }
 
         @SuppressLint("MissingPermission")
-        private suspend fun fresh(client: FusedLocationProviderClient): Fix? {
+        private suspend fun fresh(
+            client: FusedLocationProviderClient,
+            precise: Boolean,
+        ): Fix? {
             val cancel = CancellationTokenSource()
             return suspendCancellableCoroutine { continuation ->
                 continuation.invokeOnCancellation { cancel.cancel() }
                 client
-                    .getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, cancel.token)
-                    .addOnSuccessListener { continuation.resume(it?.toFix()) }
+                    .getCurrentLocation(
+                        if (precise) Priority.PRIORITY_HIGH_ACCURACY else Priority.PRIORITY_BALANCED_POWER_ACCURACY,
+                        cancel.token,
+                    ).addOnSuccessListener { continuation.resume(it?.toFix()) }
                     .addOnFailureListener { continuation.resume(null) }
             }
         }
