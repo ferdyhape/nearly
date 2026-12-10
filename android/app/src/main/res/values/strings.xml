@@ -110,6 +110,10 @@
     <string name="pause_failed">Couldn\'t change this. Try again.</string>
     <string name="map_partner_paused">Your partner paused sharing.</string>
     <string name="map_battery">Battery %1$d%%</string>
+    <string name="map_span_minutes">%1$d min</string>
+    <string name="map_span_hours">%1$d h</string>
+    <string name="map_moving">Moving</string>
+    <string name="map_stationary">Stationary · %1$s</string>
     <string name="places_action">Places</string>
     <string name="history_action">History</string>
     <string name="history_title">History</string>

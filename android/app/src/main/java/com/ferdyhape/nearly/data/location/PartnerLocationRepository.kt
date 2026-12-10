@@ -21,6 +21,8 @@ data class PartnerSpot(
     val address: String = "",
     val placeName: String = "",
     val liveUntil: Instant? = null,
+    val moving: Boolean = false,
+    val stationarySince: Instant? = null,
 )
 
 sealed interface PartnerLookup {
@@ -70,6 +72,8 @@ class PartnerLocationRepository
                 address = address,
                 placeName = placeName,
                 liveUntil = liveUntil?.let { runCatching { Instant.parse(it) }.getOrNull() },
+                moving = movement == "moving",
+                stationarySince = stationarySince?.let { runCatching { Instant.parse(it) }.getOrNull() },
             )
 
         private companion object {

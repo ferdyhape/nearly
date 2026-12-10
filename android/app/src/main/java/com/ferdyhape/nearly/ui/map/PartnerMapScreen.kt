@@ -316,7 +316,7 @@ private fun PanelText(
                 modifier = Modifier.basicMarquee(),
                 color = if (stale) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            spotDetail(spot)?.let {
+            spotDetail(spot, Instant.now())?.let {
                 Text(
                     text = it,
                     style = MaterialTheme.typography.bodyMedium,

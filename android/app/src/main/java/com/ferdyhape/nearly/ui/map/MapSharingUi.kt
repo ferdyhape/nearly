@@ -108,8 +108,39 @@ internal fun NotificationPermissionRequest() {
 
 /** Place name or address, then the partner battery: the second line of the panel (PRD 03, PRD 05). */
 @Composable
-internal fun spotDetail(spot: PartnerSpot): String? {
+internal fun spotDetail(
+    spot: PartnerSpot,
+    now: java.time.Instant,
+): String? {
     val where = (spot.placeName ?: spot.address)?.takeIf { it.isNotBlank() }
     val battery = spot.batteryPct?.let { stringResource(R.string.map_battery, it) }
-    return listOfNotNull(where, battery).takeIf { it.isNotEmpty() }?.joinToString(" · ")
+    val status =
+        when {
+            spot.moving -> stringResource(R.string.map_moving)
+            spot.stationarySince != null -> {
+                val span = stationarySpan(spot.stationarySince, now)
+                stringResource(R.string.map_stationary, span)
+            }
+            else -> null
+        }
+    return listOfNotNull(status, where, battery).takeIf { it.isNotEmpty() }?.joinToString(" · ")
 }
+
+@Composable
+private fun stationarySpan(
+    since: java.time.Instant,
+    now: java.time.Instant,
+): String {
+    val minutes =
+        java.time.Duration
+            .between(since, now)
+            .toMinutes()
+            .coerceAtLeast(0)
+    return if (minutes < MINUTES_PER_HOUR) {
+        stringResource(R.string.map_span_minutes, minutes.toInt())
+    } else {
+        stringResource(R.string.map_span_hours, (minutes / MINUTES_PER_HOUR).toInt())
+    }
+}
+
+private const val MINUTES_PER_HOUR = 60

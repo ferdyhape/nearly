@@ -110,6 +110,10 @@
     <string name="pause_failed">Gagal mengubah. Coba lagi.</string>
     <string name="map_partner_paused">Pasanganmu menjeda berbagi.</string>
     <string name="map_battery">Baterai %1$d%%</string>
+    <string name="map_span_minutes">%1$d mnt</string>
+    <string name="map_span_hours">%1$d j</string>
+    <string name="map_moving">Bergerak</string>
+    <string name="map_stationary">Diam · %1$s</string>
     <string name="history_action">Riwayat</string>
     <string name="history_title">Riwayat</string>
     <string name="history_subtitle">Ke mana saja kalian pergi. Setiap titik disimpan sampai lewat batas waktu.</string>
