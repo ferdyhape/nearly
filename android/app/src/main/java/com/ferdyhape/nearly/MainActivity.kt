@@ -4,9 +4,20 @@ import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import com.ferdyhape.nearly.ui.loading.LOADING_MIN_MS
+import com.ferdyhape.nearly.ui.loading.LoadingScreen
 import com.ferdyhape.nearly.ui.pairing.PairingScreen
 import com.ferdyhape.nearly.ui.theme.NearlyTheme
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.delay
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
@@ -15,7 +26,17 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         setContent {
             NearlyTheme {
-                PairingScreen()
+                var splash by rememberSaveable { mutableStateOf(true) }
+                LaunchedEffect(Unit) {
+                    if (splash) {
+                        delay(LOADING_MIN_MS)
+                        splash = false
+                    }
+                }
+                Box {
+                    PairingScreen()
+                    AnimatedVisibility(visible = splash, exit = fadeOut()) { LoadingScreen() }
+                }
             }
         }
     }

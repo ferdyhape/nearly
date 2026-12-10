@@ -8,4 +8,5 @@ plugins {
     alias(libs.plugins.ktlint) apply false
     alias(libs.plugins.detekt) apply false
     alias(libs.plugins.owasp.dependencycheck) apply false
+    alias(libs.plugins.google.services) apply false
 }

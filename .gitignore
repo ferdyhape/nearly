@@ -7,6 +7,8 @@ backend/bin/
 *.test
 *.out
 
+assets-from/
+
 # Android / Gradle
 .gradle/
 build/
@@ -27,3 +29,6 @@ service-account*.json
 
 backend/*.log
 API-KEY.env
+
+# Personal loading-screen photo (kept local; the app falls back to a placeholder without it)
+android/app/src/main/res/drawable-nodpi/loading_photo.jpg
