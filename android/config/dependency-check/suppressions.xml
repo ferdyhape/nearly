@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.3.xsd">
+    <!--
+      androidx.sqlite is Google's Kotlin API over Android's own SQLite. The
+      scanner matches its name to the SQLite C library (cpe sqlite:sqlite) and
+      reports that library's CVEs, which do not apply to this artifact.
+      Re-check when the scanner reports a CVE that names androidx.sqlite itself.
+    -->
+    <suppress>
+        <notes>False positive: androidx.sqlite wrapper matched to the SQLite C library CPE.</notes>
+        <packageUrl regex="true">^pkg:maven/androidx\.sqlite/.*$</packageUrl>
+        <cpe>cpe:/a:sqlite:sqlite</cpe>
+    </suppress>
+</suppressions>
