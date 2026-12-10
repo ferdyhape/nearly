@@ -24,3 +24,5 @@ captures/
 *.key
 google-services.json
 service-account*.json
+
+backend/*.log
