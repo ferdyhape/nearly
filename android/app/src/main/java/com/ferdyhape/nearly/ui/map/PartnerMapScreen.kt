@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.outlined.RadioButtonChecked
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,6 +37,11 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.ferdyhape.nearly.BuildConfig
 import com.ferdyhape.nearly.R
 import com.ferdyhape.nearly.data.controls.MyControls
+import com.ferdyhape.nearly.data.controls.Place
+import com.ferdyhape.nearly.ui.places.PlaceEditSheet
+import com.ferdyhape.nearly.ui.places.PlacesState
+import com.ferdyhape.nearly.ui.places.PlacesViewModel
+import org.maplibre.android.geometry.LatLng
 import com.ferdyhape.nearly.data.location.STALE_AFTER_MINUTES
 import com.ferdyhape.nearly.data.location.distanceMeters
 import com.ferdyhape.nearly.ui.pairing.NotificationPermissionRequest
@@ -59,15 +65,32 @@ private const val MAP_POLL_INTERVAL_MS = 45_000L
 fun PartnerMapScreen(
     onOpenConnection: () -> Unit,
     onOpenProfile: () -> Unit,
+    showPlace: Place?,
+    onPlaceShown: () -> Unit,
     viewModel: PartnerMapViewModel = hiltViewModel(),
     controlsViewModel: MapControlsViewModel = hiltViewModel(),
+    placesViewModel: PlacesViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
     val mine by controlsViewModel.mine.collectAsState()
+    val placesState by placesViewModel.state.collectAsState()
+    val places = (placesState as? PlacesState.Loaded)?.places.orEmpty()
+    var areas by rememberSaveable { mutableStateOf(false) }
+    var pickedPlaceId by rememberSaveable { mutableStateOf<String?>(null) }
+    var editingId by rememberSaveable { mutableStateOf<String?>(null) }
+    val pickedPlace = places.firstOrNull { it.id == pickedPlaceId }
     val sharingClock = sharingBannerClock(mine)
     var pausing by remember { mutableStateOf(false) }
     var picked by remember { mutableStateOf<FocusTarget?>(null) }
     val focusState = remember { FocusHolder() }
+    LaunchedEffect(showPlace) {
+        showPlace?.let {
+            picked = null
+            pickedPlaceId = it.id
+            focusState.focusOnPlace(it)
+            onPlaceShown()
+        }
+    }
     val paused = mine?.paused == true
     NotificationPermissionRequest()
     var now by remember { mutableStateOf(Instant.now()) }
@@ -78,7 +101,7 @@ fun PartnerMapScreen(
     RefreshEffects(onRefresh = {
         refreshMap()
         controlsViewModel.refresh()
-    })
+    }, onResume = placesViewModel::load)
     val actions =
         SheetActions(controlsViewModel::requestLive, controlsViewModel::stopLive, controlsViewModel::resume, refreshMap)
 
@@ -89,9 +112,18 @@ fun PartnerMapScreen(
                     state = current,
                     now = now,
                     sharing = sharingUi(current, viewModel, controlsViewModel),
-                    onPick = { picked = it },
+                    onPick = {
+                        picked = it
+                        if (it != null) pickedPlaceId = null
+                    },
                     actions = actions,
                     focusState = focusState,
+                    places = PlaceLayerState(places, areas),
+                    onPickPlace = {
+                        picked = null
+                        pickedPlaceId = it.id
+                        focusState.focusOnPlace(it)
+                    },
                 )
             else -> UnshownState(current, onRetry = viewModel::refresh)
         }
@@ -100,6 +132,8 @@ fun PartnerMapScreen(
                 paused = paused,
                 pausedUntil = mine?.pausedUntil,
                 onPill = { if (paused) controlsViewModel.resume() else pausing = true },
+                areas = areas,
+                onAreas = { areas = !areas },
                 onProfile = onOpenProfile,
                 onConnection = onOpenConnection,
             )
@@ -107,7 +141,16 @@ fun PartnerMapScreen(
                 val shown = state as? PartnerMapState.Shown
                 val target = picked
                 if (shown != null && target != null) PickedCard(target, shown, now, onClose = { picked = null })
+                if (pickedPlace != null) {
+                    PlaceCard(pickedPlace, onEdit = { editingId = pickedPlace.id }, onClose = { pickedPlaceId = null })
+                }
             }
+        }
+        places.firstOrNull { it.id == editingId }?.let { place ->
+            PlaceEditSheet(place, onClose = {
+                editingId = null
+                pickedPlaceId = null
+            })
         }
         PauseHost(
             show = pausing,
@@ -165,6 +208,8 @@ private fun TopBar(
     paused: Boolean,
     pausedUntil: Instant?,
     onPill: () -> Unit,
+    areas: Boolean,
+    onAreas: () -> Unit,
     onProfile: () -> Unit,
     onConnection: () -> Unit,
 ) {
@@ -175,8 +220,14 @@ private fun TopBar(
     ) {
         SharingPill(paused = paused, pausedUntil = pausedUntil, onClick = onPill)
         Row(horizontalArrangement = Arrangement.spacedBy(Dimens.GapTight)) {
-            RoundButton(Icons.Default.Person, R.string.map_profile, onProfile)
-            RoundButton(Icons.Default.Favorite, R.string.map_connection, onConnection)
+            RoundButton(
+                Icons.Outlined.RadioButtonChecked,
+                if (areas) R.string.map_areas_hide else R.string.map_areas_show,
+                active = areas,
+                onClick = onAreas,
+            )
+            RoundButton(Icons.Default.Person, R.string.map_profile, onClick = onProfile)
+            RoundButton(Icons.Default.Favorite, R.string.map_connection, onClick = onConnection)
         }
     }
 }
@@ -209,6 +260,8 @@ private fun ShownMap(
     onPick: (FocusTarget?) -> Unit,
     actions: SheetActions,
     focusState: FocusHolder,
+    places: PlaceLayerState,
+    onPickPlace: (Place) -> Unit,
 ) {
     var folded by rememberSaveable { mutableStateOf(false) }
     val spot = state.spot
@@ -229,6 +282,8 @@ private fun ShownMap(
                 live = sharing.liveClock != null,
                 dim = state.partnerPaused || stale || sharing.paused,
                 focus = focusState.focus,
+                places = places,
+                onPickPlace = onPickPlace,
                 onPick = { hit ->
                     onPick(hit)
                     hit?.let(focusState::focusOn)
@@ -271,13 +326,17 @@ internal class FocusHolder {
     val next: FocusTarget
         get() =
             when (focus?.target ?: FocusTarget.Both) {
-                FocusTarget.Both -> FocusTarget.Partner
+                FocusTarget.Both, FocusTarget.Place -> FocusTarget.Partner
                 FocusTarget.Partner -> FocusTarget.Me
                 FocusTarget.Me -> FocusTarget.Both
             }
 
     fun focusOn(target: FocusTarget) {
         focus = MapFocus(target, (focus?.nonce ?: 0) + 1)
+    }
+
+    fun focusOnPlace(place: Place) {
+        focus = MapFocus(FocusTarget.Place, (focus?.nonce ?: 0) + 1, LatLng(place.latitude, place.longitude))
     }
 }
 
@@ -309,10 +368,15 @@ private fun CenterMessage(text: String) {
 
 /** Reload when the screen returns to the front, and on the visible-only light poll (Decision #49). */
 @Composable
-private fun RefreshEffects(onRefresh: () -> Unit) {
+private fun RefreshEffects(
+    onRefresh: () -> Unit,
+    onResume: () -> Unit,
+) {
     val latest by rememberUpdatedState(onRefresh)
+    val resumed by rememberUpdatedState(onResume)
     LifecycleResumeEffect(Unit) {
         latest()
+        resumed()
         onPauseOrDispose {}
     }
     val lifecycle = LocalLifecycleOwner.current.lifecycle

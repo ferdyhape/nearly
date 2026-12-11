@@ -173,6 +173,8 @@ h2.sect{font-size:var(--fs-cap);line-height:var(--lh-cap);font-weight:var(--fw-s
 .map .pin.hid,.map .thr.hid,.map .dlabel.hid{opacity:0;pointer-events:none}
 .pulse{display:none;position:absolute;left:50%;top:calc(var(--av-48) / 2);width:var(--av-48);height:var(--av-48);border-radius:var(--r-round);border:var(--stroke) solid var(--c-primary);transform:translate(-50%,-50%);animation:pulse var(--dur-loop) ease-out infinite}
 .pin.live .pulse{display:block}
+.map.live5 .pin,.map.live5 .thr,.map.live5 .dlabel,.map.live5 .pin{transition:opacity var(--dur-3) var(--ease)}
+.map.live5 .mapin{transition:none}
 .pulse.b{animation-delay:var(--dur-4)}
 .thr{position:absolute;height:0;border-top:var(--stroke) dashed var(--c-primary);transform-origin:0 0;transition:transform var(--dur-4) var(--ease),width var(--dur-4) var(--ease),opacity var(--dur-3) var(--ease)}
 .dlabel{position:absolute;transform:translate(-50%,-50%);background:var(--c-surface);color:var(--c-on-surface);font-size:var(--fs-cap);font-weight:var(--fw-strong);line-height:var(--lh-cap);padding:var(--sp-4) var(--sp-8);border-radius:var(--r-pill);box-shadow:var(--elev-2);transition:left var(--dur-4) var(--ease),top var(--dur-4) var(--ease),opacity var(--dur-3) var(--ease);white-space:nowrap;pointer-events:none}
@@ -215,6 +217,29 @@ h2.sect{font-size:var(--fs-cap);line-height:var(--lh-cap);font-weight:var(--fw-s
 .detail .x{margin:calc(var(--sp-8) * -1) calc(var(--sp-8) * -1) 0 0}
 .detail p{margin:0;color:var(--c-on-surface-variant);font-size:var(--fs-cap);line-height:var(--lh-cap)}
 .detail .nm{font-weight:var(--fw-strong)}
+.plcirc{position:absolute;transform:translate(-50%,-50%);border-radius:var(--r-round);background:color-mix(in srgb,var(--c-primary) 12%,transparent);border:var(--stroke) dashed color-mix(in srgb,var(--c-primary) 55%,transparent);pointer-events:none}
+.map button.plmark{position:absolute;transform:translate(-50%,-50%);background:none;border:0;padding:0;cursor:pointer;color:inherit;font:inherit}
+.plmark .pi{width:var(--av-32);height:var(--av-32);border-radius:var(--r-round);background:var(--c-surface);color:var(--c-primary);display:grid;place-items:center;box-shadow:var(--elev-2)}
+.plmark.on .pi{background:var(--c-primary);color:var(--c-on-primary)}
+.plmark .pn{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:var(--sp-4);font-size:var(--fs-cap);line-height:var(--lh-cap);font-weight:var(--fw-strong);background:var(--c-surface);color:var(--c-on-surface);padding:0 var(--sp-8);border-radius:var(--r-pill);box-shadow:var(--elev-1);white-space:nowrap}
+.node.me .av{border:var(--stroke-lg) solid var(--c-surface);box-shadow:0 0 0 var(--sp-8) color-mix(in srgb,var(--c-self) 22%,transparent),var(--elev-2)}
+.plmain{display:flex;align-items:center;gap:var(--gap-field);flex:1;min-width:0;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left}
+.item:has(.plmain){min-height:0}
+.plmain b{font-weight:var(--fw-strong);display:block}
+.meta{display:flex;align-items:center;flex-wrap:wrap;gap:var(--sp-4) var(--sp-16);margin-top:var(--sp-4);color:var(--c-on-surface-variant)}
+.meta>span{display:inline-flex;align-items:center;gap:var(--sp-4)}
+.fwrap{position:relative}
+.fwrap input.in{padding-right:var(--av-96)}
+.fwrap .tgl{position:absolute;right:0;top:0;height:var(--field-h);padding:0 var(--sp-16);background:none;border:0;font:inherit;font-weight:var(--fw-strong);color:var(--c-primary)}
+.fwrap .suf{position:absolute;right:var(--sp-16);top:0;height:var(--field-h);display:grid;place-items:center;color:var(--c-on-surface-variant)}
+.hint{font-size:var(--fs-cap);line-height:var(--lh-cap);color:var(--c-on-surface-variant);margin-top:var(--gap-tight)}
+.hint.bad{color:var(--c-error)}
+.gbtn .g{width:var(--av-24);height:var(--av-24);border-radius:var(--r-round);background:var(--c-primary-container);color:var(--c-on-primary-container);display:grid;place-items:center;font-weight:var(--fw-strong);font-size:var(--fs-cap)}
+.prog{height:var(--sp-8);border-radius:var(--r-pill);background:var(--c-surface-variant);overflow:hidden;margin-top:var(--gap-field)}
+.prog i{display:block;height:100%;width:0;background:var(--c-primary);transition:width var(--dur-3) var(--ease)}
+.grab[data-act]{cursor:grab;touch-action:none}
+.sheet.min .facts,.sheet.min .acts,.sheet.min .note,.sheet.min .sub2{display:none}
+.relnotes{margin:var(--gap-tight) 0 0;padding-left:var(--sp-16);color:var(--c-on-surface-variant);font-size:var(--fs-cap);line-height:var(--lh-cap);display:flex;flex-direction:column;gap:var(--sp-4)}
 .note{display:flex;gap:var(--sp-12);align-items:flex-start;margin-top:var(--gap-field);padding:var(--sp-12) var(--sp-16);border-radius:var(--r-sm);background:var(--c-surface-variant);color:var(--c-on-surface);font-size:var(--fs-cap);line-height:var(--lh-cap)}
 .note.warn{background:var(--c-warn-container);color:var(--c-warn)}
 .sheet .sub2{color:var(--c-on-surface-variant);font-size:var(--fs-cap);line-height:var(--lh-cap);margin-top:var(--sp-4)}
@@ -271,6 +296,9 @@ details.manage[open] summary .icon{transform:rotate(180deg)}
 .chips button{position:relative;min-height:var(--chip-h);padding:0 var(--sp-16);border-radius:var(--r-pill);border:0;background:var(--c-surface-variant);color:var(--c-on-surface);font:inherit;font-weight:var(--fw-strong);display:inline-flex;align-items:center;gap:var(--gap-tight)}
 .chips button[aria-pressed=true]{background:var(--c-primary-container);color:var(--c-on-primary-container);box-shadow:var(--ring-focus)}
 .chips button:hover{filter:brightness(.95)}
+.chips.ico{gap:var(--sp-8)}
+.chips.ico button{width:var(--chip-h);min-height:var(--chip-h);padding:0;justify-content:center}
+.chips.ico button.more{width:auto;padding:0 var(--sp-12);color:var(--c-primary);background:none}
 .setrow{display:flex;align-items:center;gap:var(--gap-field);min-height:var(--row-h);width:100%;border:0;background:none;font:inherit;color:inherit;text-align:left}
 .state{display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--gap-tight);padding:var(--sp-32) var(--sp-16)}
 .state .sqi{width:var(--hero-64);height:var(--hero-64);border-radius:var(--r-round);margin-bottom:var(--gap-tight)}
@@ -388,8 +416,8 @@ img.av{animation:fIn var(--dur-3) var(--ease) both}
 <symbol id="i-user" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></symbol>
 <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></symbol>
 <symbol id="i-bell" viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></symbol><symbol id="i-batt" viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></symbol><symbol id="i-cam" viewBox="0 0 24 24"><path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
-<symbol id="i-plus" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></symbol>
-<symbol id="i-home" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></symbol>
+<symbol id="i-area" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3.5 3"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-food" viewBox="0 0 24 24"><path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z"/></symbol><symbol id="i-shop" viewBox="0 0 24 24"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></symbol><symbol id="i-gym" viewBox="0 0 24 24"><path d="M3 9h2v6H3zM6 7h2v10H6zM16 7h2v10h-2zM19 9h2v6h-2zM8 11h8v2H8z"/></symbol><symbol id="i-school" viewBox="0 0 24 24"><path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82zM12 3L1 9l11 6 9-4.91V17h2V9L12 3z"/></symbol><symbol id="i-hosp" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-1.99.9-1.99 2L3 19c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-1 11h-4v4h-4v-4H6v-4h4V6h4v4h4v4z"/></symbol><symbol id="i-park" viewBox="0 0 24 24"><path d="M17 12h2L12 2 5.05 12H7l-3.9 6h6.92v4h3.96v-4H21l-4-6z"/></symbol><symbol id="i-car" viewBox="0 0 24 24"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/></symbol><symbol id="i-train" viewBox="0 0 24 24"><path d="M12 2c-4 0-8 .5-8 4v9.5C4 17.43 5.57 19 7.5 19L6 20.5v.5h2.23l2-2H14l2 2h2v-.5L16.5 19c1.93 0 3.5-1.57 3.5-3.5V6c0-3.5-3.58-4-8-4zM7.5 17c-.83 0-1.5-.67-1.5-1.5S6.67 14 7.5 14s1.5.67 1.5 1.5S8.33 17 7.5 17zm3.5-7H6V6h5v4zm2 0V6h5v4h-5zm3.5 7c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></symbol><symbol id="i-flight" viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></symbol><symbol id="i-music" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></symbol>
 <symbol id="i-work" viewBox="0 0 24 24"><path d="M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-6 0h-4V4h4v2z"/></symbol>
 <symbol id="i-cafe" viewBox="0 0 24 24"><path d="M20 3H4v10c0 2.21 1.79 4 4 4h6c2.21 0 4-1.79 4-4v-3h2c1.11 0 2-.9 2-2V5c0-1.11-.89-2-2-2zm0 5h-2V5h2v3zM4 19h16v2H4z"/></symbol>
 <symbol id="i-target" viewBox="0 0 24 24"><path d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3c-.46-4.17-3.77-7.48-7.94-7.94V1h-2v2.06C6.83 3.52 3.52 6.83 3.06 11H1v2h2.06c.46 4.17 3.77 7.48 7.94 7.94V23h2v-2.06c4.17-.46 7.48-3.77 7.94-7.94H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></symbol>
@@ -444,9 +472,10 @@ img.av{animation:fIn var(--dur-3) var(--ease) both}
         <button class="btn2 sm" type="button" data-sim="revoke">Revoke location</button>
         <button class="btn2 sm" type="button" data-sim="fill">Fill places to 50</button>
         <button class="btn2 sm" type="button" data-sim="notifask">Ask notifications</button>
+        <button class="btn2 sm" type="button" data-sim="newver">New version found</button>
         <button class="btn2 sm" type="button" id="restart">Restart onboarding</button>
       </div>
-      <div class="cap" style="color:var(--c-chrome-muted);font-size:var(--fs-cap);line-height:var(--lh-cap)">Demo codes: link <b>7K4M9Q</b>, already linked <b>AAAAAA</b>, server error <b>ERR500</b>. Restore key <b>K7QM2XPD9FRA4TWZ8HBN3CYEV6JL5GSD</b>.</div>
+      <div class="cap" style="color:var(--c-chrome-muted);font-size:var(--fs-cap);line-height:var(--lh-cap)">Demo codes: link <b>7K4M9Q</b>, already linked <b>AAAAAA</b>, server error <b>ERR500</b>. Restore key <b>K7QM2XPD9FRA4TWZ8HBN3CYEV6JL5GSD</b>. Email OTP <b>482913</b>, taken email <b>taken@example.com</b>, sign-in password <b>password1</b>.</div>
     </div>
   </div>
 </section>
@@ -488,6 +517,7 @@ img.av{animation:fIn var(--dur-3) var(--ease) both}
   <section><h3>Motion, each with a purpose</h3><ul>
     <li>Pulse on the partner pin while live: shows a session is running.</li>
     <li>Pin and dashed line glide, distance counts to the new value: shows movement, not a jump.</li>
+    <li>Live mode: the partner phone sends a point every 2 s and mine polls every 1 s; the pin, dashed line, distance label and camera glide continuously to each new point (per frame, no stop between points). Tap "Ask for live position" and watch the map for 5 minutes.</li>
     <li>Pill, dialogs, toast, notification shade and heads-up ease in and out (out is faster).</li>
     <li>Pages slide in; Places cards and the Today timeline rise in order; the trail draws itself.</li>
     <li>The line fills and the heart pops when two phones link.</li>
@@ -503,8 +533,15 @@ img.av{animation:fIn var(--dur-3) var(--ease) both}
     <li>Not scheduled (Decision #53): map note, meet in the middle, walking and driving time. Not designed here.</li></ul></section>
   <section><h3>Not in this mockup</h3><ul>
     <li>Partner photo (placeholder initials; no assets were supplied).</li>
-    <li>Bottom sheet drag, real map tiles, Indonesian strings, large font checks.</li>
+    <li>Real map tiles, Indonesian strings, large font checks. The bottom sheet collapses and expands by tap (drag is not simulated).</li>
     <li>Animations that cannot exist: widget, system notifications, and a map-layer pulse (would need a custom MapLibre layer). Lottie or any animation library would be a new dependency and needs approval.</li></ul></section>
+  <section><h3>New in this round (awaiting owner approval)</h3><ul>
+    <li>Places on the map; area circles are hidden by default (toggle button at the top right; a selected place always shows its circle); tapping a place in the list opens the map focused on it; each place has an Edit button and shows who added it.</li>
+    <li>Radius chips 50 to 300 m plus a typed value (50 to 2000 m) with a note on why small areas are not advised.</li>
+    <li>Your own point is a profile circle; tap it for your own details card, with a way back to your partner.</li>
+    <li>Check for updates and a dismissible update dialog (download, then Android installer).</li>
+    <li>Sign up or sign in with Google or email + password + 6-digit email code.</li>
+    <li>Open: fate of existing recovery-key accounts, forgot password, and whether the recovery key stays.</li></ul></section>
 </div>
 
 <script>
@@ -516,15 +553,19 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const P='Dinda',MAXP=50;
 const st={mode:'app',step:'welcome',tab:'map',page:null,paused:false,pauseLabel:'',focus:0,loading:true,offline:false,nogps:false,scn:'moving',pstep:0,live:null,tracked:null,
- dialog:null,fk:null,places:[{n:'Home',r:150,i:'i-home'},{n:'Office',r:200,i:'i-work'},{n:'Café Lumen',r:100,i:'i-cafe'}],ptype:'home',range:'7d',retention:30,histEmpty:false,
+ dialog:null,fk:null,places:[{n:'Home',r:150,i:'i-home',x:150,y:300,by:'me'},{n:'Office',r:200,i:'i-work',x:318,y:420,by:'partner'},{n:'Café Lumen',r:100,i:'i-cafe',x:214,y:392,by:'partner'}],picon:'',allIcons:false,range:'7d',retention:30,histEmpty:false,
+ fpl:null,pidx:null,showAreas:false,areaTxt:'150',authMode:'signup',email:'',pass:'',showPass:false,emailErr:'',passErr:'',otp:'',otpErr:'',otpLeft:30,updPhase:'idle',updPct:0,appVer:'1.1.1',newVer:'1.2.0',
  name:'Ferdy',photo:null,draft:'',err:'',area:150,editIdx:null,codeErr:'',keyErr:'',linkedAnim:false,manageOpen:false,picked:null,shade:false,notifs:[],notifOn:true,
  enter:false,codeLeft:600,codeExpired:false,code:'7K4M9Q',updatedMin:2,distShown:null,unauth:false};
 const app=$('#app');let loadT,toastT,headsT;
 const initial=n=>(n.trim().charAt(0)||'?').toUpperCase();
 const DIST=[2.4,1.9,1.3,0.8],PPOS=[[268,322],[244,332],[216,340],[190,346]];
+/* Live mode: the partner phone sends a point every 2 s, mine polls every 1 s; the pin glides between points. */
+const LIVE_STEP_MS=2000,LIVE_STEP_PX=8,KM_PER_PX=.0085;
+const curKm=()=>st.lp?st.lkm:DIST[st.pstep];
 const fmtD=k=>k>=1?k.toFixed(1)+' km':Math.round(k*1000)+' m';
 const fmtT=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-const PTYPES=[{k:'home',l:'Home',i:'i-home'},{k:'work',l:'Work',i:'i-work'},{k:'cafe',l:'Café',i:'i-cafe'},{k:'other',l:'Other',i:'i-place'}];
+const PICONS=[['i-home','Home'],['i-work','Work'],['i-cafe','Café'],['i-food','Food'],['i-shop','Shopping'],['i-place','Generic pin']],PICONS_MORE=[['i-heart','Favourite'],['i-star','Star'],['i-school','School'],['i-hosp','Hospital'],['i-gym','Gym'],['i-park','Park'],['i-car','Car'],['i-train','Train'],['i-flight','Airport'],['i-music','Music']];
 const NOTIF={arrive:'Your partner arrived at Café Lumen.',leave:'Your partner left Café Lumen.',battery:"Your partner's battery is at 15%.",live:'Your partner wants to see where you are right now.',pause12:'You have been paused for 12 hours.',backup:'It has been a while since your last backup.'};
 const avatar=(cls,size,name,photo,alt)=>photo?`<img class="av ${cls} s${size}" src="${photo}" alt="${esc(alt||'')}" width="${size}" height="${size}">`:`<div class="av ${cls} s${size}" aria-hidden="true">${esc(initial(name))}</div>`;
 const hero=(ic,small)=>`<div class="hero${small?' s':''} pop">${I(ic)}</div>`;
@@ -545,20 +586,26 @@ const mapEl=document.createElement('div');mapEl.className='map';
 mapEl.innerHTML=`<div class="mapin"><svg viewBox="${-OFF} ${-OFF} ${MW} ${MH}" width="${MW}" height="${MH}" aria-hidden="true"><rect x="${-OFF}" y="${-OFF}" width="${MW}" height="${MH}" fill="var(--map-land)"/>
  <path d="M-150 160 C80 140 120 220 200 200 S330 150 525 190 V-150 H-150Z" fill="var(--map-water)"/><rect x="230" y="300" width="110" height="90" rx="24" fill="var(--map-park)"/><rect x="20" y="420" width="90" height="70" rx="20" fill="var(--map-park)"/>
  <g stroke="var(--c-map-road)" stroke-width="10" fill="none" stroke-linecap="round"><path d="M-150 345 L525 270"/><path d="M110 -100 L170 900"/><path d="M-150 540 L525 460"/><path d="M290 -100 L260 900"/></g><g stroke="var(--c-map-road-minor)" stroke-width="4" fill="none"><path d="M-150 440 L525 400"/><path d="M40 -100 L20 900"/></g></svg>
- <div class="thr"></div><div class="dlabel" aria-hidden="true"></div>
- <button class="node me" type="button" data-act="pickme" aria-label="You, tap for details" style="left:${ME[0]+OFF}px;top:${ME[1]+OFF}px"><div class="me-dot"></div></button>
+ <div class="player"></div><div class="thr"></div><div class="dlabel" aria-hidden="true"></div>
+ <button class="node me" type="button" data-act="pickme" aria-label="You, tap for details" style="left:${ME[0]+OFF}px;top:${ME[1]+OFF}px"></button>
  <button class="pin" type="button" data-act="pickpartner" aria-label="${P}, tap for details"><span class="pulse"></span><span class="pulse b"></span><div class="av pt">D</div><div class="tail"></div></button></div>`;
-const mapin=$('.mapin',mapEl),thr=$('.thr',mapEl),dlab=$('.dlabel',mapEl),pin=$('.pin',mapEl);let lastMap=null;
-const mapState=()=>{const p=PPOS[st.pstep];return{focus:st.focus,cy:app.clientHeight*(st.picked?.42:.32),px:p[0],py:p[1],hid:st.scn==='paused'||st.scn==='none',live:!!st.live,dim:st.paused||st.scn==='stale',label:fmtD(DIST[st.pstep])}};
+const mapin=$('.mapin',mapEl),thr=$('.thr',mapEl),dlab=$('.dlabel',mapEl),pin=$('.pin',mapEl),player=$('.player',mapEl),meBtn=$('.node.me',mapEl);let lastMap=null;
+function drawPlaces(){
+  player.innerHTML=st.places.map((p,i)=>{if(!st.showAreas&&!(st.picked==='place'&&st.pidx===i))return '';const d=p.r*2/3;return `<div class="plcirc" style="left:${p.x+OFF}px;top:${p.y+OFF}px;width:${d}px;height:${d}px"></div>`}).join('')
+   +st.places.map((p,i)=>`<button class="plmark${st.picked==='place'&&st.pidx===i?' on':''}" type="button" data-act="pickplace" data-i="${i}" aria-label="${esc(p.n)}, tap for details" style="left:${p.x+OFF}px;top:${p.y+OFF}px"><span class="pi">${I(p.i,'s20')}</span><span class="pn">${esc(p.n)}</span></button>`).join('');
+  meBtn.innerHTML=avatar('',40,st.name,st.photo,'');
+}
+const mapState=()=>{const p=st.lp||PPOS[st.pstep];return{focus:st.focus,fp:st.fpl,cy:app.clientHeight*(st.picked?.42:.32),px:p[0],py:p[1],hid:st.scn==='paused'||st.scn==='none',live:!!st.live,dim:st.paused||st.scn==='stale',label:fmtD(curKm())}};
 function applyMap(m){
-  const t=m.focus===1?[m.px,m.py]:m.focus===2?ME:[(m.px+ME[0])/2,(m.py+ME[1])/2];
+  const fp=m.fp!==null&&st.places[m.fp];
+  const t=fp?[fp.x,fp.y]:m.focus===1?[m.px,m.py]:m.focus===2?ME:[(m.px+ME[0])/2,(m.py+ME[1])/2];
   mapin.style.transform=`translate(${app.clientWidth/2-t[0]}px,${m.cy-t[1]}px)`;
   pin.style.left=(m.px+150)+'px';pin.style.top=(m.py+150)+'px';
   const dx=m.px-ME[0],dy=m.py-ME[1];thr.style.left=(ME[0]+OFF)+'px';thr.style.top=(ME[1]+OFF)+'px';thr.style.width=Math.hypot(dx,dy)+'px';thr.style.transform=`rotate(${Math.atan2(dy,dx)}rad)`;
   dlab.style.left=((ME[0]+m.px)/2+OFF)+'px';dlab.style.top=((ME[1]+m.py)/2+OFF)+'px';
-  pin.classList.toggle('live',m.live);pin.classList.toggle('dim',m.dim);[pin,thr,dlab].forEach(e=>e.classList.toggle('hid',m.hid));
+  pin.classList.toggle('live',m.live);mapEl.classList.toggle('live5',!!m.live);pin.classList.toggle('dim',m.dim);[pin,thr,dlab].forEach(e=>e.classList.toggle('hid',m.hid));
 }
-function updateMap(){const m=mapState();if(lastMap&&!RM()){applyMap(lastMap);void mapEl.offsetWidth}applyMap(m);const km=DIST[st.pstep];tweenDist(dlab,st.labelKm===undefined?null:st.labelKm,km);st.labelKm=km;lastMap=m}
+function updateMap(){drawPlaces();const m=mapState();if(lastMap&&!RM()){applyMap(lastMap);void mapEl.offsetWidth}applyMap(m);const km=curKm();tweenDist(dlab,st.labelKm===undefined?null:st.labelKm,km);st.labelKm=km;lastMap=m}
 function tweenDist(el,from,to){if(RM()||from===null||from===to){el.textContent=fmtD(to);return}const t0=performance.now(),D=TOK('--dur-3')*1.5;
   (function f(n){const k=Math.min(1,(n-t0)/D),e=1-Math.pow(1-k,3);el.textContent=fmtD(from+(to-from)*e);if(k<1)requestAnimationFrame(f)})(t0)}
 
@@ -578,7 +625,7 @@ function sheetBody(){
   if(sc==='paused')return `<div class="row"><div class="av pt" style="width:var(--av-48);height:var(--av-48);opacity:var(--o-dim)">D</div><div class="grow"><div style="font-weight:var(--fw-strong)">${P}</div><div class="cap">Sharing is paused</div></div><span class="chip warn"><i></i>Paused</span></div><div class="note warn" role="status">${I('i-pause','s20')}<span>Your partner paused sharing. Nothing else is shown until it resumes.</span></div><div class="acts"><button class="btn tonal" type="button" data-act="live">${I('i-live')}Ask for live position</button><button class="sq tonal" type="button" data-act="refresh" aria-label="Refresh">${I('i-refresh')}</button></div>`;
   const near=nearName(),live=st.live;
   return `<div class="row"><div class="av pt" style="width:var(--av-48);height:var(--av-48)${p||sc==='stale'?';opacity:var(--o-dim)':''}">D</div><div class="grow"><div style="font-weight:var(--fw-strong)">${P}</div><div class="cap">${sc==='stale'?'Old position · ':''}Updated ${ageText()}</div></div>${statusChip()}</div>
-  <div class="dist mono"><b id="distnum" ${p||sc==='stale'?'style="color:var(--c-on-surface-variant)"':''}>${fmtD(DIST[st.pstep])}</b><span>${sc==='stale'?'last known':'from you'}</span></div>
+  <div class="dist mono"><b id="distnum" ${p||sc==='stale'?'style="color:var(--c-on-surface-variant)"':''}>${fmtD(curKm())}</b><span>${sc==='stale'?'last known':'from you'}</span></div>
   <div class="facts"><div class="fact"><div class="cap">${near.k}</div><div class="v">${near.v}</div></div><div class="fact"><div class="cap">Battery</div><div class="v mono">${sc==='stale'?'–':'64%'}</div></div><div class="fact"><div class="cap">Accuracy</div><div class="v mono">±12 m</div></div></div>
   ${st.unreachMsg?`<div class="note warn" role="status">${I('i-wifi','s20')}<span>Couldn't reach ${P}'s phone. Showing the last known position from ${ageText()}.</span></div>`:''}
   <div class="acts">${p?`<button class="btn fill" type="button" data-act="resume">${I('i-play')}Resume sharing</button>`:
@@ -588,27 +635,36 @@ function sheetBody(){
    <button class="sq tonal" type="button" data-act="refresh" aria-label="Refresh">${I('i-refresh')}</button></div>
   ${p?'<div class="sub2" style="text-align:center">You paused sharing. Resume first to ask for live position.</div>':''}`;
 }
+function selfSheet(){
+  const p=st.paused;
+  return `<div class="row">${avatar('',48,st.name,st.photo,'Your photo')}<div class="grow"><div style="font-weight:var(--fw-strong)">${esc(st.name)} (you)</div><div class="cap">${st.nogps?'No GPS fix right now':'Updated just now'}</div></div>${p?'<span class="chip warn"><i></i>Paused</span>':'<span class="chip ok"><i></i>Sharing on</span>'}</div>
+  <div class="facts"><div class="fact"><div class="cap">Address</div><div class="v">Jl. Sudirman 8</div></div><div class="fact"><div class="cap">Battery</div><div class="v mono">82%</div></div><div class="fact"><div class="cap">Accuracy</div><div class="v mono">±8 m</div></div></div>
+  <div class="acts"><button class="btn tonal" type="button" data-act="backpartner">${I('i-heart')}Back to ${P}</button></div>`;
+}
+const byWho=p=>p.by==='me'?'you':P;
 function detailCard(){
   if(!st.picked)return'';
   const near=nearName();
-  if(st.picked==='me')return `<div class="detail" role="region" aria-label="Your position"><div class="row"><div class="grow"><div class="nm">You</div><p>Accurate to about 8 m</p><p>${st.nogps?'No GPS fix right now':'Updated just now'}</p></div><button class="sq tonal x" type="button" data-act="closepick" aria-label="Close">${I('i-close','s20')}</button></div></div>`;
+  if(st.picked==='me')return'';
+  if(st.picked==='place'){const p=st.places[st.pidx];if(!p)return'';
+    return `<div class="detail" role="region" aria-label="${esc(p.n)}"><div class="row" style="align-items:center"><span class="sqi">${I(p.i)}</span><div class="grow"><div class="nm">${esc(p.n)}</div><p class="meta cap"><span aria-label="Area around it ${p.r} m">${I('i-target','s16')}${p.r} m</span><span aria-label="Added by ${byWho(p)}">${I('i-user','s16')}${byWho(p)}</span></p></div><button class="sq tonal" type="button" data-act="editplace" data-i="${st.pidx}" data-fk="pledit" aria-label="Edit ${esc(p.n)}">${I('i-edit','s20')}</button><button class="sq tonal" type="button" data-act="closepick" aria-label="Close">${I('i-close','s20')}</button></div></div>`}
   if(st.scn==='none'||st.scn==='paused')return'';
   return `<div class="detail" role="region" aria-label="${P}'s position"><div class="row"><div class="grow"><div class="nm">${P}</div><p>Accurate to about 12 m</p><p>Updated ${ageText()}</p><p>${near.k==='Near'?'At marked place: Café Lumen':'Jl. Merdeka 12, Jakarta (sample address)'}</p><p>Phone last used 5 min ago</p></div><button class="sq tonal x" type="button" data-act="closepick" aria-label="Close">${I('i-close','s20')}</button></div></div>`;
 }
 function mapScreen(){
   const p=st.paused,off=st.offline,trk=st.tracked;
   return `<div id="mapslot"></div><div class="top"><button class="pill${p?' paused':''}" id="pillbtn" type="button" data-act="${p?'resume':'pausedlg'}" data-fk="pill" aria-label="${p?'Resume sharing':'Pause sharing'}. Currently ${p?'paused':'sharing on'}"><span class="led">${I(p?'i-pause':'i-live','s16')}</span>${p?'Paused '+esc(st.pauseLabel):'Sharing on'} ${p?'':I('i-chev','s16')}</button>
-   <div class="group"><button class="sq" type="button" data-act="profile" data-fk="profile" aria-label="Profile">${I('i-user')}</button><button class="sq" type="button" data-act="connection" data-fk="conn" aria-label="Connection">${I('i-heart')}</button></div></div>
+   <div class="group"><button class="sq${st.showAreas?' tonal':''}" type="button" data-act="areas" data-fk="areas" aria-pressed="${st.showAreas}" aria-label="${st.showAreas?'Hide':'Show'} place areas">${I('i-area')}</button><button class="sq" type="button" data-act="profile" data-fk="profile" aria-label="Profile">${I('i-user')}</button><button class="sq" type="button" data-act="connection" data-fk="conn" aria-label="Connection">${I('i-heart')}</button></div></div>
   ${p?`<div class="banner" role="status">${I('i-pause')}<span class="t">You paused sharing.</span></div>`:''}
   ${trk?`<div class="track ${p?'b2':''}" role="status">${I('i-live','s20')}<span style="flex:1">Sharing your exact position for a few minutes.</span><span id="trktime" class="mono">${fmtT(Math.max(0,Math.ceil((trk.endsAt-Date.now())/1000)))}</span></div>`:''}
   ${detailCard()}
   <button class="sq target" type="button" data-act="focus" aria-label="${['Show my partner','Show me','Show both'][st.focus]}">${I('i-target')}</button>
-  <div class="sheet"><div class="grab"></div>${sheetBody()}</div>`;
+  <div class="sheet${st.sheetMin?' min':''}"><div class="grab" role="button" tabindex="0" data-act="sheettoggle" aria-label="${st.sheetMin?'Expand':'Collapse'} details" aria-expanded="${!st.sheetMin}"></div>${st.picked==='me'?selfSheet():sheetBody()}</div>`;
 }
 function placesScreen(){
   if(st.offline)return `<div class="page">${head('i-place','Places','You both get a note when the other arrives or leaves.')}<div class="state err"><div class="sqi">${I('i-wifi','s32')}</div><b>Couldn't load places.</b><p>Check your connection, then try again.</p><button class="btn fill" type="button" data-act="retryplaces" style="margin-top:var(--sp-8)">Try again</button></div></div>`;
   const full=st.places.length>=MAXP;
-  const list=st.places.length?`<div class="list">${st.places.map((p,i)=>`<button class="card item" type="button" data-act="editplace" data-i="${i}" data-fk="pl${i}" ${E(Math.min(i,8))}><span class="sqi">${I(p.i)}</span><span class="grow"><b>${esc(p.n)}</b><span class="cap">Area around it: ${p.r} m</span></span></button>`).join('')}</div>`
+  const list=st.places.length?`<div class="list">${st.places.map((p,i)=>`<div class="card item" ${E(Math.min(i,8))}><button class="plmain" type="button" data-act="goplace" data-i="${i}" data-fk="pl${i}" aria-label="Show ${esc(p.n)} on the map"><span class="sqi">${I(p.i)}</span><span class="grow"><b>${esc(p.n)}</b><span class="meta cap"><span aria-label="Area around it ${p.r} m">${I('i-target','s16')}${p.r} m</span><span aria-label="Added by ${byWho(p)}">${I('i-user','s16')}${byWho(p)}</span></span></span></button><button class="sq tonal" type="button" data-act="editplace" data-i="${i}" data-fk="pe${i}" aria-label="Edit ${esc(p.n)}">${I('i-edit','s20')}</button></div>`).join('')}</div>`
   :`<div class="card state" style="margin-top:var(--sp-24)"><div class="sqi">${I('i-place','s32')}</div><b>No places yet</b><p>Add where you are now, like Home or Work, and you both get a note when the other arrives or leaves.</p><button class="btn fill" type="button" data-act="addplace" data-fk="add2" style="margin-top:var(--sp-8)">${I('i-plus')}Add where I am</button></div>`;
   return `<div class="page${st.places.length>5?' pad-fab':''}">${head('i-place','Places','You both get a note when the other arrives or leaves.')}${list}${st.places.length?`<div class="fab"><button class="btn fill block" type="button" data-act="addplace" data-fk="add" ${full?'disabled':''}>${full?'Place limit reached':I('i-plus')+'Add where I am'}</button></div>`:''}</div>`;
 }
@@ -646,13 +702,23 @@ function connScreen(){
   return `<div class="page sub"><button class="btn text" type="button" data-act="back" style="margin-left:calc(var(--sp-16) * -1)">${I('i-back')} Back to map</button>
   <div class="pghead"><div class="thread linked w" role="img" aria-label="You and ${P}, linked"><span class="nd">${esc(initial(st.name))}</span><span class="ln"></span><span class="nd pt">D</span></div><h3>You're linked</h3></div>
   <div class="card" style="margin-top:var(--sp-24);padding:var(--sp-8) var(--sp-16)"><div class="setrow"><span class="sqi" style="width:var(--av-40);height:var(--av-40);border-radius:var(--r-sm)">${I('i-place')}</span><span class="grow"><b style="font-weight:var(--fw-strong)">Location</b><span class="cap" style="display:block">${st.locOff?'Not allowed':'Allowed all the time'}</span></span><span class="chip ${st.locOff?'err':'ok'}"><i></i>${st.locOff?'Off':'On'}</span></div></div>
+  <div class="card" style="margin-top:var(--sp-16);padding:var(--sp-8) var(--sp-16)"><div class="setrow"><span class="sqi" style="width:var(--av-40);height:var(--av-40);border-radius:var(--r-sm)">${I('i-down')}</span><span class="grow"><b style="font-weight:var(--fw-strong)">App version</b><span class="cap" style="display:block" role="status">${st.updPhase==='checking'?'Checking…':st.updPhase==='new'?'Version '+st.newVer+' is available':st.updPhase==='uptodate'?'You have the latest version':'Version '+st.appVer}</span></span>${st.updPhase==='new'?`<button class="btn fill" type="button" data-act="updopen" data-fk="upd">Update</button>`:`<button class="btn soft" type="button" data-act="checkupd" data-fk="upd" ${st.updPhase==='checking'?'disabled':''}>Check for updates</button>`}</div></div>
   <div style="text-align:center;margin-top:var(--sp-24)"><button class="btn text danger" type="button" data-act="unlinkdlg" data-fk="unlink">Unlink</button></div></div>`;
 }
 function stepsBar(n){return `<div class="steps" aria-label="Step ${n} of 5">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div>`}
 function onboard(){
   const s=st.step;
   if(st.mode==='unauth')return `<div class="pg"><div class="mid"><div class="hero err pop">${I('i-lock')}</div><h3>This device is no longer recognized.</h3><p class="lead" style="max-width:var(--measure)">Restore your account with the recovery key you saved, or start a new one.</p></div><div class="foot"><button class="btn fill" type="button" data-act="restoredlg" data-fk="restore">Restore with recovery key</button><button class="btn text" type="button" data-act="create">Create account</button></div></div>`;
-  if(s==='welcome')return `<div class="pg"><div class="mid"><div class="hero pop">${I('i-heart')}</div><h3>Welcome to Nearly</h3><p class="lead" style="max-width:var(--measure)">Create an account to get started, or restore one on a new phone.</p></div><div class="foot"><button class="btn fill" type="button" data-act="create">Create account</button><button class="btn text" type="button" data-act="restoredlg" data-fk="restore">Restore with recovery key</button></div></div>`;
+  if(s==='welcome')return `<div class="pg"><div class="mid"><div class="hero pop">${I('i-heart')}</div><h3>Welcome to Nearly</h3><p class="lead" style="max-width:var(--measure)">Create an account or sign in to get started.</p></div><div class="foot"><button class="btn tonal gbtn" type="button" data-act="google"><span class="g" aria-hidden="true">G</span>Continue with Google</button><button class="btn fill" type="button" data-act="create">${I('i-mail')}Create account with email</button><button class="btn text" type="button" data-act="signin">I already have an account</button><button class="btn text" type="button" data-act="restoredlg" data-fk="restore">Restore with recovery key</button></div></div>`;
+  if(s==='email'){const si=st.authMode==='signin';
+    return `<div class="pg">${si?'':stepsBar(1)}<div class="mid">${hero('i-mail')}<h3>${si?'Sign in':'Create your account'}</h3><p class="lead">${si?'Use the email and password you signed up with.':"We'll send a 6-digit code to confirm your email."}</p>
+    <div class="field" style="text-align:left;width:100%"><label for="pemail">Email</label><input class="in" id="pemail" type="email" inputmode="email" autocomplete="off" value="${esc(st.email)}" ${st.emailErr?'aria-invalid="true" aria-describedby="eerr"':''}><div class="errtxt" id="eerr" role="alert">${st.emailErr}</div></div>
+    <div class="field" style="text-align:left;width:100%;margin-top:var(--sp-16)"><label for="ppass">Password</label><div class="fwrap"><input class="in" id="ppass" type="${st.showPass?'text':'password'}" autocomplete="off" value="${esc(st.pass)}" aria-describedby="perr2" ${st.passErr?'aria-invalid="true"':''}><button class="tgl" type="button" data-act="showpass" aria-pressed="${st.showPass}">${st.showPass?'Hide':'Show'}</button></div><div class="${st.passErr?'errtxt':'hint'}" id="perr2" role="${st.passErr?'alert':'note'}">${st.passErr||(si?'':'At least 8 characters.')}</div></div></div>
+    <div class="foot"><button class="btn fill" type="button" data-act="emailnext">${si?'Sign in':'Send code'}</button><button class="btn text" type="button" data-act="${si?'create':'signin'}">${si?'Create account instead':'I already have an account'}</button><button class="btn text" type="button" data-act="authback">Back</button></div></div>`}
+  if(s==='otp')return `<div class="pg">${stepsBar(1)}<div class="mid">${hero('i-mail')}<h3>Check your email</h3><p class="lead">We sent a 6-digit code to ${esc(st.email)}.</p>
+    <div class="field" style="width:100%"><label for="potp">Code</label><input class="in code" id="potp" inputmode="numeric" maxlength="6" autocomplete="off" value="${esc(st.otp)}" ${st.otpErr?'aria-invalid="true" aria-describedby="oerr"':''}><div class="errtxt" id="oerr" role="alert">${st.otpErr}</div></div>
+    <button class="btn text" type="button" data-act="resend" ${st.otpLeft>0?'disabled':''}>${st.otpLeft>0?'Send again in <span id="otpt" class="mono">'+st.otpLeft+'</span> s':'Send again'}</button></div>
+    <div class="foot"><button class="btn fill" type="button" data-act="otpnext">Verify</button><button class="btn text" type="button" data-act="create">Change email</button></div></div>`;
   if(s==='key')return `<div class="pg">${stepsBar(1)}<div class="mid">${hero('i-key')}<h3 ${E(0)}>Save your recovery key</h3><p class="lead" ${E(1)}>Shown only once. Write it down or save it somewhere safe. It is the only way to restore your account on a new phone.</p><div class="keybox" aria-label="Recovery key" style="width:100%" ${E(2)}>K7QM 2XPD 9FRA 4TWZ<br>8HBN 3CYE V6JL 5GSD</div><button class="btn soft" type="button" data-act="copykey" ${E(3)}>${I('i-copy')} Copy</button></div><div class="foot"><button class="btn fill" type="button" data-act="keyok">I've saved it</button></div></div>`;
   if(s==='name')return `<div class="pg">${stepsBar(2)}<div class="mid"><div id="bigav">${avatar('',96,st.draft,st.photo,'Photo of '+st.name)}</div><div id="pbox">${photoControls()}</div><h3>What should we call you?</h3><p class="lead">Your partner sees this name and photo on the map.</p>${nameField()}</div><div class="foot"><button class="btn fill" type="button" data-act="namenext">Continue</button></div></div>`;
   if(s==='link'){
@@ -674,14 +740,20 @@ function dialog(){
   const cancel='<button class="btn text" type="button" data-act="closedlg">Cancel</button>';
   if(d==='pause')return wrap('Pause sharing',`<p>Nothing is sent or stored while paused.</p>${['For 1 hour','For 3 hours','Until tomorrow morning','Until I resume'].map(l=>`<button class="opt" type="button" data-act="pause" data-v="${l}">${l}</button>`).join('')}<div class="row2">${cancel}</div>`);
   if(d==='notifperm')return wrap('Allow Nearly to send you notifications?',`<p>You get a note when your partner arrives or leaves a place, or when their battery is low.</p><div class="row2"><button class="btn text" type="button" data-act="notifno">Don't allow</button><button class="btn fill" type="button" data-act="notifyes">Allow</button></div>`);
-  if(d==='place'){const e=st.editIdx!==null;return wrap(e?'Edit place':'Add this spot',`<div class="field" style="margin-top:var(--sp-16)"><span class="lbl" id="ty">What kind of place?</span><div class="chips" role="group" aria-labelledby="ty" style="margin-top:0">${PTYPES.map(t=>`<button type="button" data-act="ptype" data-v="${t.k}" aria-pressed="${st.ptype===t.k}">${I(t.i,'s20')}${t.l}</button>`).join('')}</div></div>
+  if(d==='place'){const e=st.editIdx!==null;return wrap(e?'Edit place':'Add this spot',`<div class="field" style="margin-top:var(--sp-16)"><span class="lbl" id="ty">Icon (optional)</span><div class="chips ico" role="group" aria-labelledby="ty" style="margin-top:0">${(st.allIcons?PICONS.concat(PICONS_MORE):PICONS.concat(PICONS_MORE.filter(p=>p[0]===st.picon))).map(([k,l])=>`<button type="button" data-act="picon" data-v="${k}" aria-pressed="${st.picon===k}" aria-label="${l}" title="${l}">${I(k,'s20')}</button>`).join('')}<button type="button" class="more" data-act="moreicons" aria-expanded="${!!st.allIcons}">${st.allIcons?'Show fewer':'Show all'}</button></div></div>
    <div class="field" style="margin-top:var(--sp-16)"><label for="plname">Name</label><input class="in" id="plname" maxlength="40" value="${esc(st.draft)}" autocomplete="off" ${st.err?'aria-invalid="true" aria-describedby="plerr"':''}><div style="display:flex;justify-content:space-between"><div class="errtxt" id="plerr" role="alert">${st.err}</div><div class="count mono" id="plcount">${st.draft.length}/40</div></div></div>
-   <div class="field"><span class="lbl" id="ar">Area around it</span><div class="chips" role="group" aria-labelledby="ar" style="margin-top:0">${[100,150,200,300].map(r=>`<button type="button" data-act="area" data-v="${r}" aria-pressed="${st.area===r}">${r} m</button>`).join('')}</div></div>
+   <div class="field"><span class="lbl" id="ar">Area around it</span><div class="chips" role="group" aria-labelledby="ar" style="margin-top:0">${[50,75,100,150,200,300].map(r=>`<button type="button" data-act="area" data-v="${r}" aria-pressed="${st.area===r}">${r} m</button>`).join('')}</div>
+    <div class="fwrap" style="margin-top:var(--sp-8)"><input class="in" id="plarea" inputmode="numeric" maxlength="4" value="${esc(st.areaTxt)}" aria-label="Area in metres" aria-describedby="arhint" ${st.areaBad?'aria-invalid="true"':''}><span class="suf">m</span></div>
+    <div class="hint${st.areaBad?' bad':''}" id="arhint">${st.areaBad?'Enter 50 to 2000 m.':'Typing is not recommended below 100 m: GPS can be off by 20 to 50 m, so a small area causes false arrive and leave notes. Pick a chip when you can.'}</div></div>
    <div class="row2">${e?'<button class="btn text danger" type="button" data-act="delplace">Delete</button>':''}${cancel}<button class="btn fill" type="button" data-act="saveplace">Save</button></div>`)}
   if(d==='delplace')return wrap(`Delete ${esc(st.places[st.editIdx].n)}?`,`<p>Both of you stop getting arrive and leave notes for it.</p><div class="row2">${cancel}<button class="btn text danger" type="button" data-act="confirmdelplace">Delete</button></div>`);
   if(d==='unlink')return wrap('Unlink from your partner?',`<p>You will stop seeing each other. Shared data is kept until the retention period ends, and either of you can link with someone new right away.</p><div class="row2">${cancel}<button class="btn text danger" type="button" data-act="confirmunlink">Unlink</button></div>`);
   if(d==='delhist')return wrap('Delete your history?',`<p>Every point you shared is removed for both of you. This can't be undone.</p><div class="row2">${cancel}<button class="btn text danger" type="button" data-act="confirmdelhist">Delete</button></div>`);
   if(d==='restore')return wrap('Restore with recovery key',`<div class="field" style="margin-top:var(--sp-16)"><label for="rkey">Recovery key</label><input class="in" id="rkey" autocomplete="off" ${st.keyErr?'aria-invalid="true" aria-describedby="kerr"':''}><div class="errtxt" id="kerr" role="alert">${st.keyErr}</div></div><div class="row2">${cancel}<button class="btn fill" type="button" data-act="dorestore">Restore</button></div>`);
+  if(d==='update'){const ph=st.updPhase;
+    if(ph==='downloading')return wrap('Downloading '+st.newVer,`<p>Keep Nearly open. This takes a moment.</p><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${st.updPct}"><i style="width:${st.updPct}%"></i></div><div class="row2"><button class="btn text" type="button" data-act="updcancel">Cancel</button></div>`);
+    if(ph==='installing')return wrap('Ready to install',`<p>Android will ask you to tap Install once. Your account and settings stay as they are.</p><div class="note" role="note">${I('i-lock','s20')}<span>First time only: allow Nearly to install apps when Android asks.</span></div><div class="row2"><button class="btn fill" type="button" data-act="closedlg">Got it</button></div>`);
+    return wrap('Version '+st.newVer+' is available',`<ul class="relnotes"><li>Places show on the map, with who added them.</li><li>Tap yourself to see your own details.</li><li>Sign in with Google or email.</li></ul><div class="row2"><button class="btn text" type="button" data-act="closedlg">Later</button><button class="btn fill" type="button" data-act="updgo">Update</button></div>`)}
   return'';
 }
 function shade(){
@@ -705,7 +777,7 @@ function render(keep){
   if(st.enter&&st.mode==='app'&&(st.page||st.tab!=='map')){const pg=app.querySelector('.page,.pg');pg&&pg.classList.add('enter')}
   st.enter=false;
   if(st.mode==='app'&&!st.page&&st.tab==='map'){const slot=$('#mapslot',app);if(slot){slot.replaceWith(mapEl);updateMap()}
-    const dn=$('#distnum',app);if(dn){tweenDist(dn,st.distShown,DIST[st.pstep]);st.distShown=DIST[st.pstep]}}
+    const dn=$('#distnum',app);if(dn){tweenDist(dn,st.distShown,curKm());st.distShown=curKm()}}
   app.append(headsEl,toastEl);
   placeTarget();
   if(ghost){const g=document.createElement('div');g.className='ghost';g.setAttribute('inert','');ghost.forEach(n=>g.appendChild(n));app.appendChild(g);setTimeout(()=>g.remove(),TOK('--dur-1')+10)}
@@ -737,36 +809,43 @@ app.addEventListener('click',e=>{
   if(el.classList.contains('shade')&&e.target!==el)return;
   const act=el.dataset.act,v=el.dataset.v;
   switch(act){
-   case 'tab':if(st.tab!==v)go({tab:v,picked:null});break;
+   case 'tab':if(st.tab!==v)go({tab:v,picked:null,fpl:null});break;
    case 'profile':go({page:'profile',draft:st.name,err:''});break;
    case 'connection':go({page:'connection'});break;
    case 'back':go({page:null});break;
-   case 'pickpartner':if(st.scn==='none'||st.scn==='paused')break;st.picked='partner';st.focus=1;render();break;
-   case 'pickme':st.picked='me';st.focus=2;render();break;
-   case 'closepick':st.picked=null;render();break;
+   case 'pickpartner':if(st.scn==='none'||st.scn==='paused')break;st.picked='partner';st.fpl=null;st.focus=1;render();break;
+   case 'pickme':st.picked='me';st.fpl=null;st.focus=2;render();break;
+   case 'closepick':st.picked=null;st.fpl=null;render();break;
    case 'pausedlg':openDlg('pause',el);break;
    case 'pause':st.paused=true;st.pauseLabel=v.replace('For ','for ').replace('Until tomorrow morning','until tomorrow').replace('Until I resume','until I resume');if(st.live)st.live=null;st.dialog=null;restore();toast('Sharing paused');break;
    case 'resume':st.paused=false;render();toast('Sharing resumed');break;
-   case 'focus':st.focus=(st.focus+1)%3;st.picked=null;render();app.querySelector('[data-act=focus]').focus();break;
+   case 'focus':st.focus=(st.focus+1)%3;st.picked=null;st.fpl=null;render();app.querySelector('[data-act=focus]').focus();break;
    case 'live':
      if(st.scn==='paused'){toast('Your partner has paused sharing.');break}
      if(st.live){toast('A live session is already running.');break}
      if(st.nogps&&false){break}
      if(st.offline){toast("Couldn't send the request. Try again.");break}
-     st.live={endsAt:Date.now()+300000};st.unreachMsg=false;render();toast('Live request sent. It lasts 5 minutes.');
+     st.live={endsAt:Date.now()+300000};if(!st.lp){st.lp=PPOS[st.pstep].slice();st.lkm=DIST[st.pstep]}st.unreachMsg=false;render();toast('Live request sent. It lasts 5 minutes.');
      if(st.scn==='unreach')setTimeout(()=>{if(st.live){st.live=null;st.unreachMsg=true;render();toast("Couldn't reach your partner's phone.")}},2200);
      app.querySelector('[data-act=stoplive]')&&app.querySelector('[data-act=stoplive]').focus();break;
    case 'stoplive':endLive('Live session stopped.');break;
-   case 'refresh':case 'retry':st.picked=null;st.unreachMsg=false;load(600,()=>{st.updatedMin=0;if(!st.offline)st.pstep=(st.pstep+1)%4});render();break;
+   case 'refresh':case 'retry':st.picked=null;st.unreachMsg=false;load(600,()=>{st.updatedMin=0;if(!st.offline&&!st.lp)st.pstep=(st.pstep+1)%4});render();break;
    case 'retryplaces':case 'retryhist':toast(st.offline?'Still no connection.':'Loaded');break;
-   case 'addplace':st.editIdx=null;st.ptype='home';st.draft='Home';st.area=150;st.err='';openDlg('place',el);break;
-   case 'editplace':st.editIdx=+el.dataset.i;st.draft=st.places[st.editIdx].n;st.area=st.places[st.editIdx].r;st.ptype=(PTYPES.find(t=>t.i===st.places[st.editIdx].i)||PTYPES[3]).k;st.err='';openDlg('place',el);break;
-   case 'ptype':{const prev=PTYPES.find(t=>t.k===st.ptype),t=PTYPES.find(t=>t.k===v);if(!st.draft.trim()||(prev&&st.draft===prev.l))st.draft=t.k==='other'?'':t.l;st.ptype=v;render(true);{const b=app.querySelector('[data-act=ptype][aria-pressed=true]');b&&b.focus()}if(v==='other'){const n=$('#plname',app);n&&n.focus()}break}
-   case 'area':st.area=+v;render(true);{const b=app.querySelector('[data-act=area][aria-pressed=true]');b&&b.focus()}break;
+   case 'areas':st.showAreas=!st.showAreas;render();toast(st.showAreas?'Place areas shown':'Place areas hidden');break;
+   case 'goplace':st.tab='map';st.page=null;st.picked='place';st.pidx=+el.dataset.i;st.fpl=st.pidx;st.enter=true;render();break;
+   case 'pickplace':st.picked='place';st.pidx=+el.dataset.i;st.fpl=st.pidx;render();break;
+   case 'backpartner':st.picked=null;st.fpl=null;st.focus=1;render();break;
+   case 'sheettoggle':st.sheetMin=!st.sheetMin;render();break;
+   case 'addplace':st.editIdx=null;st.picon='';st.allIcons=false;st.draft='';st.area=150;st.areaTxt='150';st.areaBad=false;st.err='';openDlg('place',el);break;
+   case 'editplace':st.editIdx=+el.dataset.i;st.draft=st.places[st.editIdx].n;st.area=st.places[st.editIdx].r;st.areaTxt=''+st.area;st.areaBad=false;st.picon=st.places[st.editIdx].i==='i-place'?'':st.places[st.editIdx].i;st.allIcons=PICONS_MORE.some(p=>p[0]===st.picon);st.err='';openDlg('place',el);break;
+   case 'picon':st.picon=st.picon===v?'':v;render(true);{const b=app.querySelector('[data-act=picon][aria-pressed=true]');b&&b.focus()}break
+   case 'moreicons':st.allIcons=!st.allIcons;render(true);{const b=app.querySelector('[data-act=moreicons]');b&&b.focus()}break
+   case 'area':st.area=+v;st.areaTxt=v;st.areaBad=false;render(true);{const b=app.querySelector('[data-act=area][aria-pressed=true]');b&&b.focus()}break;
    case 'saveplace':{const n=st.draft.trim();if(!n||n.length>40){st.err='Enter a name of 1 to 40 characters.';render();break}
+     const ar=parseInt(st.areaTxt,10);if(!(ar>=50&&ar<=2000)){st.areaBad=true;render();$('#plarea').focus();break}st.area=ar;
      if(st.offline){st.err="Couldn't save. Check your connection and try again.";render();break}
      if(st.editIdx===null&&st.nogps){st.err="Couldn't find where you are. Try again in a moment.";render();break}
-     const ic=PTYPES.find(t=>t.k===st.ptype).i;if(st.editIdx===null)st.places.push({n,r:st.area,i:ic});else{Object.assign(st.places[st.editIdx],{n,r:st.area,i:ic})}
+     const ic=st.picon||'i-place';if(st.editIdx===null)st.places.push({n,r:st.area,i:ic,x:ME[0],y:ME[1],by:'me'});else{Object.assign(st.places[st.editIdx],{n,r:st.area,i:ic})}
      st.dialog=null;st.err='';restore();toast('Saved');break}
    case 'delplace':st.dialog='delplace';render();break;
    case 'confirmdelplace':st.places.splice(st.editIdx,1);st.dialog=null;st.fk=st.places.length?'add':'add2';restore();toast('Place deleted');break;
@@ -781,7 +860,20 @@ app.addEventListener('click',e=>{
    case 'savename':{const n=st.draft.trim();if(!n||n.length>30){st.err='Enter a name of 1 to 30 characters.';render();break}st.name=n;st.err='';go({page:null});toast('Saved');break}
    case 'unlinkdlg':openDlg('unlink',el);break;
    case 'confirmunlink':st.dialog=null;toLink();break;
-   case 'create':st.dialog=null;go({mode:'onboard',step:'key'});break;
+   case 'create':st.dialog=null;st.authMode='signup';st.emailErr='';st.passErr='';go({mode:'onboard',step:'email'});break;
+   case 'signin':st.authMode='signin';st.emailErr='';st.passErr='';go({mode:'onboard',step:'email'});break;
+   case 'authback':go({step:'welcome'});break;
+   case 'google':st.draft='Ferdy';st.email='ferdy@gmail.com';toast('Signed in with Google');go({mode:'onboard',step:'name',err:''});break;
+   case 'showpass':st.showPass=!st.showPass;render(true);{const b=app.querySelector('[data-act=showpass]');b&&b.focus()}break;
+   case 'emailnext':{const si=st.authMode==='signin';st.emailErr='';st.passErr='';
+     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(st.email.trim()))st.emailErr='Enter a valid email address.';
+     else if(!si&&st.email.trim()==='taken@example.com')st.emailErr='This email already has an account. Sign in instead.';
+     if(!st.emailErr){if(si&&st.pass!=='password1')st.passErr='Email or password is wrong.';else if(!si&&st.pass.length<8)st.passErr='Use at least 8 characters.'}
+     if(st.emailErr||st.passErr){render();$(st.emailErr?'#pemail':'#ppass').focus();break}
+     if(si){toLink();toast('Signed in')}else{st.otp='';st.otpErr='';st.otpLeft=30;go({step:'otp'})}break}
+   case 'otpnext':if(st.otp==='482913'){st.draft='';go({step:'name',err:''})}else{st.otpErr='That code is wrong or has expired.';render();$('#potp').focus()}break;
+   case 'resend':st.otpLeft=30;render();toast('New code sent');break;
+   case 'keyok':go({step:'name',draft:'',err:''});break;
    case 'restoredlg':st.keyErr='';openDlg('restore',el);break;
    case 'dorestore':{const k=($('#rkey').value||'').replace(/[\s-]/g,'').toUpperCase();if(k==='K7QM2XPD9FRA4TWZ8HBN3CYEV6JL5GSD'){st.dialog=null;go({mode:'onboard',step:'name',draft:''});toast('Account restored')}else{st.keyErr="That recovery key isn't recognized. Check how it was written.";render();$('#rkey').focus()}break}
    case 'copykey':case 'copy':{const txt=act==='copykey'?'K7QM2XPD9FRA4TWZ8HBN3CYEV6JL5GSD':st.code;const ok=()=>toast('Copied'),no=()=>toast('Copy is not available here');navigator.clipboard?navigator.clipboard.writeText(txt).then(ok,no):no();break}
@@ -799,7 +891,11 @@ app.addEventListener('click',e=>{
    case 'notifno':st.notifOn=false;st.dialog=null;restore();toast('Notifications are off');break;
    case 'closeshade':st.shade=false;render();break;
    case 'clearshade':st.notifs=[];render();break;
-   case 'closedlg':closeDlg();break;
+   case 'checkupd':st.updPhase='checking';render();st.fk='upd';setTimeout(()=>{st.updPhase=st.simNew?'new':'uptodate';restore()},900);break;
+   case 'updopen':st.dialog='update';render();break;
+   case 'updgo':st.updPhase='downloading';st.updPct=0;render();{const t=setInterval(()=>{if(st.updPhase!=='downloading'){clearInterval(t);return}st.updPct=Math.min(100,st.updPct+12);if(st.updPct>=100){clearInterval(t);st.updPhase='installing';st.appVer=st.newVer}render()},350)}break;
+   case 'updcancel':st.updPhase='new';st.dialog=null;restore();break;
+   case 'closedlg':if(st.dialog==='update'&&st.updPhase==='installing')st.updPhase='uptodate';closeDlg();break;
   }
 });
 function toLink(){st.mode='onboard';st.step='link';st.linkedAnim=false;st.codeErr='';st.code='7K4M9Q';st.codeLeft=600;st.codeExpired=false;st.live=null;st.tracked=null;st.page=null;st.dialog=null;st.enter=true;render()}
@@ -807,12 +903,16 @@ function linked(){if(st.linkedAnim)return;st.linkedAnim=true;st.codeErr='';rende
 app.addEventListener('change',e=>{if(e.target.id==='pfile'){setPhoto(e.target.files&&e.target.files[0])}});
 app.addEventListener('keydown',e=>{
   const id=e.target.id;
-  if(e.key==='Enter'){const m={plname:'saveplace',pname:st.mode==='onboard'?'namenext':'savename',pcode:'dolink',rkey:'dorestore'}[id];if(m){e.preventDefault();app.querySelector('[data-act='+m+']').click()}}
+  if(e.key==='Enter'){const m={plname:'saveplace',pname:st.mode==='onboard'?'namenext':'savename',pcode:'dolink',rkey:'dorestore',pemail:'emailnext',ppass:'emailnext',potp:'otpnext',plarea:'saveplace'}[id];if(m){e.preventDefault();app.querySelector('[data-act='+m+']').click()}}
   if(e.key==='Tab'&&(st.dialog||st.shade)){const f=[...app.querySelectorAll(st.dialog?'.modal input,.modal button':'.sh button')];if(!f.length)return;const i=f.indexOf(document.activeElement);
     if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}
 });
 app.addEventListener('input',e=>{
   const id=e.target.id;
+  if(id==='plarea'){st.areaTxt=e.target.value.replace(/\D/g,'');e.target.value=st.areaTxt;const n=+st.areaTxt;st.area=n;st.areaBad=false}
+  if(id==='potp'){st.otp=e.target.value.replace(/\D/g,'').slice(0,6);e.target.value=st.otp}
+  if(id==='pemail')st.email=e.target.value;
+  if(id==='ppass')st.pass=e.target.value;
   if(id==='plname'){st.draft=e.target.value;$('#plcount').textContent=st.draft.length+'/40'}
   if(id==='pname'){st.draft=e.target.value;$('#pcount').textContent=st.draft.length+'/30';if(!st.photo){const b=$('#bigav',app);if(b)b.innerHTML=avatar('',96,st.draft||'?',null,'')}}
 });
@@ -823,8 +923,30 @@ app.addEventListener('toggle',e=>{if(e.target.id==='manage')st.manageOpen=e.targ
 setInterval(()=>{
   if(st.live){const s=Math.ceil((st.live.endsAt-Date.now())/1000);if(s<=0){endLive('Live session ended.')}else{const t=$('#livetime',app);if(t)t.textContent=fmtT(s)}}
   if(st.tracked){const s=Math.ceil((st.tracked.endsAt-Date.now())/1000);if(s<=0){st.tracked=null;render()}else{const t=$('#trktime',app);if(t)t.textContent=fmtT(s)}}
+  if(st.mode==='onboard'&&st.step==='otp'&&st.otpLeft>0){st.otpLeft--;if(st.otpLeft===0)render(true);else{const t=$('#otpt',app);if(t)t.textContent=st.otpLeft}}
   if(st.mode==='onboard'&&st.step==='link'&&!st.codeExpired&&!st.linkedAnim){st.codeLeft=Math.max(0,st.codeLeft-1);const t=$('#codetime',app);if(t)t.textContent=fmtT(st.codeLeft);const c=$('#codechip',app);if(c&&st.codeLeft<60)c.className='chip low';if(st.codeLeft===0){st.codeExpired=true;render()}}
 },1000);
+
+/* live: new partner point every 5 s; a per-frame loop glides pin, line, label and camera continuously (no CSS transition) */
+let liveSeg=null;
+setInterval(()=>{
+  if(!st.live||!st.lp||st.scn==='paused'||st.scn==='none'||st.scn==='unreach'){liveSeg=null;return}
+  const dx=ME[0]-st.lp[0],dy=ME[1]-st.lp[1],d=Math.hypot(dx,dy);if(d<40){liveSeg=null;return}
+  const k=LIVE_STEP_PX/d,to=[st.lp[0]+dx*k,st.lp[1]+dy*k+Math.sin(Date.now()/4000)*3];
+  liveSeg={from:st.lp.slice(),to,t0:performance.now()};
+  if(RM()){st.lp=to;st.lkm=Math.max(.05,Math.hypot(ME[0]-to[0],ME[1]-to[1])*KM_PER_PX);liveSeg=null;if(st.mode==='app'&&!st.page&&st.tab==='map')updateMap()}
+},LIVE_STEP_MS);
+(function frame(n){
+  if(liveSeg&&st.live&&st.mode==='app'&&!st.page&&st.tab==='map'){
+    const k=Math.min(1,(n-liveSeg.t0)/LIVE_STEP_MS);
+    st.lp=[liveSeg.from[0]+(liveSeg.to[0]-liveSeg.from[0])*k,liveSeg.from[1]+(liveSeg.to[1]-liveSeg.from[1])*k];
+    st.lkm=Math.max(.05,Math.hypot(ME[0]-st.lp[0],ME[1]-st.lp[1])*KM_PER_PX);
+    const m=mapState();applyMap(m);lastMap=m;st.labelKm=st.lkm;
+    const dn=$('#distnum',app);if(dn)dn.textContent=fmtD(st.lkm);dlab.textContent=fmtD(st.lkm);
+    if(k>=1)liveSeg=null;
+  }
+  requestAnimationFrame(frame);
+})(performance.now());
 
 /* ---------- side panel ---------- */
 const setTheme=d=>{[app,...document.querySelectorAll('.wall:not(.dk)')].forEach(n=>n.classList.toggle('dark',d));$('#td').setAttribute('aria-pressed',d);$('#tl').setAttribute('aria-pressed',!d)};
@@ -836,14 +958,15 @@ $('#restart').addEventListener('click',()=>{st.live=null;st.tracked=null;st.phot
 document.querySelectorAll('[data-sim]').forEach(b=>b.addEventListener('click',()=>{
   const k=b.dataset.sim;
   if(k==='shade'){st.shade=true;render();return}
-  if(k==='poll'){if(st.mode==='app'&&!st.page&&st.tab==='map'){st.updatedMin=0;st.pstep=(st.pstep+1)%4;render()}else{st.pstep=(st.pstep+1)%4}return}
+  if(k==='poll'){if(st.lp)return;if(st.mode==='app'&&!st.page&&st.tab==='map'){st.updatedMin=0;st.pstep=(st.pstep+1)%4;render()}else{st.pstep=(st.pstep+1)%4}return}
   if(['arrive','leave','battery','live','pause12','backup'].includes(k)){notify(k);return}
   if(k==='expire'){if(st.mode==='onboard'&&st.step==='link'){st.codeLeft=0;st.codeExpired=true;render()}else toast('Only on the link screen. Use Unlink first.');return}
   if(k==='pairin'){if(st.mode==='onboard'&&st.step==='link')linked();else toast('Only on the link screen. Use Unlink first.');return}
   if(k==='unlink'){if(st.mode==='app'){toLink();toast(`${P} unlinked. Back to the link screen.`)}else toast('You are not linked right now.');return}
   if(k==='unauth'){st.dialog=null;st.live=null;st.tracked=null;go({mode:'unauth'});return}
   if(k==='revoke'){if(st.mode==='app'){st.locOff=true;st.live=null;go({mode:'onboard',step:'perm1'})}else toast('Link first.');return}
-  if(k==='fill'){while(st.places.length<MAXP)st.places.push({n:'Place '+(st.places.length+1),r:150,i:'i-place'});render();toast('Places filled to '+MAXP);return}
+  if(k==='fill'){while(st.places.length<MAXP)st.places.push({n:'Place '+(st.places.length+1),r:150,i:'i-place',x:60+(st.places.length*37)%300,y:240+(st.places.length*53)%260,by:'partner'});render();toast('Places filled to '+MAXP);return}
+  if(k==='newver'){st.simNew=true;st.updPhase='new';st.dialog=null;if(st.mode==='app'){st.page='connection';st.enter=true;render();st.dialog='update';render()}else toast('Link first, then open Connection.');return}
   if(k==='notifask'){if(st.mode==='app'){st.dialog='notifperm';render()}else toast('Open the map first.');return}
 }));
 load(700);render();

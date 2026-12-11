@@ -2,6 +2,8 @@ package com.ferdyhape.nearly.ui.map
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,9 +15,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -30,6 +34,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import com.ferdyhape.nearly.R
+import com.ferdyhape.nearly.data.controls.Place
+import com.ferdyhape.nearly.ui.places.PlaceIcons
+import com.ferdyhape.nearly.ui.places.PlaceMeta
 import com.ferdyhape.nearly.data.location.STALE_AFTER_MINUTES
 import com.ferdyhape.nearly.ui.components.rememberReducedMotion
 import com.ferdyhape.nearly.ui.theme.Dimens
@@ -47,7 +54,7 @@ fun FocusButton(
         when (next) {
             FocusTarget.Partner -> R.string.map_focus_partner
             FocusTarget.Me -> R.string.map_focus_me
-            FocusTarget.Both -> R.string.map_focus_both
+            FocusTarget.Both, FocusTarget.Place -> R.string.map_focus_both
         }
     RoundButton(Icons.Default.MyLocation, label) { onFocus(next) }
 }
@@ -56,17 +63,65 @@ fun FocusButton(
 fun RoundButton(
     icon: ImageVector,
     label: Int,
+    active: Boolean = false,
     onClick: () -> Unit,
 ) {
     Surface(
         onClick = onClick,
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.surface,
+        color = if (active) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
         shadowElevation = Dimens.ElevationFloating,
         modifier = Modifier.size(Dimens.MinTouch),
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = stringResource(label), tint = MaterialTheme.colorScheme.onSurface)
+            Icon(
+                icon,
+                contentDescription = stringResource(label),
+                tint = if (active) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+            )
+        }
+    }
+}
+
+/** The tapped place: its icon, name, area size and who added it, with Edit (the mockup's place card). */
+@Composable
+internal fun PlaceCard(
+    place: Place,
+    onEdit: () -> Unit,
+    onClose: () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    Surface(
+        shape = RoundedCornerShape(Dimens.RadiusMedium),
+        color = scheme.surface,
+        shadowElevation = Dimens.ElevationFloating,
+        modifier = Modifier.fillMaxWidth().slideDown(),
+    ) {
+        Row(
+            modifier = Modifier.padding(Dimens.CardPadding),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Dimens.GapField),
+        ) {
+            Box(
+                modifier = Modifier.size(Dimens.Avatar48).background(scheme.primaryContainer, RoundedCornerShape(Dimens.RadiusSmall)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(PlaceIcons.vector(place.icon), contentDescription = null, tint = scheme.onPrimaryContainer)
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(place.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                PlaceMeta(place)
+            }
+            IconButton(onClick = onEdit, modifier = Modifier.size(Dimens.MinTouch)) {
+                Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.map_place_edit))
+            }
+            FilledTonalIconButton(onClick = onClose, modifier = Modifier.size(Dimens.MinTouch)) {
+                Icon(
+                    Icons.Default.Close,
+                    contentDescription = stringResource(R.string.map_close),
+                    modifier = Modifier.size(Dimens.Icon20),
+                )
+            }
         }
     }
 }
@@ -119,7 +174,7 @@ fun DetailCard(
 
 /** The mockup's `slideDown`: fades in while dropping in from 12 dp above, once, over BASE. */
 @Composable
-private fun Modifier.slideDown(): Modifier {
+internal fun Modifier.slideDown(): Modifier {
     val reduced = rememberReducedMotion()
     val progress = remember { Animatable(if (reduced) 1f else 0f) }
     val offset = with(LocalDensity.current) { Dimens.Space12.toPx() }

@@ -126,12 +126,14 @@ type Place struct {
 	Latitude  float64
 	Longitude float64
 	RadiusM   int
+	Icon      string
+	CreatedBy string
 }
 
 // ListPlaces returns the places of a pair, oldest first.
 func (s *ControlsStore) ListPlaces(ctx context.Context, pairID string) ([]Place, error) {
 	rows, err := s.db.QueryContext(ctx, `
-		SELECT id, name, latitude, longitude, radius_m FROM places
+		SELECT id, name, latitude, longitude, radius_m, COALESCE(icon, ''), created_by FROM places
 		WHERE pair_id = ? ORDER BY created_at, id`, pairID)
 	if err != nil {
 		return nil, err
@@ -140,7 +142,7 @@ func (s *ControlsStore) ListPlaces(ctx context.Context, pairID string) ([]Place,
 	var out []Place
 	for rows.Next() {
 		var p Place
-		if err := rows.Scan(&p.ID, &p.Name, &p.Latitude, &p.Longitude, &p.RadiusM); err != nil {
+		if err := rows.Scan(&p.ID, &p.Name, &p.Latitude, &p.Longitude, &p.RadiusM, &p.Icon, &p.CreatedBy); err != nil {
 			return nil, err
 		}
 		out = append(out, p)
@@ -152,8 +154,8 @@ func (s *ControlsStore) ListPlaces(ctx context.Context, pairID string) ([]Place,
 func (s *ControlsStore) PlaceByID(ctx context.Context, pairID, id string) (Place, error) {
 	var p Place
 	err := s.db.QueryRowContext(ctx, `
-		SELECT id, name, latitude, longitude, radius_m FROM places
-		WHERE pair_id = ? AND id = ?`, pairID, id).Scan(&p.ID, &p.Name, &p.Latitude, &p.Longitude, &p.RadiusM)
+		SELECT id, name, latitude, longitude, radius_m, COALESCE(icon, ''), created_by FROM places
+		WHERE pair_id = ? AND id = ?`, pairID, id).Scan(&p.ID, &p.Name, &p.Latitude, &p.Longitude, &p.RadiusM, &p.Icon, &p.CreatedBy)
 	if errors.Is(err, sql.ErrNoRows) {
 		return Place{}, ErrNotFound
 	}
@@ -170,16 +172,16 @@ func (s *ControlsStore) CountPlaces(ctx context.Context, pairID string) (int, er
 // InsertPlace stores a new place.
 func (s *ControlsStore) InsertPlace(ctx context.Context, pairID, userID string, p Place) error {
 	_, err := s.db.ExecContext(ctx, `
-		INSERT INTO places (id, pair_id, name, latitude, longitude, radius_m, created_by)
-		VALUES (?, ?, ?, ?, ?, ?, ?)`, p.ID, pairID, p.Name, p.Latitude, p.Longitude, p.RadiusM, userID)
+		INSERT INTO places (id, pair_id, name, latitude, longitude, 		radius_m, icon, created_by)
+				VALUES (?, ?, ?, ?, ?, ?, NULLIF(?, ''), ?)`, p.ID, pairID, p.Name, p.Latitude, p.Longitude, p.RadiusM, p.Icon, userID)
 	return err
 }
 
 // UpdatePlace changes a place; ErrNotFound when it is not in the pair.
 func (s *ControlsStore) UpdatePlace(ctx context.Context, pairID string, p Place) error {
 	res, err := s.db.ExecContext(ctx, `
-		UPDATE places SET name = ?, latitude = ?, longitude = ?, radius_m = ?
-		WHERE pair_id = ? AND id = ?`, p.Name, p.Latitude, p.Longitude, p.RadiusM, pairID, p.ID)
+		UPDATE places SET name = ?, latitude = ?, longitude = ?, 		radius_m = ?, icon = NULLIF(?, '')
+				WHERE pair_id = ? AND id = ?`, p.Name, p.Latitude, p.Longitude, p.RadiusM, p.Icon, pairID, p.ID)
 	return affectedOrNotFound(res, err)
 }
 

@@ -44,6 +44,8 @@ data class PlaceDto(
     val latitude: Double,
     val longitude: Double,
     @SerialName("radius_m") val radiusM: Int = 150,
+    val icon: String? = null,
+    @SerialName("created_by_me") val createdByMe: Boolean = false,
 )
 
 @Serializable

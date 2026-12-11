@@ -68,19 +68,21 @@ class PlacesViewModel
         fun addHere(
             name: String,
             radiusM: Int,
+            icon: String?,
             onDone: () -> Unit,
         ) = act(onDone, R.string.toast_saved) {
             val fix = (location.currentFix() ?: location.lastKnownFix()) ?: return@act R.string.places_no_location
-            failureIf(repository.save(null, name.trim(), fix.latitude, fix.longitude, radiusM))
+            failureIf(repository.save(null, name.trim(), fix.latitude, fix.longitude, radiusM, icon))
         }
 
         fun update(
             place: Place,
             name: String,
             radiusM: Int,
+            icon: String?,
             onDone: () -> Unit,
         ) = act(onDone, R.string.toast_saved) {
-            failureIf(repository.save(place.id, name.trim(), place.latitude, place.longitude, radiusM))
+            failureIf(repository.save(place.id, name.trim(), place.latitude, place.longitude, radiusM, icon))
         }
 
         fun delete(

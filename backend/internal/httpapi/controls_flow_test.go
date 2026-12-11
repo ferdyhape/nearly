@@ -33,6 +33,7 @@ func TestFlowPlacesCRUDAndEvents(t *testing.T) {
 		"empty name": placeBody("  ", 0, 0),
 		"bad lat":    placeBody("X", 95, 0),
 		"bad radius": {"name": "X", "latitude": 1.0, "longitude": 1.0, "radius_m": 5},
+		"bad icon":   {"name": "X", "latitude": 1.0, "longitude": 1.0, "icon": "rocket"},
 	} {
 		if st, _ := e.call(http.MethodPost, "/places", a.token, body); st != http.StatusBadRequest {
 			t.Errorf("%s: %d, want 400", name, st)
@@ -50,8 +51,17 @@ func TestFlowPlacesCRUDAndEvents(t *testing.T) {
 	if len(list["places"].([]any)) != 1 {
 		t.Fatalf("partner list: %v", list)
 	}
-	if st, _ := e.call(http.MethodPut, "/places/"+id, b.token, map[string]any{"name": "Our home", "latitude": -6.2, "longitude": 106.8, "radius_m": 300}); st != http.StatusOK {
+	if st, _ := e.call(http.MethodPut, "/places/"+id, b.token, map[string]any{"name": "Our home", "latitude": -6.2, "longitude": 106.8, "radius_m": 300, "icon": "home"}); st != http.StatusOK {
 		t.Fatalf("update: %d", st)
+	}
+	_, list = e.call(http.MethodGet, "/places", b.token, nil)
+	pl := list["places"].([]any)[0].(map[string]any)
+	if pl["icon"] != "home" || pl["created_by_me"] != false {
+		t.Fatalf("icon/creator as partner: %v", pl)
+	}
+	_, list = e.call(http.MethodGet, "/places", a.token, nil)
+	if list["places"].([]any)[0].(map[string]any)["created_by_me"] != true {
+		t.Fatalf("creator should see created_by_me: %v", list)
 	}
 	if st, _ := e.call(http.MethodGet, "/places", solo.token, nil); st != http.StatusConflict {
 		t.Fatalf("outsider list: %d, want 409", st)

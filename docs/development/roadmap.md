@@ -63,6 +63,25 @@ Phases are ordered by **module dependency**, not by business priority. The relea
 
 **Dependency:** Phase 2 (the widget shows the moving/stationary status) · **Definition of Done:** the trail for a past day can be viewed; points older than the retention setting disappear; a GPX file can be exported; the widget on a real phone shows distance, status, and battery and does not refresh when nothing changed.
 
+## Release 1.2 — Places on the map, self card, updates, accounts (planned, not started)
+
+**Source:** owner revisions of 2026-12-10/11. **Mockup:** [redesign-mockup-v3-2.html](../../html-playground/redesign-mockup-v3-2.html) (section "New in this round"). **Status:** mockup done, waiting for owner approval; no code yet. Behavior changes need the PRD, spec, and revision-log updates first (AGENTS.md rule 6).
+
+Suggested order (each slice ends with automatic checks and an owner check):
+
+- [ ] A. Places on the map (PRD 03): marker for every place; area circles are hidden by default with a map toggle to show them (a selected place always shows its circle); tapping a place in the list opens the map focused on it; Edit button on each place; creator shown as "Added by you/<partner>" on the place card with a small user icon, no profile photo circle (needs `created_by` in the places API if missing); radius chips 50, 75, 100, 150, 200, 300 m plus typed 50–2000 m (typed value done in code, not committed); optional place icon stored in the backend (nullable `icon` key, server-validated list), icon-only picker with about 6 common icons and "Show all", no name auto-fill, unknown key falls back to the generic pin, the map pin uses the chosen icon too, confirmed (see revision-log "Place icon stored in the backend").
+- [ ] B. Self point (PRD 02): profile circle for your own point; tapping it shows your own details card; the partner card stays the default.
+- [ ] C. Auto update and Check for updates (new, Decision #57 allows small free libraries): public `GET /app/version`, release script, in-app check on open (no polling), dismissible dialog, download over HTTPS with checksum, system installer, `REQUEST_INSTALL_PACKAGES`; same signing key required. Touches the server: ask before changing ports or configuration (rule 10).
+- [ ] D. Accounts by Google or email (PRD 01 rework): email + password + 6-digit email code at sign-up (skipped for Google), sign-in, SMTP and Google Client ID supplied by the owner through server environment only (never in the repository). Do last, after SMTP and Google are ready.
+
+**Open decisions (owner):** fate of existing recovery-key accounts; whether the recovery key stays; forgot password; sign-in for old accounts. Ask using the AGENTS.md question format before slice D.
+
+**Also pending (older):** address shows "-" sometimes (timeout, retry, fallback, log); place labels (deferred); feature discovery; Places input options (long-press, pick a point, search address); commit radius change and docs; work-log; version bump to 1.2.0 and APK.
+
+### Release 1.2 execution plan
+
+Moved to its own file with its own checklist: **[docs/plans/release-1.2.md](../plans/release-1.2.md)** (steps 0–12, working rules, per-step checklists). Keep status there only.
+
 ## Last Phase — Release or Handoff
 
 Status: not confirmed. The owner has not said whether a release or handoff step exists beyond the three releases above; there are no outside parties, so no sign-off step is planned. Not applicable unless the owner states otherwise.

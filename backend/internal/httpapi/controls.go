@@ -11,11 +11,18 @@ import (
 )
 
 type placeJSON struct {
-	ID        string  `json:"id,omitempty"`
-	Name      string  `json:"name"`
-	Latitude  float64 `json:"latitude"`
-	Longitude float64 `json:"longitude"`
-	RadiusM   int     `json:"radius_m"`
+	ID          string  `json:"id,omitempty"`
+	Name        string  `json:"name"`
+	Latitude    float64 `json:"latitude"`
+	Longitude   float64 `json:"longitude"`
+	RadiusM     int     `json:"radius_m"`
+	Icon        string  `json:"icon,omitempty"`
+	CreatedByMe bool    `json:"created_by_me"`
+}
+
+func toPlaceJSON(p location.Place, uid string) placeJSON {
+	return placeJSON{ID: p.ID, Name: p.Name, Latitude: p.Latitude, Longitude: p.Longitude,
+		RadiusM: p.RadiusM, Icon: p.Icon, CreatedByMe: p.CreatedBy == uid}
 }
 
 type controlsJSON struct {
@@ -64,7 +71,7 @@ func (h *locationHandlers) listPlaces(w http.ResponseWriter, r *http.Request) {
 	}
 	out := make([]placeJSON, 0, len(places))
 	for _, p := range places {
-		out = append(out, placeJSON{p.ID, p.Name, p.Latitude, p.Longitude, p.RadiusM})
+		out = append(out, toPlaceJSON(p, h.uid(r)))
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"places": out})
 }
@@ -74,7 +81,7 @@ func (h *locationHandlers) savePlace(w http.ResponseWriter, r *http.Request) {
 	if !decode(w, r, &req) {
 		return
 	}
-	in := location.PlaceInput{Name: req.Name, Latitude: req.Latitude, Longitude: req.Longitude, RadiusM: req.RadiusM}
+	in := location.PlaceInput{Name: req.Name, Latitude: req.Latitude, Longitude: req.Longitude, RadiusM: req.RadiusM, Icon: req.Icon}
 	var p location.Place
 	var err error
 	status := http.StatusOK
@@ -88,7 +95,7 @@ func (h *locationHandlers) savePlace(w http.ResponseWriter, r *http.Request) {
 		fail(w, err)
 		return
 	}
-	writeJSON(w, status, placeJSON{p.ID, p.Name, p.Latitude, p.Longitude, p.RadiusM})
+	writeJSON(w, status, toPlaceJSON(p, h.uid(r)))
 }
 
 func (h *locationHandlers) deletePlace(w http.ResponseWriter, r *http.Request) {

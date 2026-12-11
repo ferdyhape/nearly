@@ -35,6 +35,126 @@ This file is a chronological INDEX pointing to those changes, not a substitute f
 
 -----
 
+## 2026-12-11 — Place icon stored in the backend, icon-only picker (owner-decided, in progress)
+
+**Type:** decision · scope change
+**Context:** The Home/Work/Cafe/Other chips in the place dialog were only a shortcut (places store no type), so the list and map showed one generic pin while the mockup showed per-type icons.
+**Statement/revision:** "kita simpan iconnya di backend, di frontend kita sajikan input icon yang sifatnya opsional ... defaultnya menampilkan beberapa tapi ada button show all ... tetap opsional ... home, work, cafe dan other itu tidak perlu tulisannya, jadi full icon ... input yang lainnya tetap". "oke, catat itu ke revisi, jangan progress dulu".
+**Decision:** (1) Places get an optional `icon` field in the backend: a short key such as `home` or `cafe`, empty means the generic pin; the server validates it against an allowed list. (2) The place dialog shows an icon-only row (no text) with about 6 common icons by default (home, work, cafe, food, shopping, generic pin) and a "Show all" control for the full set (about 30–40); choosing is optional. (3) Choosing an icon no longer fills in the name. (4) The app maps the key to an icon; an unknown key falls back to the generic pin. (5) Existing places stay valid (empty icon). (6) Other dialog inputs are unchanged. (7) Confirmed by the owner: the map pin also uses the chosen icon, as do the list and the place card.
+**Documents updated:** [roadmap.md](roadmap.md) slice A, mockup `html-playground/redesign-mockup-v3-2.html` (icon-only picker: 6 common icons by default, "Show all" for 10 more, 40 px icon chips, tap the selected icon again to clear, no name auto-fill, chosen icon used on list, place card and map pin; the final set will grow to about 30–40 icons), this log. PRD 03 US1 and spec Decision #58 were updated when slice A started.
+
+**Progress (slice A, part 1):** backend migration `00008_place_icon.sql` (nullable `icon`), a fixed list of 16 keys validated server-side (unknown key → 400), `icon` and `created_by_me` in the places API, flow test added; Android model, picker in the place dialog (6 defaults + "Show all", tap again to clear), places list with the chosen icon and icon-only area/creator meta. The creator is shown as "You" / "Partner" (the API returns `created_by_me`, not a name). Still to do in slice A: manual check on the emulators.
+
+**Progress (slice A, part 2):** places load on the map once when it returns to the front (no new timer). Pins use the chosen icon (generic pin when none); radius circles are hidden by default with a round toggle in the top bar; tapping a pin shows a place card (icon, name, area, creator, Edit, close); tapping a place in the list opens the map focused on it, and Edit/delete now live on the map card. Compile and unit tests pass; not yet tried on an emulator.
+-----
+
+## 2026-12-11 — Own-position card: remember folded/open state (owner-decided, planned for slice B)
+
+**Type:** decision · behavior detail
+**Context:** The map's info sheet is open by default. The owner asked how it should behave across visits.
+**Statement/revision:** "tambahkan di kartu diri, meskipun defaultnya card info di menu map itu terbuka, tapi jika state terakhirnya tertutup maka ya tetap tertutup, begitu sebaliknya, pun baru aplikasi dibuka baru ikut ke default lagi".
+**Decision:** The map info card is open by default. Folding or opening it is remembered while the app stays open (leaving the map tab and coming back keeps the last state). A fresh app start goes back to the default (open). Applies to the info card in slice B (own card with profile photo/initials on my dot).
+**Documents updated:** this log. PRD 02 and the mockup to be updated when slice B starts.
+**Code impact:** none yet. Later: hoist the `folded` state in `PartnerMapScreen.kt` out of the composable so it survives tab switches (process-level, not saved to disk).
+
+-----
+
+## 2026-12-11 — Bug: repeated "partner arrived" notifications (found in old build, planned)
+
+**Type:** bug (no PRD behavior change)
+**Context:** On an old build the partner stayed home (status "Diam · 3 j" was correct), yet the owner kept getting "Pasanganmu tiba di rumah".
+**Cause (read from code, not yet reproduced):** `GeofenceManager.register()` removes and re-adds all geofences every ~15 min (`LocationWorker` → `syncFromServer()`) and on each places load. `GeofencingRequest` has no `setInitialTrigger`, so the default `INITIAL_TRIGGER_ENTER` fires ENTER at once when the phone is already inside. `GeofenceReceiver` posts it to `/places/events`, and the backend sends "arrive" with no duplicate check.
+**Planned fix:** (1) `setInitialTrigger(0)`; (2) re-register only when the place list actually changed; (3) backend ignores `arrive` when the last event of that user and place is already `arrive` (and the same for `leave`). Add a backend test for (3).
+**Documents updated:** this log. PRD 03 states "arrive" means entering a place; no wording change needed.
+**Code impact:** none yet. Later: `GeofenceManager.kt`, `PlacesViewModel.kt`, `location/controls.go` and storage (last-event state), flow test.
+
+-----
+
+## 2026-12-11 — Intensive notification testing after the revisions (owner-directed, planned)
+
+**Type:** test plan
+**Context:** The owner asked for intensive notification testing, done after all release 1.2 revisions are finished.
+**Statement/revision:** "nanti juga test secara intens ya notifikasinya, catat itu di revisi, test after-nya revisi".
+**Decision:** After the revisions (including the repeated-arrival fix above), run an intensive manual test of all four alerts on two devices: arrive, leave, low battery, live request. Cover at least: partner staying inside a place for hours with no repeat "arrive", real enter/leave, app closed or killed, phone idle (Doze), offline then back online (inbox delivered once, not twice), notifications turned off in settings, alert switches per type. Record results in the work-log.
+**Documents updated:** this log.
+**Code impact:** none (test task).
+
+-----
+
+## 2026-12-11 — User Settings menu and later owner panel (owner-directed, planned)
+
+**Type:** scope change (new behavior; PRD and spec to be updated before coding)
+**Context:** Many values are hardcoded. Owner: "yang memungkinkan di pengaturan user maka masukkan ke pengaturan user" and "nanti kita buat panel khusus untuk diriku untuk mengatur yang hardcode2 itu... NANTINYA juga akan dibuat dinamis".
+**Decision (part 1, release 1.2):** Add a Settings menu. Existing Profile and Connection screens stay; Settings holds the new items:
+- Alerts: on/off per type (arrive, leave, low battery, live request); low-battery threshold (now fixed at 15%). Stored on the server per account, because the backend decides whether to send the alert.
+- Default radius for a new place (now 150 m; limits 50–2000 m stay).
+- Pause choices (now 1 h / 3 h / until 06:00) and GPX backup reminder (now every 30 days, can be turned off). On the phone only.
+- Theme: light / dark / follow system (now forced light). On the phone only.
+- Location-history retention (already exists, moved or linked here).
+- About: app version and update check (slice C).
+**Backend impact:** a per-user settings record (alert switches, low-battery threshold) with validated limits; the mailbox skips alerts the receiver switched off. Phone-only values stay in local preferences.
+**Decision (part 2, after everything else is done):** An owner-only panel for the hardcoded values that are NOT user settings (nothing listed in part 1 goes here): work interval (15 min), map poll (45 s), live interval/duration (15 s / 5 min), geofence responsiveness (5 min), last-fix age and GPS timeout, "stationary" dwell time (10 min), "stale" age (30 min), movement window (12 h), future-time skew (5 min), max retention (180 days), max places (50), name lengths (30/40), radius limits (50–2000 m), upload batch (100), photo size (256 px / 200 KB), link-code TTL (10 min), network timeouts (geocode 4 s, FCM 10 s). Values live in the database table `app_config` with NO min/max limits (owner decision: "buat agar tanpa batas saja"); the owner is trusted. Each row carries description fields so the panel can explain every value. Fields of `app_config`: `key` (PK), `value`, `value_type` (int/float/text/bool), `unit`, `default_value` (for "reset"), `label`, `description`, `example`, `warning`, `group`, `applies_to` (backend/android/both), `updated_at`; texts are seeded by the migration. Optional later: `app_config_history`. Android receives `android`/`both` values with the existing 15-minute sync (no new polling). The panel should still warn, not block, when a value touches spec Decisions #6, #23, #30. Access, routes and ports need the owner's answer first (shared VPS, AGENTS.md rule 10); open question: separate web page or hidden screen.
+**Documents updated:** this log. PRD, spec Decision History and checklist to be updated when each part starts.
+**Code impact:** none yet.
+
+-----
+
+## 2026-12-11 — Live request: countdown end and no movement while live (owner-reported, planned)
+
+**Type:** bug + behavior question
+**Context:** Owner, requesting my partner's live position: (1) at 0:00 the button does not switch back until tapped again (as "stop"); (2) during live the partner's dot does not move until a manual refresh; the owner expects a light app normally, but smooth movement in live mode.
+**Findings (from code, not yet reproduced):**
+1. The button shows "stop" while `liveClock != null`. `liveUntil` in `MapControlsViewModel.trackLive` is cleared only by a coroutine `delay(...)`, not derived from the wall clock. `delay` uses the monotonic clock, so it stalls when the screen is off or the phone dozes, while the countdown text already shows 0:00 from wall time. How the partner's phone ends the session (`LiveService`: 15 s interval, 5 min cap or server `liveUntil`) is not checked on a real device.
+2. The map polls only every 45 s (`MAP_POLL_INTERVAL_MS`, Decision #49) and the partner dot is placed, not animated. The partner phone sends a point every 15 s in live, but the requester does not fetch it faster.
+**Planned fix:** (1) derive "live is running" from `Instant.now() < liveUntil`; when the countdown reaches 0 (and on resume) the state flips by itself, so the button returns without a tap. (2) Owner-approved: during a live session the partner phone sends a point every 5 s (own value, e.g. `LIVE_SEND_INTERVAL_MS`) and the requester's phone polls every 5 s (a separate value, `LIVE_POLL_INTERVAL_MS`), both only for the session (max 5 min) and only while the map is visible; the dot moves with an animation between points. Both values are candidates for the future owner panel. Owner wish: truly real-time; option to evaluate later is a server push stream (SSE/WebSocket) instead of polling, which needs an owner decision on server/ports (rule 10) and battery impact.
+**Owner decision (2026-12-11):** polling in live is allowed ("poin 2 ya, boleh"), at 5 s for both sides. Spec Decisions #6/#30/#49 and PRD 05 to be updated when this is built (live interval was 15 s).
+**Revised owner decision (2026-12-11, later):** both transports are built. (a) Polling, the default: partner phone sends every 2 s (`LIVE_SEND_INTERVAL_MS`), requester polls every 1 s (`LIVE_POLL_INTERVAL_MS`), separate values. (b) SSE push stream from the server to the requester during live, built but off by default; polling remains as fallback. Switching the default to SSE happens from the future owner panel (stored in `app_config`), after benchmarking on the real server. The SSE endpoint needs an nginx location block (`proxy_buffering off`, long `proxy_read_timeout`, keep-alive ping about every 25 s for Cloudflare) on the shared VPS: per rule 10 it is not applied without the owner's go-ahead; the exact block is handed over for the owner to apply. VPS has about 957 MB RAM, so test memory and battery for both modes. Animation: continuous per-frame glide between points (no stop between points), mockup updated.
+**Live rules added (2026-12-11):** 2 s send / 1 s poll is the starting default. The partner phone sends only when there is a new GPS point (no repeats; a keep-alive every few seconds when stationary). The requester polls "since the last point" and never stacks requests (skip if the previous one is still running). If a point arrives late the dot waits, it does not jump. Before the values are final, measure battery on real phones; if too costly, raise send to 3 s.
+**Documents updated:** this log.
+**Code impact:** none yet. Later: `MapControlsViewModel.kt`, `MapSharingUi.kt`, `PartnerMapScreen.kt`, `PartnerMapView.kt`, `LiveService.kt` (INTERVAL_MS 15 s → 5 s), backend live/location rate limit check.
+
+-----
+
+**Type:** scope change
+**Context:** The owner sent a batch of revisions and asked to record them in the plan before any coding; the mockup was updated first.
+**Statement/revision:** "oke, catat dulu revisi ini ke dokumen plan kita, jangan progress dulu".
+**Decision:** Release 1.2 holds: (1) places shown on the map with area circles; (2) tapping a place opens the map focused on it; (3) Edit button per place and creator shown on the place card; (4) tapping your own point shows your details card, partner card stays default; (5) your own point is a profile circle; (6) auto update plus a Check for updates button; (7) sign up or sign in with Google, or email + password + email OTP. Open: old recovery-key accounts, recovery key fate, forgot password. No PRD behavior is changed yet; PRDs 01, 02, 03 and the spec get their updates when the owner approves the mockup, before each slice.
+**Documents updated:** [roadmap.md](roadmap.md) (Release 1.2), [checklist.md](checklist.md) tracker, mockup `html-playground/redesign-mockup-v3-2.html`, this log.
+**Code impact:** none yet.
+
+-----
+
+## 2026-12-11 — Place area circles hidden by default; creator with small user icon (owner-directed)
+
+**Type:** decision
+**Context:** Reviewing the Release 1.2 mockup.
+**Statement/revision:** "lingkaran radius dari place di peta bisa di hide, defaultnya di hide saja" and "di places added by itu tidak perlu lingkaran profilnya".
+**Decision:** On the map, place area circles are hidden by default and a toggle button shows them; a selected place always shows its circle. The "Added by" line on place cards is a small user icon plus text (no profile photo circle).
+**Documents updated:** [roadmap.md](roadmap.md) slice A, mockup `html-playground/redesign-mockup-v3-2.html`, this log.
+**Code impact:** none yet.
+
+-----
+
+## 2026-12-11 — Third-party SDK rule relaxed (owner-decided)
+
+**Type:** decision
+**Context:** Planning in-app auto update; the owner wanted the "no third-party SDKs" limit looser.
+**Statement/revision:** "revisi batasan mengenai 'tanpa SDK pihak ketiga' ini menjadi lebih longgar, jika itu kecil dan masih gratis maka itu tidak masalah".
+**Decision:** Small, free libraries are allowed; ads, analytics and tracking stay forbidden. Each new dependency gets a revision-log note.
+**Documents updated:** spec Decision #57 (refines #7), AGENTS.md hard constraint #1, architecture overview, this log.
+**Code impact:** none yet.
+
+-----
+
+## 2026-12-11 — Smaller place areas and typed radius (owner-directed)
+
+**Type:** decision
+**Context:** The owner found 100 m (the smallest chip) too wide for a single house.
+**Statement/revision:** "bisakah ditambah chip 50-75 dan juga dinamis input number tapi ada keterangannya mengapa tidak dianjurkan input manual".
+**Decision:** The area chips are 50, 75, 100, 150, 200 and 300 m (default stays 150 m, Decision #26). A number field accepts 50 to 2000 m (the backend's existing limits) with a note that below 100 m GPS drift can cause false arrive or leave alerts. The save button stays off while the value is outside the limits.
+**Documents updated:** [PRD 03](../prd/03-named-places-and-alerts.md) (US1), this log.
+**Code impact:** `ui/places/PlaceSheet.kt`, string resources (en, in). No backend change.
+
 ## 2026-12-11 — Partner pin, live sheet drag, light theme, server log (owner-directed)
 
 **Type:** decision

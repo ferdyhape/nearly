@@ -67,7 +67,7 @@ One repository, `android/` and `backend/` (decided in Phase 0). The backend foll
 ## 5. Non-Functional Requirements
 
 - Power-saving by default; precise tracking only in live sessions (spec Decision #6).
-- No third-party SDKs besides FCM (spec Decision #7).
+- No ads, analytics or tracking SDKs. Other third-party libraries only if small and free, noted in the revision log (spec Decisions #7, #57).
 - Data in transit uses HTTPS; no end-to-end encryption for now (decided 2026-12-08).
 - Data is kept for a limited time (spec Decisions #4 and #9).
 - Offline: points are kept on the phone and sent when online (decided 2026-12-08).

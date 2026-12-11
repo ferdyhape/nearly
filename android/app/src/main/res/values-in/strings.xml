@@ -83,6 +83,9 @@
     <string name="map_card_accuracy">Akurat sekitar %1$d m</string>
     <string name="map_refresh">Segarkan</string>
     <string name="map_connection">Koneksi</string>
+    <string name="map_areas_show">Tampilkan area tempat</string>
+    <string name="map_areas_hide">Sembunyikan area tempat</string>
+    <string name="map_place_edit">Ubah</string>
     <string name="map_back">Kembali ke peta</string>
     <string name="profile_setup_title">Kami panggil kamu siapa?</string>
     <string name="profile_setup_body">Pasanganmu melihat nama dan foto ini di peta.</string>
@@ -181,6 +184,7 @@
     <string name="places_edit_title">Ubah tempat</string>
     <string name="places_name">Nama</string>
     <string name="places_area">Area di sekitarnya</string>
+    <string name="places_area_hint">Atau ketik sendiri (%1$d–%2$d m). Kurang dianjurkan di bawah 100 m: GPS bisa meleset 20–50 m, apalagi di dalam gedung, sehingga notifikasi tiba dan pergi bisa muncul keliru.</string>
     <string name="places_radius">%1$d m</string>
     <string name="places_save">Simpan</string>
     <string name="places_delete">Hapus</string>
@@ -208,11 +212,12 @@
     <string name="places_item_area">Area di sekitarnya: %1$d m</string>
     <string name="places_empty_title">Belum ada tempat</string>
     <string name="places_empty_body">Tambahkan tempatmu sekarang, seperti Rumah atau Kantor, dan kalian berdua dapat kabar saat salah satu tiba atau pergi.</string>
-    <string name="places_type_label">Tempat seperti apa?</string>
-    <string name="places_type_home">Rumah</string>
-    <string name="places_type_work">Kantor</string>
-    <string name="places_type_cafe">Kafe</string>
-    <string name="places_type_other">Lainnya</string>
+    <string name="places_type_label">Ikon (opsional)</string>
+    <string name="places_icons_more">Tampilkan semua</string>
+    <string name="places_icons_less">Tampilkan lebih sedikit</string>
+    <string name="places_creator_you">Kamu</string>
+    <string name="places_creator_partner">Pasangan</string>
+    <string name="places_added_by">Ditambahkan oleh %1$s</string>
     <string name="toast_backup_saved">Cadangan GPX dibuat</string>
     <string name="toast_history_deleted">Riwayat dihapus</string>
     <string name="location_not_allowed">Tidak diizinkan</string>

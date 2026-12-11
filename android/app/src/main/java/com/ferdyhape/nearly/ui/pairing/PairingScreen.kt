@@ -123,6 +123,7 @@ private fun PairingBody(
 ) {
     val isPaired = uiState is PairingUiState.Paired
     var page by rememberSaveable { mutableStateOf(PairedPage.Map) }
+    var showPlace by remember { mutableStateOf<com.ferdyhape.nearly.data.controls.Place?>(null) }
     LaunchedEffect(isPaired) { if (!isPaired) page = PairedPage.Map }
 
     // Location access is required after linking (mockup order), before the map.
@@ -148,12 +149,20 @@ private fun PairingBody(
             LinkedCelebration(Modifier.padding(innerPadding))
         } else if (inApp && page == PairedPage.Places) {
             BackHandler { page = PairedPage.Map }
-            PlacesPage(Modifier.padding(innerPadding).consumeWindowInsets(innerPadding))
+            PlacesPage(
+                onShowOnMap = {
+                    showPlace = it
+                    page = PairedPage.Map
+                },
+                modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding),
+            )
         } else if (inApp && page == PairedPage.Map) {
             Box(Modifier.fillMaxSize().padding(innerPadding)) {
                 PartnerMapScreen(
                     onOpenConnection = { page = PairedPage.Connection },
                     onOpenProfile = { page = PairedPage.Profile },
+                    showPlace = showPlace,
+                    onPlaceShown = { showPlace = null },
                 )
             }
         } else if (needsLocation || uiState.isOnboarding()) {

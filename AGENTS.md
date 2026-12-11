@@ -13,7 +13,7 @@ This text is a snapshot and is not auto-updated. The real status is the tracker 
 
 1. [docs/INDEX.md](docs/INDEX.md) — map of all documentation.
 2. [docs/development/checklist.md](docs/development/checklist.md) part 2 — status tracker.
-3. [docs/development/roadmap.md](docs/development/roadmap.md) — the phase to work on and its dependencies.
+3. [docs/development/roadmap.md](docs/development/roadmap.md) — the phase to work on and its dependencies. Every concrete plan lives in its own file under [docs/plans/](docs/plans/) with its own checklist; never merge a plan into the roadmap.
 4. The related module PRD in [docs/prd/](docs/prd/) — ALL of it.
 5. Relevant parts of [docs/architecture/](docs/architecture/).
 6. [docs/development/codebase-map.md](docs/development/codebase-map.md) — if the task touches code.
@@ -37,7 +37,7 @@ This text is a snapshot and is not auto-updated. The real status is the tracker 
 
 Confirmed by the owner on 2026-12-09:
 
-1. Never add ads, analytics, or tracking SDKs. The only outside services allowed are FCM, the map library with its OpenStreetMap-based tile provider, and the address lookup service called from the backend (spec Decisions #7, #41, #42).
+1. Never add ads, analytics, or tracking SDKs. Other third-party SDKs or libraries are allowed only if small and free, with a revision-log note (name, size, why). Existing outside services: FCM, the map library with its OpenStreetMap-based tile provider, and the address lookup service called from the backend (spec Decisions #7, #41, #42, #57).
 2. Never run precise location tracking outside a live-mode session (spec Decision #6).
 3. Never add constant polling or unnecessary background work on the main screen, the widget, or background sync; they update only when data changes (spec Decisions #6, #30). Light polling on other screens is allowed only while that screen is visible and cheap, and the agent MUST ask the owner before adding it (spec Decision #49).
 4. Never keep or show a record of live requests; there is no audit log (spec Decisions #14, #20).

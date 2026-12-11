@@ -147,6 +147,14 @@ type PlaceInput struct {
 	Latitude  float64
 	Longitude float64
 	RadiusM   int
+	Icon      string
+}
+
+// placeIcons is the fixed list of icon keys a place may use (spec Decision #58).
+var placeIcons = map[string]bool{
+	"home": true, "work": true, "cafe": true, "food": true, "shop": true, "pin": true,
+	"heart": true, "star": true, "school": true, "hospital": true, "gym": true,
+	"park": true, "car": true, "train": true, "flight": true, "music": true,
 }
 
 // Place is a saved place of the pair.
@@ -168,7 +176,10 @@ func normalizePlace(in PlaceInput) (storage.Place, error) {
 	if r < minRadiusM || r > maxRadiusM {
 		return storage.Place{}, fmt.Errorf("%w: radius must be %d to %d m", ErrInvalidPlace, minRadiusM, maxRadiusM)
 	}
-	return storage.Place{Name: name, Latitude: in.Latitude, Longitude: in.Longitude, RadiusM: r}, nil
+	if in.Icon != "" && !placeIcons[in.Icon] {
+		return storage.Place{}, fmt.Errorf("%w: unknown icon", ErrInvalidPlace)
+	}
+	return storage.Place{Name: name, Latitude: in.Latitude, Longitude: in.Longitude, RadiusM: r, Icon: in.Icon}, nil
 }
 
 func (s *Service) pairOf(ctx context.Context, userID string) (storage.Partner, error) {
@@ -204,6 +215,7 @@ func (s *Service) AddPlace(ctx context.Context, userID string, in PlaceInput) (P
 		return Place{}, ErrTooManyPlace
 	}
 	pl.ID = uuid.NewString()
+	pl.CreatedBy = userID
 	return pl, s.controls.InsertPlace(ctx, p.PairID, userID, pl)
 }
 
@@ -223,7 +235,7 @@ func (s *Service) UpdatePlace(ctx context.Context, userID, id string, in PlaceIn
 	} else if err != nil {
 		return Place{}, err
 	}
-	return pl, nil
+	return s.controls.PlaceByID(ctx, p.PairID, id)
 }
 
 // DeletePlace removes a saved place.

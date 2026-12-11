@@ -83,6 +83,9 @@
     <string name="map_card_accuracy">Accurate to about %1$d m</string>
     <string name="map_refresh">Refresh</string>
     <string name="map_connection">Connection</string>
+    <string name="map_areas_show">Show place areas</string>
+    <string name="map_areas_hide">Hide place areas</string>
+    <string name="map_place_edit">Edit</string>
     <string name="map_back">Back to map</string>
     <string name="profile_setup_title">What should we call you?</string>
     <string name="profile_setup_body">Your partner sees this name and photo on the map.</string>
@@ -185,6 +188,7 @@
     <string name="places_edit_title">Edit place</string>
     <string name="places_name">Name</string>
     <string name="places_area">Area around it</string>
+    <string name="places_area_hint">Or type your own (%1$d–%2$d m). Not recommended below 100 m: GPS can drift 20–50 m, especially indoors, so arrive and leave alerts may fire by mistake.</string>
     <string name="places_radius">%1$d m</string>
     <string name="places_save">Save</string>
     <string name="places_delete">Delete</string>
@@ -212,11 +216,12 @@
     <string name="places_item_area">Area around it: %1$d m</string>
     <string name="places_empty_title">No places yet</string>
     <string name="places_empty_body">Add where you are now, like Home or Work, and you both get a note when the other arrives or leaves.</string>
-    <string name="places_type_label">What kind of place?</string>
-    <string name="places_type_home">Home</string>
-    <string name="places_type_work">Work</string>
-    <string name="places_type_cafe">Café</string>
-    <string name="places_type_other">Other</string>
+    <string name="places_type_label">Icon (optional)</string>
+    <string name="places_icons_more">Show all</string>
+    <string name="places_icons_less">Show fewer</string>
+    <string name="places_creator_you">You</string>
+    <string name="places_creator_partner">Partner</string>
+    <string name="places_added_by">Added by %1$s</string>
     <string name="toast_backup_saved">Backup saved as GPX</string>
     <string name="toast_history_deleted">History deleted</string>
     <string name="location_not_allowed">Not allowed</string>

@@ -21,6 +21,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.WifiOff
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.RadioButtonChecked
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -36,7 +38,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.ferdyhape.nearly.R
@@ -49,13 +55,13 @@ import com.ferdyhape.nearly.ui.theme.Dimens
 /** The shared places page (PRD 03 US1): a short list of places, one primary action. */
 @Composable
 fun PlacesPage(
+    onShowOnMap: (Place) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PlacesViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
     val busy by viewModel.busy.collectAsState()
     val error by viewModel.error.collectAsState()
-    var editing by remember { mutableStateOf<Place?>(null) }
     var adding by rememberSaveable { mutableStateOf(false) }
     val startAdding = {
         viewModel.dismissError()
@@ -66,7 +72,7 @@ fun PlacesPage(
         state = state,
         modifier = modifier,
         onRetry = viewModel::load,
-        onEdit = { editing = it },
+        onEdit = onShowOnMap,
         onAdd = startAdding,
     )
     if (adding) {
@@ -74,21 +80,30 @@ fun PlacesPage(
             place = null,
             busy = busy,
             error = error,
-            onSave = { name, radius -> viewModel.addHere(name, radius) { adding = false } },
+            onSave = { name, radius, icon -> viewModel.addHere(name, radius, icon) { adding = false } },
             onDelete = {},
             onDismiss = { adding = false },
         )
     }
-    editing?.let { place ->
-        PlaceSheet(
-            place = place,
-            busy = busy,
-            error = error,
-            onSave = { name, radius -> viewModel.update(place, name, radius) { editing = null } },
-            onDelete = { viewModel.delete(place) { editing = null } },
-            onDismiss = { editing = null },
-        )
-    }
+}
+
+/** The edit sheet for one place; shared by the map card (the list opens the map first). */
+@Composable
+fun PlaceEditSheet(
+    place: Place,
+    onClose: () -> Unit,
+    viewModel: PlacesViewModel = hiltViewModel(),
+) {
+    val busy by viewModel.busy.collectAsState()
+    val error by viewModel.error.collectAsState()
+    PlaceSheet(
+        place = place,
+        busy = busy,
+        error = error,
+        onSave = { name, radius, icon -> viewModel.update(place, name, radius, icon) { onClose() } },
+        onDelete = { viewModel.delete(place) { onClose() } },
+        onDismiss = onClose,
+    )
 }
 
 /** The scrolling list with the Add button floating above it once there is something to scroll. */
@@ -253,7 +268,7 @@ private fun PlaceRow(
                         .background(scheme.primaryContainer, RoundedCornerShape(Dimens.RadiusSmall)),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Default.Place, contentDescription = null, tint = scheme.onPrimaryContainer)
+                Icon(PlaceIcons.vector(place.icon), contentDescription = null, tint = scheme.onPrimaryContainer)
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -262,12 +277,41 @@ private fun PlaceRow(
                     maxLines = 1,
                     modifier = Modifier.basicMarquee(),
                 )
-                Text(
-                    stringResource(R.string.places_item_area, place.radiusM),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = scheme.onSurfaceVariant,
-                )
+                PlaceMeta(place)
             }
         }
+    }
+}
+
+/** Area and creator as small icons instead of words (spec Decision #58). */
+@Composable
+internal fun PlaceMeta(place: Place) {
+    val scheme = MaterialTheme.colorScheme
+    val creator = stringResource(if (place.createdByMe) R.string.places_creator_you else R.string.places_creator_partner)
+    val areaText = stringResource(R.string.places_item_area, place.radiusM)
+    val addedBy = stringResource(R.string.places_added_by, creator)
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(Dimens.GapField),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        MetaItem(Icons.Outlined.RadioButtonChecked, "${place.radiusM} m", areaText, scheme.onSurfaceVariant)
+        MetaItem(Icons.Outlined.Person, creator, addedBy, scheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun MetaItem(
+    icon: ImageVector,
+    text: String,
+    description: String,
+    tint: Color,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimens.GapHeader / 2),
+        modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = description },
+    ) {
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(Dimens.Icon16))
+        Text(text, style = MaterialTheme.typography.bodySmall, color = tint, maxLines = 1)
     }
 }

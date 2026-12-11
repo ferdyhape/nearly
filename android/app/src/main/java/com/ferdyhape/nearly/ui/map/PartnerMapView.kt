@@ -22,6 +22,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.ferdyhape.nearly.BuildConfig
+import com.ferdyhape.nearly.data.controls.Place
 import com.ferdyhape.nearly.data.location.Fix
 import com.ferdyhape.nearly.data.location.PartnerSpot
 import com.ferdyhape.nearly.ui.theme.Dimens
@@ -90,7 +91,9 @@ fun PartnerMapView(
     live: Boolean,
     dim: Boolean,
     focus: MapFocus?,
+    places: PlaceLayerState,
     onPick: (FocusTarget?) -> Unit,
+    onPickPlace: (Place) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -99,7 +102,10 @@ fun PartnerMapView(
     var styleReady by remember { mutableStateOf(false) }
     var framed by remember { mutableStateOf(false) }
     val pick by rememberUpdatedState(onPick)
+    val placePicked by rememberUpdatedState(onPickPlace)
     val latest by rememberUpdatedState(state)
+    val latestPlaces by rememberUpdatedState(places.places)
+    val pins = rememberPinBitmaps()
     val dp = context.resources.displayMetrics.density
 
     MapLifecycle(mapView)
@@ -117,13 +123,14 @@ fun PartnerMapView(
                 (ATTRIBUTION_ABOVE_PANEL_DP * density).toInt(),
             )
             m.setStyle(Style.Builder().fromUri(styleUrl())) { style ->
-                addLayers(style)
+                addLayers(style, pins)
                 styleReady = true
             }
             m.addOnMapClickListener { latLng ->
                 val hit = pickAt(m, latLng, density, latest)
-                pick(hit)
-                hit != null
+                val place = if (hit == null) pickPlace(m, latLng, density, latestPlaces) else null
+                if (place != null) placePicked(place) else pick(hit)
+                hit != null || place != null
             }
         }
         onDispose {}
@@ -138,6 +145,10 @@ fun PartnerMapView(
                 mapView.doOnLayout { m.moveCamera(cameraFor(state, FocusTarget.Both, dp)) }
             }
         }
+    }
+    LaunchedEffect(map, styleReady, places) {
+        val style = if (styleReady) map?.style else null
+        if (style != null) showPlaces(style, places.places, places.areas)
     }
     LaunchedEffect(map, styleReady, state.partnerName, state.partnerPhoto) {
         val style = if (styleReady) map?.style else null
@@ -156,7 +167,12 @@ fun PartnerMapView(
     }
     LaunchedEffect(focus) {
         val m = map
-        if (m != null && focus != null) m.animateCamera(cameraFor(state, focus.target, dp))
+        if (m != null && focus != null) {
+            val at = focus.at
+            m.animateCamera(
+                if (at != null) CameraUpdateFactory.newLatLngZoom(at, placeZoom()) else cameraFor(state, focus.target, dp),
+            )
+        }
     }
     AndroidView(factory = { mapView }, modifier = modifier)
 }
@@ -199,7 +215,10 @@ private fun MapLifecycle(mapView: MapView) {
     }
 }
 
-private fun addLayers(style: Style) {
+private fun addLayers(
+    style: Style,
+    pins: Map<String, android.graphics.Bitmap>,
+) {
     style.addSource(GeoJsonSource(PARTNER_SOURCE))
     style.addSource(GeoJsonSource(OWN_SOURCE))
     style.addSource(GeoJsonSource(LINE_SOURCE))
@@ -228,6 +247,7 @@ private fun addLayers(style: Style) {
             PropertyFactory.circleOpacity(ACCURACY_ALPHA),
         ),
     )
+    addPlaceLayers(style, pins)
     style.addLayer(
         CircleLayer(PULSE_LAYER, PARTNER_SOURCE).withProperties(
             PropertyFactory.circleColor(PARTNER_COLOR),
@@ -356,10 +376,17 @@ private fun cameraFor(
 }
 
 /** Which point the camera or the detail card is about. */
-enum class FocusTarget { Me, Partner, Both }
+enum class FocusTarget { Me, Partner, Both, Place }
 
-/** A focus request; the counter makes tapping the same button twice move the camera again. */
+/** The saved places drawn on the map; [areas] shows their radius circles. */
+data class PlaceLayerState(
+    val places: List<Place>,
+    val areas: Boolean,
+)
+
+/** A focus request; the counter makes tapping the same button twice move the camera again. [at] centres on a place. */
 data class MapFocus(
     val target: FocusTarget,
     val nonce: Int,
+    val at: LatLng? = null,
 )

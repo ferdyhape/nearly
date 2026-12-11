@@ -13,6 +13,8 @@ data class Place(
     val latitude: Double,
     val longitude: Double,
     val radiusM: Int,
+    val icon: String? = null,
+    val createdByMe: Boolean = false,
 )
 
 /** Places calls. Network trouble becomes null or false, never a crash. */
@@ -28,7 +30,7 @@ class PlacesRepository
                     .places()
                     .body()
                     ?.places
-                    ?.map { Place(it.id, it.name, it.latitude, it.longitude, it.radiusM) }
+                    ?.map { Place(it.id, it.name, it.latitude, it.longitude, it.radiusM, it.icon, it.createdByMe) }
             } catch (_: IOException) {
                 null
             }
@@ -39,8 +41,9 @@ class PlacesRepository
             latitude: Double,
             longitude: Double,
             radiusM: Int,
+            icon: String?,
         ): Boolean {
-            val dto = PlaceDto(name = name, latitude = latitude, longitude = longitude, radiusM = radiusM)
+            val dto = PlaceDto(name = name, latitude = latitude, longitude = longitude, radiusM = radiusM, icon = icon)
             return try {
                 (if (id == null) api.addPlace(dto) else api.updatePlace(id, dto)).isSuccessful
             } catch (_: IOException) {
