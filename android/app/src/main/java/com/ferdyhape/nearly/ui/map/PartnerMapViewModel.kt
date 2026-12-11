@@ -1,7 +1,10 @@
 package com.ferdyhape.nearly.ui.map
 
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.ferdyhape.nearly.data.ProfileRepository
 import com.ferdyhape.nearly.data.location.Fix
 import com.ferdyhape.nearly.data.location.LocationSource
 import com.ferdyhape.nearly.data.location.PartnerLocationRepository
@@ -9,10 +12,12 @@ import com.ferdyhape.nearly.data.location.PartnerLookup
 import com.ferdyhape.nearly.data.location.PartnerSpot
 import com.ferdyhape.nearly.data.widget.WidgetUpdater
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 sealed interface PartnerMapState {
@@ -29,6 +34,10 @@ sealed interface PartnerMapState {
         val own: Fix?,
         /** True while my partner has paused sharing (spec Decision #33). */
         val partnerPaused: Boolean = false,
+        /** Empty until the partner's name has loaded; the screen then falls back to a generic label. */
+        val partnerName: String = "",
+        /** The partner's photo, or null: the map pin and the sheet then show their initial. */
+        val partnerPhoto: Bitmap? = null,
     ) : PartnerMapState
 }
 
@@ -40,11 +49,32 @@ class PartnerMapViewModel
         private val repository: PartnerLocationRepository,
         private val source: LocationSource,
         private val widget: WidgetUpdater,
+        private val profile: ProfileRepository,
     ) : ViewModel() {
         private val _state = MutableStateFlow<PartnerMapState>(PartnerMapState.Loading)
         val state: StateFlow<PartnerMapState> = _state.asStateFlow()
 
         private var ownCache: Fix? = null
+        private var partnerName: String = ""
+        private var partnerPhoto: Bitmap? = null
+        private var partnerPhotoVersion: Long = -1
+
+        /** Re-reads the partner's name and photo on every refresh; the photo only downloads when its version changed. */
+        private suspend fun refreshPartnerProfile() {
+            val partner = profile.partner() ?: return
+            partnerName = partner.name
+            if (partner.photoVersion == partnerPhotoVersion) return
+            val bitmap =
+                if (partner.photoVersion == 0L) {
+                    null
+                } else {
+                    profile.partnerPhoto()?.let { jpeg ->
+                        withContext(Dispatchers.Default) { BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size) }
+                    } ?: return
+                }
+            partnerPhoto = bitmap
+            partnerPhotoVersion = partner.photoVersion
+        }
 
         /** The system cache ages out after 20 min: fall back to the last point used, then to one reading. */
         private suspend fun ownFix(): Fix? {
@@ -53,21 +83,45 @@ class PartnerMapViewModel
             return fix
         }
 
+        private val _refreshing = MutableStateFlow(false)
+        val refreshing: StateFlow<Boolean> = _refreshing.asStateFlow()
+
+        private val _refreshFailed = MutableStateFlow(false)
+
+        /** True when the last reload failed but an older point is still on screen. */
+        val refreshFailed: StateFlow<Boolean> = _refreshFailed.asStateFlow()
+
         fun refresh() {
             viewModelScope.launch {
+                _refreshing.value = true
                 // A failed reload keeps the point already shown; only a first load can end in Failed.
                 val previous = _state.value
                 val lookup = repository.latest()
+                _refreshFailed.value = lookup == PartnerLookup.Failed && previous is PartnerMapState.Shown
+                refreshPartnerProfile()
+                val name = partnerName
+                val photo = partnerPhoto
                 _state.value =
                     when (lookup) {
-                        is PartnerLookup.Found -> PartnerMapState.Shown(lookup.spot, ownFix())
-                        PartnerLookup.Paused -> PartnerMapState.Shown(null, ownFix(), partnerPaused = true)
+                        is PartnerLookup.Found ->
+                            PartnerMapState.Shown(lookup.spot, ownFix(), partnerName = name, partnerPhoto = photo)
+                        PartnerLookup.Paused ->
+                            PartnerMapState.Shown(
+                                null,
+                                ownFix(),
+                                partnerPaused = true,
+                                partnerName = name,
+                                partnerPhoto = photo,
+                            )
                         PartnerLookup.None ->
-                            ownFix()?.let { PartnerMapState.Shown(null, it) } ?: PartnerMapState.Empty
+                            ownFix()?.let {
+                                PartnerMapState.Shown(null, it, partnerName = name, partnerPhoto = photo)
+                            } ?: PartnerMapState.Empty
                         PartnerLookup.Failed ->
                             previous.takeIf { it is PartnerMapState.Shown } ?: PartnerMapState.Failed
                     }
                 widget.update(lookup, ownCache)
+                _refreshing.value = false
             }
         }
     }

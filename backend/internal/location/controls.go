@@ -4,11 +4,13 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log"
 	"math"
 	"strings"
 	"time"
 	"unicode/utf8"
 
+	"github.com/ferdyhape/nearly/backend/internal/push"
 	"github.com/ferdyhape/nearly/backend/internal/storage"
 	"github.com/google/uuid"
 )
@@ -37,6 +39,7 @@ var (
 	ErrPartnerPause = errors.New("location: partner has paused sharing")
 	ErrBadPause     = errors.New("location: invalid pause")
 	ErrBadRetention = errors.New("location: invalid retention")
+	ErrBadPushToken = errors.New("location: invalid push token")
 )
 
 // PartnerView is what a user sees of their partner. When Paused is true no
@@ -134,7 +137,7 @@ func (s *Service) alertLowBattery(ctx context.Context, userID string, prev stora
 		return
 	}
 	if partner, err := s.controls.PartnerOf(ctx, userID); err == nil {
-		_ = s.controls.AddInbox(ctx, partner.UserID, "battery_low", fmt.Sprint(*newest.BatteryPct))
+		_ = s.queue(ctx, partner.UserID, "battery_low", fmt.Sprint(*newest.BatteryPct))
 	}
 }
 
@@ -258,7 +261,7 @@ func (s *Service) PlaceEvent(ctx context.Context, userID, placeID, event string)
 			return nil
 		}
 	}
-	return s.controls.AddInbox(ctx, p.UserID, event, pl.Name)
+	return s.queue(ctx, p.UserID, event, pl.Name)
 }
 
 // InboxItem is one waiting message.
@@ -267,6 +270,45 @@ type InboxItem = storage.InboxItem
 // Inbox returns the messages waiting for userID.
 func (s *Service) Inbox(ctx context.Context, userID string) ([]InboxItem, error) {
 	return s.controls.Inbox(ctx, userID)
+}
+
+// queue puts a message in the inbox of userID and then wakes their phone.
+// A failed or missing wake-up never fails the caller: the phone still gets
+// the message the next time it pulls.
+func (s *Service) queue(ctx context.Context, userID, kind, body string) error {
+	if err := s.controls.AddInbox(ctx, userID, kind, body); err != nil {
+		return err
+	}
+	if s.waker == nil {
+		return nil
+	}
+	token, err := s.controls.PushToken(ctx, userID)
+	if err != nil {
+		return nil
+	}
+	go func() {
+		wctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+		defer cancel()
+		if err := s.waker.Wake(wctx, token); errors.Is(err, push.ErrTokenInvalid) {
+			_ = s.controls.DeletePushToken(wctx, userID, token)
+		} else if err != nil {
+			log.Printf("push wake: %v", err)
+		}
+	}()
+	return nil
+}
+
+// SetPushToken stores the FCM token of the caller's phone.
+func (s *Service) SetPushToken(ctx context.Context, userID, token string) error {
+	if token == "" || len(token) > 512 {
+		return ErrBadPushToken
+	}
+	return s.controls.SetPushToken(ctx, userID, token)
+}
+
+// ClearPushToken forgets the caller's FCM token.
+func (s *Service) ClearPushToken(ctx context.Context, userID string) error {
+	return s.controls.DeletePushToken(ctx, userID, "")
 }
 
 // AckInbox deletes delivered messages.
@@ -356,11 +398,21 @@ func (s *Service) RequestLive(ctx context.Context, userID string) (time.Time, bo
 		return time.Time{}, false, err
 	}
 	if started {
-		_ = s.controls.AddInbox(ctx, p.UserID, "live", "")
+		_ = s.queue(ctx, p.UserID, "live", "")
 		return until, true, nil
 	}
 	cur, err := s.controls.LiveUntil(ctx, p.UserID)
 	return cur, false, err
+}
+
+// StopLive lets the requester end a running live session on the partner's
+// phone early. It leaves no message or record and is safe when none runs.
+func (s *Service) StopLive(ctx context.Context, userID string) error {
+	p, err := s.pairOf(ctx, userID)
+	if err != nil {
+		return err
+	}
+	return s.controls.StopLive(ctx, p.UserID)
 }
 
 // History returns the points of userID or their partner over the last

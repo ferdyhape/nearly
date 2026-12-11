@@ -5,9 +5,11 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.ferdyhape.nearly.R
 import com.ferdyhape.nearly.data.PhotoEncoder
 import com.ferdyhape.nearly.data.ProfileException
 import com.ferdyhape.nearly.data.ProfileRepository
+import com.ferdyhape.nearly.ui.components.Toaster
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -37,6 +39,7 @@ class ProfileViewModel
     constructor(
         private val repository: ProfileRepository,
         private val encoder: PhotoEncoder,
+        private val toaster: Toaster,
     ) : ViewModel() {
         private val _state = MutableStateFlow(ProfileUiState())
         val state: StateFlow<ProfileUiState> = _state.asStateFlow()
@@ -66,6 +69,7 @@ class ProfileViewModel
                 runCatching { repository.saveName(name.trim()) }
                     .onSuccess {
                         _state.update { it.copy(saving = false, savedName = name.trim()) }
+                        toaster.show(R.string.toast_saved)
                         onDone()
                     }.onFailure { e -> _state.update { it.copy(saving = false, error = errorOf(e)) } }
             }
@@ -83,6 +87,7 @@ class ProfileViewModel
                     decode(jpeg)
                 }.onSuccess { bitmap ->
                     _state.update { it.copy(photoBusy = false, photo = bitmap) }
+                    toaster.show(R.string.toast_photo_updated)
                 }.onFailure { e -> _state.update { it.copy(photoBusy = false, error = errorOf(e)) } }
             }
         }
@@ -92,8 +97,10 @@ class ProfileViewModel
             _state.update { it.copy(photoBusy = true, error = null) }
             viewModelScope.launch {
                 runCatching { repository.removePhoto() }
-                    .onSuccess { _state.update { it.copy(photoBusy = false, photo = null) } }
-                    .onFailure { e -> _state.update { it.copy(photoBusy = false, error = errorOf(e)) } }
+                    .onSuccess {
+                        _state.update { it.copy(photoBusy = false, photo = null) }
+                        toaster.show(R.string.toast_photo_removed)
+                    }.onFailure { e -> _state.update { it.copy(photoBusy = false, error = errorOf(e)) } }
             }
         }
 

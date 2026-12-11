@@ -40,6 +40,14 @@ data class TrailPoint(
     val time: Instant,
 )
 
+/** A stay at a saved place, shown in the History timeline (PRD 06). */
+data class PlaceVisit(
+    val place: String,
+    val from: Instant,
+    val to: Instant,
+    val ongoing: Boolean,
+)
+
 /** Places, pause, live and history calls. Network trouble becomes null or false, never a crash. */
 @Singleton
 class ControlsRepository
@@ -75,10 +83,26 @@ class ControlsRepository
             }
         }
 
+        /** Stays at saved places over the last [hours] hours; null on failure or while paused. */
+        suspend fun timeline(
+            mine: Boolean,
+            hours: Int,
+        ): List<PlaceVisit>? {
+            val response = call { api.timeline(if (mine) "me" else "partner", hours) } ?: return null
+            return response.body()?.visits?.mapNotNull { v ->
+                val from = v.from?.toInstant()
+                val to = v.to?.toInstant()
+                if (from == null || to == null) null else PlaceVisit(v.place, from, to, v.ongoing)
+            }
+        }
+
         suspend fun setRetention(days: Int): MyControls? =
             call { api.setRetention(RetentionRequest(days)) }?.takeIf { it.isSuccessful }?.body()?.toControls()
 
         suspend fun deleteMyData(): Boolean = call { api.deleteMyData() }?.isSuccessful == true
+
+        /** Ends the running live session early (the server clears the tracked phone's window). */
+        suspend fun stopLive(): Boolean = call { api.stopLive() }?.isSuccessful == true
 
         private suspend fun <T> call(block: suspend () -> retrofit2.Response<T>): retrofit2.Response<T>? =
             try {
@@ -92,10 +116,10 @@ class ControlsRepository
             return MyControls(paused, until?.toInstant(), live, retentionDays)
         }
 
-        private fun String.toInstant(): Instant? = runCatching { Instant.parse(this) }.getOrNull()
-
         private companion object {
             const val CONFLICT = 409
             const val LOCKED = 423
         }
     }
+
+private fun String.toInstant(): Instant? = runCatching { Instant.parse(this) }.getOrNull()

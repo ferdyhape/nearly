@@ -2,6 +2,7 @@ package com.ferdyhape.nearly.data.alerts
 
 import com.ferdyhape.nearly.data.live.LiveTracker
 import com.ferdyhape.nearly.data.network.ControlsApi
+import com.ferdyhape.nearly.data.push.PushRegistrar
 import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -17,8 +18,10 @@ class InboxRepository
         private val api: ControlsApi,
         private val notifier: AlertNotifier,
         private val live: LiveTracker,
+        private val push: PushRegistrar,
     ) {
         suspend fun pull() {
+            push.registerIfNeeded()
             try {
                 val items =
                     api

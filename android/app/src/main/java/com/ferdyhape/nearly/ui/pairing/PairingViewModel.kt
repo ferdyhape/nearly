@@ -2,11 +2,13 @@ package com.ferdyhape.nearly.ui.pairing
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.ferdyhape.nearly.R
 import com.ferdyhape.nearly.data.PairingException
 import com.ferdyhape.nearly.data.PairingRepository
 import com.ferdyhape.nearly.data.ProfileRepository
 import com.ferdyhape.nearly.data.location.LocationRepository
 import com.ferdyhape.nearly.data.location.LocationScheduler
+import com.ferdyhape.nearly.ui.components.Toaster
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,6 +24,9 @@ sealed interface PairingUiState {
     data object LoadFailed : PairingUiState
 
     data object NoAccount : PairingUiState
+
+    /** The server no longer recognizes this device (mockup "unauth"). */
+    data object Unrecognized : PairingUiState
 
     data class ShowRecoveryKey(
         val recoveryKey: String,
@@ -59,6 +64,7 @@ class PairingViewModel
         private val profileRepository: ProfileRepository,
         private val locationScheduler: LocationScheduler,
         private val locationRepository: LocationRepository,
+        private val toaster: Toaster,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow<PairingUiState>(PairingUiState.Loading)
         val uiState: StateFlow<PairingUiState> = _uiState.asStateFlow()
@@ -106,7 +112,14 @@ class PairingViewModel
                         else -> PairingUiState.NotPaired()
                     }
                 }.onSuccess { _uiState.value = it }
-                    .onFailure { _uiState.value = PairingUiState.LoadFailed }
+                    .onFailure {
+                        _uiState.value =
+                            if (it === PairingException.Unauthorized) {
+                                PairingUiState.Unrecognized
+                            } else {
+                                PairingUiState.LoadFailed
+                            }
+                    }
             }
         }
 
@@ -159,6 +172,7 @@ class PairingViewModel
         fun recoverDevice(recoveryKey: String) =
             act(PairingField.RecoveryKey) {
                 repository.recoverDevice(recoveryKey)
+                toaster.show(R.string.toast_account_restored)
                 refresh()
             }
 

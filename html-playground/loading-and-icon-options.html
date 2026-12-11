@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nearly · Loading screen &amp; icon options</title>
+<style>
+:root{
+  --plum-40:#7A3F84; --plum-30:#5A2A5E; --plum-10:#3F1F45; --orchid-80:#E3A6DE; --blush-90:#F3E7F4;
+  --petal:#FBF7FB; --petal-variant:#F1E8F2; --plum-ink:#34253A; --plum-ink-variant:#6F6074; --plum-outline-variant:#E6D9E8;
+  --aubergine:#1D121E; --aubergine-surface:#261828; --aubergine-variant:#3A2A3C; --aubergine-outline:#9A839C;
+  --lilac:#F3E6F1; --lilac-variant:#CDB8CB; --moss-80:#7FD1A8;
+  --map-land:#EFE7EF; --map-water:#D8E4F0; --map-park:#E1EBDD;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --font-mono:ui-monospace,Consolas,monospace;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --photo:url(assets/loading-photo.png);
+  --dur:3200ms; /* total time of the demo progress */
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:#17101A;color:#F3E6F1;padding:32px 16px 96px;line-height:1.5}
+h1{font-size:24px;font-weight:700;letter-spacing:-.01em}
+h2{font-size:18px;font-weight:700;margin:56px 0 4px}
+.sub{color:var(--lilac-variant);font-size:14px;max-width:720px}
+.wrap{max-width:1180px;margin:0 auto}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:20px 0 0;position:sticky;top:0;background:#17101Af0;padding:12px 0;z-index:10;backdrop-filter:blur(6px)}
+.btn{font:inherit;font-size:14px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--aubergine-outline);background:transparent;color:#F3E6F1;cursor:pointer}
+.btn.on{background:var(--orchid-80);color:var(--plum-10);border-color:var(--orchid-80);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:28px 20px;margin-top:20px}
+.opt{display:flex;flex-direction:column;gap:10px}
+.opt h3{font-size:14px;font-weight:600}
+.opt p{font-size:13px;color:var(--lilac-variant)}
+.tag{font-family:var(--font-mono);color:var(--orchid-80);margin-right:6px}
+
+/* ---------- phone ---------- */
+.phone{width:250px;aspect-ratio:9/19.5;border-radius:34px;border:6px solid #0E0A10;background:#000;overflow:hidden;position:relative;box-shadow:0 0 0 1px #3A2A3C}
+.scr{position:absolute;inset:0;overflow:hidden;display:flex;flex-direction:column;align-items:center}
+.photo{background:var(--photo) center 22%/cover no-repeat}
+.word{font-weight:800;letter-spacing:-.02em}
+.by{font-size:10px;letter-spacing:.08em}
+.pct{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+
+/* progress primitives: every one is driven by the same --p (0..1) */
+.run .fill{animation:grow var(--dur) var(--ease) infinite}
+@keyframes grow{0%{transform:scaleX(0)}85%,100%{transform:scaleX(1)}}
+@property --n{syntax:'<integer>';initial-value:0;inherits:false}
+.run .count{animation:count var(--dur) var(--ease) infinite;counter-reset:n var(--n)}
+.count::after{content:counter(n) "%"}
+@keyframes count{0%{--n:0}85%,100%{--n:100}}
+
+/* ---------- Loading A: arch ---------- */
+.A{background:var(--plum-30);justify-content:flex-end;padding:0 0 28px}
+.A .arch{position:absolute;top:34px;left:22px;right:22px;height:56%;border-radius:140px 140px 26px 26px;border:2px solid var(--orchid-80);padding:7px}
+.A .arch i{display:block;height:100%;border-radius:132px 132px 20px 20px}
+.A .word{font-size:26px;color:#fff}
+.A .by{color:var(--orchid-80);margin:2px 0 18px}
+.A .track{width:56%;height:4px;border-radius:2px;background:#ffffff26;overflow:hidden}
+.A .fill{height:100%;background:var(--orchid-80);transform-origin:left;border-radius:2px}
+
+/* ---------- Loading B: tilted card, petal ---------- */
+.B{background:var(--petal);justify-content:center;gap:0}
+.B .stack{position:relative;width:62%;aspect-ratio:3/4;margin-top:-40px}
+.B .stack::before{content:"";position:absolute;inset:0;border-radius:30px 8px 30px 8px;background:var(--orchid-80);transform:rotate(7deg) translate(10px,6px)}
+.B .stack i{position:absolute;inset:0;border-radius:8px 30px 8px 30px;transform:rotate(-4deg);box-shadow:0 12px 24px #5A2A5E33;border:3px solid #fff}
+.B .word{margin-top:34px;font-size:26px;color:var(--plum-ink)}
+.B .by{color:var(--plum-ink-variant)}
+.B .dots{display:flex;gap:7px;margin-top:20px}
+.B .dots b{width:8px;height:8px;border-radius:50%;background:var(--plum-40);animation:dot 1.2s infinite ease-in-out}
+.B .dots b:nth-child(2){animation-delay:.15s}.B .dots b:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,80%,100%{opacity:.25;transform:scale(.8)}40%{opacity:1;transform:scale(1.15)}}
+.B .pct{font-size:12px;color:var(--plum-ink-variant);margin-top:10px}
+
+/* ---------- Loading C: two shapes + ring ---------- */
+.C{background:var(--aubergine);justify-content:center}
+.C .duo{position:relative;width:78%;height:230px}
+.C .big{position:absolute;left:0;top:0;width:68%;height:100%;border-radius:100px 100px 100px 24px}
+.C .small{position:absolute;right:0;bottom:-14px;width:40%;aspect-ratio:1;border-radius:50%;border:4px solid var(--aubergine);background-size:230%;background-position:46% 30%}
+.C .ring{position:absolute;right:-8px;top:-8px;width:52px;height:52px}
+.C .ring circle{fill:none;stroke-width:4;stroke-linecap:round}
+.C .ring .t{stroke:var(--aubergine-variant)}
+.C .ring .f{stroke:var(--orchid-80);stroke-dasharray:132;stroke-dashoffset:132;transform:rotate(-90deg);transform-origin:center;animation:ring var(--dur) var(--ease) infinite}
+@keyframes ring{0%{stroke-dashoffset:132}85%,100%{stroke-dashoffset:0}}
+.C .word{font-size:26px;margin-top:40px;color:#fff}
+.C .by{color:var(--aubergine-outline)}
+.C .pct{position:absolute;right:22px;top:36px;font-size:11px;color:var(--orchid-80)}
+
+/* ---------- Loading D: capsule + heartbeat ---------- */
+.D{background:linear-gradient(180deg,var(--blush-90),var(--lilac));justify-content:center}
+.D .cap{width:46%;height:250px;border-radius:999px;border:5px solid #fff;box-shadow:0 14px 28px #5A2A5E33;position:relative}
+.D .cap i{position:absolute;inset:0;border-radius:999px}
+.D .word{font-size:26px;color:var(--plum-30);margin-top:26px}
+.D .by{color:var(--plum-ink-variant)}
+.D svg.beat{width:70%;height:34px;margin-top:14px;overflow:visible}
+.D .beat path{fill:none;stroke:var(--plum-40);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:220;stroke-dashoffset:220;animation:beat 1.8s linear infinite}
+@keyframes beat{to{stroke-dashoffset:-220}}
+
+/* ---------- Loading E: map pin + ripple ---------- */
+.E{background:var(--map-land);justify-content:center}
+.E::before{content:"";position:absolute;inset:0;background:
+  radial-gradient(circle at 20% 80%,var(--map-park) 0 14%,transparent 15%),
+  radial-gradient(circle at 90% 20%,var(--map-water) 0 24%,transparent 25%),
+  linear-gradient(115deg,transparent 46%,#fff 46% 49%,transparent 49%),
+  linear-gradient(20deg,transparent 60%,#fff 60% 62%,transparent 62%)}
+.E .pinbox{position:relative;width:60%;aspect-ratio:1;margin-top:-30px}
+.E .ripple{position:absolute;inset:-10%;border-radius:50%;border:2px solid var(--plum-40);opacity:0;animation:rip 2.4s infinite var(--ease)}
+.E .ripple:nth-child(2){animation-delay:.8s}.E .ripple:nth-child(3){animation-delay:1.6s}
+@keyframes rip{0%{transform:scale(.7);opacity:.7}100%{transform:scale(1.6);opacity:0}}
+.E .pin{position:absolute;inset:0;border-radius:50% 50% 50% 8%;transform:rotate(-45deg);border:4px solid var(--plum-40);overflow:hidden;background:var(--plum-40)}
+.E .pin i{position:absolute;inset:0;transform:rotate(45deg) scale(1.5);background-position:center 22%}
+.E .word{position:relative;margin-top:62px;font-size:26px;color:var(--plum-30)}
+.E .by{position:relative;color:var(--plum-ink-variant)}
+.E .track{position:relative;width:56%;height:4px;border-radius:2px;background:#5A2A5E22;overflow:hidden;margin-top:16px}
+.E .fill{height:100%;background:var(--plum-40);transform-origin:left}
+
+/* ---------- Loading F: bleed top + curve ---------- */
+.F{background:var(--plum-10);justify-content:flex-end}
+.F .top{position:absolute;top:0;left:0;right:0;height:62%;border-radius:0 0 120px 28px}
+.F .badge{position:absolute;top:calc(62% - 22px);left:24px;background:var(--orchid-80);color:var(--plum-10);font-size:11px;font-weight:700;padding:6px 12px;border-radius:999px}
+.F .body{width:100%;padding:0 24px 30px}
+.F .word{font-size:28px;color:#fff;display:block}
+.F .by{color:var(--orchid-80);display:block;margin-bottom:14px}
+.F .row{display:flex;align-items:center;gap:10px}
+.F .track{flex:1;height:6px;border-radius:3px;background:#ffffff22;overflow:hidden}
+.F .fill{height:100%;background:var(--orchid-80);transform-origin:left;border-radius:3px}
+.F .pct{font-size:11px;color:var(--orchid-80);width:34px;text-align:right}
+
+/* ---------- Loading G: polaroid ---------- */
+.G{background:var(--blush-90);justify-content:center}
+.G .pol{width:66%;background:#fff;padding:9px 9px 34px;border-radius:6px;transform:rotate(-5deg);box-shadow:0 14px 26px #5A2A5E33;position:relative}
+.G .pol::before{content:"";position:absolute;top:-10px;left:38%;width:34px;height:16px;background:#E3A6DEcc;transform:rotate(4deg)}
+.G .pol i{display:block;aspect-ratio:1;border-radius:3px}
+.G .pol em{position:absolute;bottom:9px;left:0;right:0;text-align:center;font-style:normal;font-size:11px;color:var(--plum-ink-variant);font-family:var(--font-mono)}
+.G .word{font-size:26px;color:var(--plum-30);margin-top:34px}
+.G .by{color:var(--plum-ink-variant)}
+.G .track{width:56%;height:4px;border-radius:2px;background:#5A2A5E22;overflow:hidden;margin-top:16px}
+.G .fill{height:100%;background:var(--plum-40);transform-origin:left}
+
+/* ---------- Loading H: blob + spinning arc ---------- */
+.H{background:radial-gradient(circle at 50% 38%,var(--orchid-80),var(--plum-40) 70%);justify-content:center}
+.H .blobbox{position:relative;width:62%;aspect-ratio:1}
+.H .blob{position:absolute;inset:10%;border-radius:62% 38% 54% 46%/48% 58% 42% 52%;animation:morph 6s ease-in-out infinite;border:3px solid #fff}
+@keyframes morph{50%{border-radius:42% 58% 40% 60%/58% 44% 56% 42%}}
+.H .arc{position:absolute;inset:0;width:100%;height:100%;animation:spin 1.6s linear infinite}
+.H .arc circle{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-dasharray:60 240}
+@keyframes spin{to{transform:rotate(360deg)}}
+.H .word{font-size:26px;color:#fff;margin-top:34px}
+.H .by{color:#ffffffcc}
+
+/* ---------- Loading I: three strips ---------- */
+.I{background:var(--petal);justify-content:center}
+.I .strips{display:flex;gap:7px;align-items:flex-end;height:250px;width:78%}
+.I .strips i{flex:1;border-radius:60px 60px 10px 10px;background-size:330% auto;background-repeat:no-repeat;transform-origin:bottom;animation:rise var(--dur) var(--ease) infinite}
+.I .strips i:nth-child(1){height:70%;background-position:0 22%}
+.I .strips i:nth-child(2){height:100%;background-position:50% 22%;animation-delay:.15s}
+.I .strips i:nth-child(3){height:82%;background-position:100% 22%;animation-delay:.3s}
+@keyframes rise{0%{transform:scaleY(.08)}40%,100%{transform:scaleY(1)}}
+.I .word{font-size:26px;color:var(--plum-ink);margin-top:30px}
+.I .by{color:var(--plum-ink-variant)}
+.I .pct{font-size:12px;color:var(--plum-40);margin-top:12px}
+
+/* ---------- Loading J: aura + orbit ---------- */
+.J{background:var(--aubergine);justify-content:center}
+.J .aura{position:relative;width:64%;aspect-ratio:1}
+.J .aura::before{content:"";position:absolute;inset:-22%;border-radius:50%;background:radial-gradient(circle,#E3A6DE55,transparent 66%);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.12);opacity:.7}}
+.J .disc{position:absolute;inset:0;border-radius:50%;border:3px solid var(--aubergine-variant)}
+.J .orbit{position:absolute;inset:-6px;animation:spin 2.4s linear infinite}
+.J .orbit b{position:absolute;top:0;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--orchid-80);box-shadow:0 0 12px var(--orchid-80)}
+.J .big{font-size:40px;font-weight:200;color:#fff;margin-top:30px}
+.J .word{font-size:14px;color:var(--lilac-variant);font-weight:600;margin-top:2px}
+.J .by{color:var(--aubergine-outline);margin-top:2px}
+
+/* ---------- Loading K: diamond ---------- */
+.K{background:var(--plum-30);justify-content:center}
+.K .dia{width:72%;aspect-ratio:1;clip-path:polygon(50% 0,100% 38%,86% 100%,14% 100%,0 38%);position:relative}
+.K .dia i{position:absolute;inset:0}
+.K .frame{position:absolute;width:72%;aspect-ratio:1;clip-path:polygon(50% 0,100% 38%,86% 100%,14% 100%,0 38%);background:var(--orchid-80);transform:scale(1.05)}
+.K .stage{position:relative;width:72%;aspect-ratio:1;margin-top:-30px}
+.K .stage .frame,.K .stage .dia{position:absolute;inset:0;width:100%}
+.K .word{font-size:26px;color:#fff;margin-top:34px}
+.K .by{color:var(--orchid-80)}
+.K .track{width:56%;height:4px;border-radius:2px;background:#ffffff26;overflow:hidden;margin-top:16px}
+.K .fill{height:100%;background:var(--orchid-80);transform-origin:left}
+
+/* ---------- Loading L: ticket ---------- */
+.L{background:var(--plum-10);justify-content:center}
+.L .tk{width:78%;background:var(--petal);border-radius:22px;overflow:hidden;position:relative}
+.L .tk .ph{height:230px;border-radius:0 0 40px 0}
+.L .tk .perf{height:0;border-top:2px dashed var(--plum-outline-variant);margin:0 16px;position:relative}
+.L .tk .perf::before,.L .tk .perf::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--plum-10)}
+.L .tk .perf::before{left:-26px}.L .tk .perf::after{right:-26px}
+.L .tk .b{padding:14px 16px 18px}
+.L .tk .word{font-size:22px;color:var(--plum-30);display:block}
+.L .tk .by{color:var(--plum-ink-variant);display:block;margin-bottom:10px}
+.L .tk .track{height:5px;border-radius:3px;background:var(--plum-outline-variant);overflow:hidden}
+.L .tk .fill{height:100%;background:var(--plum-40);transform-origin:left}
+
+/* ---------- Loading M: blur-to-sharp ---------- */
+.M{background:var(--aubergine-surface);justify-content:center}
+.M .reveal{width:76%;height:290px;border-radius:30px 30px 90px 30px;border:2px solid var(--orchid-80);overflow:hidden;position:relative}
+.M .reveal i{position:absolute;inset:-16px;animation:sharp var(--dur) var(--ease) infinite}
+@keyframes sharp{0%{filter:blur(22px) saturate(.6)}85%,100%{filter:blur(0) saturate(1)}}
+.M .word{font-size:26px;color:#fff;margin-top:26px}
+.M .by{color:var(--aubergine-outline)}
+.M .pct{font-size:12px;color:var(--orchid-80);margin-top:8px}
+
+/* ---------- Loading N: ring around circle photo ---------- */
+.N{background:linear-gradient(180deg,var(--petal),var(--lilac));justify-content:center}
+.N .rb{position:relative;width:68%;aspect-ratio:1}
+.N .rb i{position:absolute;inset:9%;border-radius:50%}
+.N .rb svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.N .rb circle{fill:none;stroke-width:5;stroke-linecap:round}
+.N .rb .t{stroke:var(--plum-outline-variant)}
+.N .rb .f{stroke:var(--plum-40);stroke-dasharray:289;stroke-dashoffset:289;animation:ringN var(--dur) var(--ease) infinite}
+@keyframes ringN{0%{stroke-dashoffset:289}85%,100%{stroke-dashoffset:0}}
+.N .word{font-size:26px;color:var(--plum-30);margin-top:30px}
+.N .by{color:var(--plum-ink-variant)}
+.N .pct{font-size:12px;color:var(--plum-40);margin-top:10px}
+
+/* ---------- ICONS ---------- */
+.upl{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.upl input{display:none}
+.thumb{width:36px;height:36px;border-radius:50%;background:var(--photo) center 22%/cover;border:2px solid var(--orchid-80)}
+.icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:28px 20px;margin-top:20px}
+.ic{display:flex;flex-direction:column;gap:12px}
+.sizes{display:flex;align-items:flex-end;gap:14px}
+.mask{overflow:hidden;position:relative;flex:none}
+.m-circle .mask{border-radius:50%}
+.m-squircle .mask{border-radius:32%}
+.m-rounded .mask{border-radius:22%}
+.mask svg{width:100%;height:100%;display:block}
+.s1{width:48px;height:48px}.s2{width:76px;height:76px}.s3{width:112px;height:112px}
+.home{display:flex;gap:18px;padding:16px;border-radius:20px;background:linear-gradient(160deg,#3b2a55,#1d3a4d);width:fit-content}
+.home figure{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;color:#ffffffcc}
+.home .ph{width:48px;height:48px;border-radius:14px;background:#ffffff22}
+.note{font-size:12px;color:var(--lilac-variant);margin-top:12px;max-width:720px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Nearly · Loading screen &amp; launcher icon</h1>
+  <p class="sub">Semua opsi memakai token mockup v3.2 (plum, orchid, petal, aubergine) dan font sistem. Foto dari <code>to-loading-screen.png</code>, selalu dalam bingkai (tidak ada yang telanjang) dan semuanya memuat "by ferdyhape.com". Pilih satu loading screen dan satu icon, atau campur (mis. "C tapi bingkai A").</p>
+
+  <div class="bar">
+    <button class="btn on" id="replay">Ulangi animasi</button>
+    <label class="btn upl"><span class="thumb"></span><span>Ganti foto</span><input type="file" id="file" accept="image/*"></label>
+    <button class="btn" id="resetPhoto">Foto asli</button>
+    <button class="btn" data-mask="circle">Icon: bulat</button>
+    <button class="btn on" data-mask="squircle">Icon: squircle</button>
+    <button class="btn" data-mask="rounded">Icon: rounded</button>
+  </div>
+
+  <h2>1 · Loading screen (saat aplikasi dibuka)</h2>
+  <p class="sub">Progress benar-benar menunjukkan kemajuan (membaca sesi, cek izin, ambil data awal) dan berhenti di 100% saat layar utama siap. Versi sebenarnya hanya tampil selama proses itu, bukan durasi tetap.</p>
+  <div class="grid">
+
+    <div class="opt"><div class="phone"><div class="scr A run">
+      <div class="arch"><i class="photo"></i></div>
+      <span class="word">Nearly</span><span class="by">by ferdyhape.com</span>
+      <div class="track"><div class="fill"></div></div>
+    </div></div>
+    <h3><span class="tag">A</span>Arch plum</h3><p>Foto dalam lengkung tinggi dengan garis orchid, sudut bawah kecil. Bar progress tipis. Paling tenang dan paling dekat dengan layar Pairing.</p></div>
+
+    <div class="opt"><div class="phone"><div class="scr B run">
+      <div class="stack"><i class="photo"></i></div>
+      <span class="word">Nearly</span><span class="by">by ferdyhape.com</span>
+      <div class="dots"><b></b><b></b><b></b></div>
+      <span class="pct count"></span>
+    </div></div>
+    <h3><span class="tag">B</span>Kartu miring, terang</h3><p>Foto di kartu miring dengan bayangan blok orchid di belakangnya. Tiga titik berdenyut plus persen. Paling hangat, paling "scrapbook".</p></div>
+
+    <div class="opt"><div class="phone"><div class="scr C run">
+      <span class="pct count"></span>
+      <div class="duo">
+        <div class="big photo"></div>
+        <div class="small photo"></div>
+        <svg class="ring" viewBox="0 0 52 52"><circle class="t" cx="26" cy="26" r="21"/><circle class="f" cx="26" cy="26" r="21"/></svg>
+      </div>
+      <span class="word">Nearly</span><span class="by">by ferdyhape.com</span>
+    </div></div>
+    <h3><span class="tag">C</span>Dua bentuk, gelap</h3><p>Foto besar tidak simetris plus potongan bulat kecil (dua orang), cincin progress di pojok. Aubergine, paling modern dan cocok dark mode.</p></div>
+
+    <div class="opt"><div class="phone"><div class="scr D run">
+      <div class="cap"><i class="photo"></i></div>
+      <span class="word">Nearly</span><span class="by">by ferdyhape.com</span>
+      <svg class="beat" viewBox="0 0 200 34"><path d="M0 18 H60 L72 4 L86 30 L98 10 L106 18 H200"/></svg>
+    </div></div>
+    <h3><span class="tag">D</span>Kapsul + detak</h3><p>Foto dalam kapsul vertikal, garis detak jantung berjalan sebagai progress (tanpa angka). Lembut dan romantis, tidak memberi persen.</p></div>
+
+    <div class="opt"><div class="phone"><div class="scr E run">
+      <div class="pinbox"><span class="ripple"></span><span class="ripple"></span><span class="ripple"></span><div class="pin"><i class="photo"></i></div></div>
+      <span class="word">Nearly</span><span class="by">by ferdyhape.com</span>
+      <div class="track"><div class="fill"></div></div>
+    </div></div>
+    <h3><span class="tag">E</span>Pin peta</h3><p>Foto di dalam pin lokasi dengan riak, latar peta samar. Paling nyambung dengan fungsi app (lokasi). Foto lebih kecil karena bentuk pin.</p></div>
+
+    <div class="opt"><div class="phone"><div class="scr F run">
+      <div class="top photo"></div>
+      <span class="badge">Menyiapkan…</span>
+      <div class="body">
+        <span class="word">Nearly</span><span class="by">by ferdyhape.com</span>
+        <div class="row"><div class="track"><div class="fill"></div></div><span class="pct count"></span></div>
+      </div>
+    </div></div>
+    <h3><span class="tag">F</span>Foto penuh, sudut melengkung</h3><p>Foto menjadi separuh layar atas dengan satu sudut besar yang melengkung. Foto paling besar dan paling terlihat. Progress dengan persen di bawah.</p></div>
+
+    <div class="opt"><div class="phone"><div class="scr G run">
+      <div class="pol"><i class="photo"></i><em>nearly ♥</em></div>
+      <span class="word">Nearly</span><span class="by">by ferdyhape.com</span>
+      <div class="track"><div class="fill"></div></div>
+    </div></div>
+    <h3><span class="tag">G</span>Polaroid</h3><p>Foto di bingkai polaroid miring dengan selotip orchid. Hangat dan personal, mirip album.</p></div>
+
+    <div class="opt"><div class="phone"><div class="scr H run">
+      <div class="blobbox"><div class="blob photo"></div><svg class="arc" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47"/></svg></div>
+      <span class="word">Nearly</span><span class="by">by ferdyhape.com</span>
+    </div></div>
+    <h3><span class="tag">H</span>Blob hidup</h3><p>Foto di bentuk organik yang berubah pelan, busur putih berputar sebagai indikator. Latar gradasi orchid ke plum. Paling ceria.</p></div>
+
+    <div class="opt"><div class="phone"><div class="scr I run">
+      <div class="strips"><i class="photo"></i><i class="photo"></i><i class="photo"></i></div>
+      <span class="word">Nearly</span><span class="by">by ferdyhape.com</span>
+      <span class="pct count"></span>
+    </div></div>
+    <h3><span class="tag">I</span>Tiga potongan</h3><p>Foto dipotong tiga kolom tinggi berbeda (tidak simetris), tumbuh satu per satu. Foto tetap utuh saat selesai.</p></div>
+
+    <div class="opt"><div class="phone"><div class="scr J run">
+      <div class="aura"><div class="disc photo"></div><div class="orbit"><b></b></div></div>
+      <span class="big pct count"></span>
+      <span class="word">Nearly</span><span class="by">by ferdyhape.com</span>
+    </div></div>
+    <h3><span class="tag">J</span>Aura + orbit</h3><p>Foto bulat dengan cahaya lembut dan titik mengorbit. Angka persen besar tipis. Gelap, sinematik.</p></div>
+
+    <div class="opt"><div class="phone"><div class="scr K run">
+      <div class="stage"><div class="frame"></div><div class="dia"><i class="photo"></i></div></div>
+      <span class="word">Nearly</span><span class="by">by ferdyhape.com</span>
+      <div class="track"><div class="fill"></div></div>
+    </div></div>
+    <h3><span class="tag">K</span>Bentuk berlian</h3><p>Foto dipotong poligon lima sisi dengan garis tepi orchid. Paling berani dan tegas, paling tidak biasa.</p></div>
+
+    <div class="opt"><div class="phone"><div class="scr L run">
+      <div class="tk"><div class="ph photo"></div><div class="perf"></div>
+        <div class="b"><span class="word">Nearly</span><span class="by">by ferdyhape.com</span><div class="track"><div class="fill"></div></div></div></div>
+    </div></div>
+    <h3><span class="tag">L</span>Tiket</h3><p>Kartu seperti tiket dengan garis sobekan. Foto di atas, teks dan progress di bawah. Rapi dan modern.</p></div>
+
+    <div class="opt"><div class="phone"><div class="scr M run">
+      <div class="reveal"><i class="photo"></i></div>
+      <span class="word">Nearly</span><span class="by">by ferdyhape.com</span>
+      <span class="pct count"></span>
+    </div></div>
+    <h3><span class="tag">M</span>Buram jadi jelas</h3><p>Progress = ketajaman foto. Mulai buram, makin jelas sampai 100%. Tanpa bar, fotonya sendiri yang jadi indikator.</p></div>
+
+    <div class="opt"><div class="phone"><div class="scr N run">
+      <div class="rb"><i class="photo"></i><svg viewBox="0 0 100 100"><circle class="t" cx="50" cy="50" r="46"/><circle class="f" cx="50" cy="50" r="46"/></svg></div>
+      <span class="word">Nearly</span><span class="by">by ferdyhape.com</span>
+      <span class="pct count"></span>
+    </div></div>
+    <h3><span class="tag">N</span>Cincin progress</h3><p>Foto bulat dikelilingi cincin yang terisi sesuai progress. Paling mirip pola avatar yang sudah dipakai di app.</p></div>
+  </div>
+
+  <h2>2 · Icon aplikasi (launcher)</h2>
+  <p class="sub">Tiap icon dibuat adaptif (latar + foreground di area aman 66%). Lihat di 48, 76, dan 112 px; ganti bentuk masker lewat tombol di atas. Tanpa foto di icon supaya tetap jelas di ukuran kecil, tapi bisa kita ganti kalau mau.</p>
+  <div class="icons" id="icons"></div>
+  <p class="note">Catatan: Android 13+ juga bisa memakai versi monokrom (themed icon). Semua opsi di atas punya bentuk satu warna yang jelas, jadi aman untuk itu.</p>
+</div>
+
+<script>
+/* Icon definitions: [name, description, background, foreground svg group] */
+const icons = [
+  ['1','Pin + hati','Pin lokasi berisi hati. Paling langsung menjelaskan: lokasi pasangan.','#5A2A5E',
+   '<path d="M50 18c-13 0-23 10-23 22 0 16 23 40 23 40s23-24 23-40c0-12-10-22-23-22z" fill="#E3A6DE"/><path d="M50 52c-6-4-10-8-10-12a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 4-4 8-10 12z" fill="#5A2A5E"/>'],
+  ['2','Dua lingkaran','Dua lingkaran saling bertumpuk: dua orang yang dekat ("nearly"). Paling minimal.','#F3E7F4',
+   '<circle cx="38" cy="50" r="19" fill="#7A3F84"/><circle cx="62" cy="50" r="19" fill="#E3A6DE" style="mix-blend-mode:multiply"/>'],
+  ['3','Monogram N','Huruf N tebal dengan titik lokasi sebagai kaki. Netral dan serius.','#3F1F45',
+   '<path d="M32 70V30h8l20 26V30h8v40h-8L40 44v26z" fill="#fff"/><circle cx="70" cy="74" r="5" fill="#E3A6DE"/>'],
+  ['4','Dua titik terhubung','Dua titik dengan garis putus-putus: jarak antara dua orang. Paling "data".','#1D121E',
+   '<circle cx="30" cy="62" r="9" fill="#E3A6DE"/><circle cx="70" cy="38" r="9" fill="#7FD1A8"/><path d="M38 56 62 44" stroke="#fff" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round"/>'],
+  ['5','Orbit','Satu titik besar dengan titik kecil mengorbit: dia selalu dekat. Lembut, mirip planet.','#7A3F84',
+   '<circle cx="50" cy="50" r="15" fill="#fff"/><ellipse cx="50" cy="50" rx="28" ry="11" fill="none" stroke="#E3A6DE" stroke-width="3" transform="rotate(-25 50 50)"/><circle cx="73" cy="40" r="5" fill="#E3A6DE"/>'],
+  ['6','Hati-pin terbalik','Hati yang ujung bawahnya jadi pin lokasi, satu bentuk saja. Paling mudah diingat.','#F3E7F4',
+   '<path d="M50 78S24 58 24 40a13 13 0 0 1 26-4 13 13 0 0 1 26 4c0 18-26 38-26 38z" fill="#7A3F84"/><circle cx="50" cy="42" r="6" fill="#F3E7F4"/>'],
+  ['7','Radar','Cincin sinyal dengan satu titik: "dia ada di sekitar". Terlihat teknis tapi tetap lembut.','#1D121E',
+   '<circle cx="50" cy="50" r="30" fill="none" stroke="#7A3F84" stroke-width="4"/><circle cx="50" cy="50" r="19" fill="none" stroke="#E3A6DE" stroke-width="4"/><circle cx="50" cy="50" r="7" fill="#fff"/>'],
+  ['8','Dua pin','Dua pin saling condong, satu plum satu orchid. Dua lokasi, satu pasangan.','#F3E7F4',
+   '<path d="M36 22c-9 0-16 7-16 16 0 12 16 28 16 28s16-16 16-28c0-9-7-16-16-16z" fill="#7A3F84"/><path d="M64 34c-9 0-16 7-16 16 0 12 16 28 16 28s16-16 16-28c0-9-7-16-16-16z" fill="#E3A6DE" fill-opacity=".92"/><circle cx="36" cy="38" r="5" fill="#F3E7F4"/><circle cx="64" cy="50" r="5" fill="#5A2A5E"/>'],
+  ['9','Gelembung hati','Gelembung chat berisi hati: kabar dan rasa dalam satu bentuk.','#7A3F84',
+   '<path d="M24 28a8 8 0 0 1 8-8h36a8 8 0 0 1 8 8v26a8 8 0 0 1-8 8H48L32 78V62h0a8 8 0 0 1-8-8z" fill="#fff"/><path d="M50 52c-7-4-11-8-11-12a6 6 0 0 1 11-3 6 6 0 0 1 11 3c0 4-4 8-11 12z" fill="#E3A6DE"/>'],
+  ['10','Panah navigasi','Panah navigasi miring di dalam lingkaran. Gaya peta klasik.','#3F1F45',
+   '<circle cx="50" cy="50" r="30" fill="#E3A6DE"/><path d="M50 28 66 70 50 61 34 70z" fill="#3F1F45"/>'],
+  ['11','Hati garis','Hati dengan garis tebal tanpa isi dan satu titik di tengah. Ringan, cocok dark dan terang.','#1D121E',
+   '<path d="M50 74S26 57 26 41a12 12 0 0 1 24-4 12 12 0 0 1 24 4c0 16-24 33-24 33z" fill="none" stroke="#E3A6DE" stroke-width="5" stroke-linejoin="round"/><circle cx="50" cy="46" r="4" fill="#fff"/>'],
+  ['12','Target','Cincin tebal dengan satu titik: fokus pada satu orang. Paling sederhana, mudah dikenali kecil.','#E3A6DE',
+   '<circle cx="50" cy="50" r="26" fill="none" stroke="#3F1F45" stroke-width="9"/><circle cx="50" cy="50" r="8" fill="#3F1F45"/>']
+];
+const host = document.getElementById('icons');
+icons.forEach(([id,name,desc,bg,fg]) => {
+  const svg = `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="${bg}"/>${fg}</svg>`;
+  host.insertAdjacentHTML('beforeend',
+   `<div class="ic m-squircle"><div class="sizes"><div class="mask s3">${svg}</div><div class="mask s2">${svg}</div><div class="mask s1">${svg}</div></div>
+    <div><h3 style="font-size:14px"><span class="tag">${id}</span>${name}</h3><p style="font-size:13px;color:var(--lilac-variant)">${desc}</p></div></div>`);
+});
+
+/* mask toggle */
+document.querySelectorAll('[data-mask]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-mask]').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.ic').forEach(el => el.className = 'ic m-' + b.dataset.mask);
+});
+
+/* temporary photo swap: lives in memory only, a refresh restores the original */
+let objectUrl;
+document.getElementById('file').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  if (objectUrl) URL.revokeObjectURL(objectUrl);
+  objectUrl = URL.createObjectURL(f);
+  document.documentElement.style.setProperty('--photo', `url("${objectUrl}")`);
+  e.target.value = '';
+};
+document.getElementById('resetPhoto').onclick = () => document.documentElement.style.removeProperty('--photo');
+
+/* restart all CSS animations */
+document.getElementById('replay').onclick = () => {
+  document.querySelectorAll('.run').forEach(el => {
+    el.classList.remove('run'); void el.offsetWidth; el.classList.add('run');
+  });
+};
+</script>
+</body>
+</html>

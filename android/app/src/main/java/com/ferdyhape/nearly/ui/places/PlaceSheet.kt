@@ -1,21 +1,14 @@
 package com.ferdyhape.nearly.ui.places
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.LocalCafe
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Work
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -26,19 +19,23 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.ImeAction
 import com.ferdyhape.nearly.R
 import com.ferdyhape.nearly.data.controls.Place
-import com.ferdyhape.nearly.ui.pairing.BusyButton
+import com.ferdyhape.nearly.ui.components.Choice
+import com.ferdyhape.nearly.ui.components.ChoiceChips
+import com.ferdyhape.nearly.ui.components.DangerTextButton
+import com.ferdyhape.nearly.ui.components.DialogButtons
+import com.ferdyhape.nearly.ui.components.DialogTitle
+import com.ferdyhape.nearly.ui.components.LabeledField
+import com.ferdyhape.nearly.ui.components.NearlyDialog
 import com.ferdyhape.nearly.ui.theme.Dimens
 
-private val RADIUS_CHOICES = listOf(50, 100, DEFAULT_RADIUS_M, 300, 500, 1000, 2000)
+private val RADIUS_CHOICES = listOf(100, DEFAULT_RADIUS_M, 200, 300)
 
-/** Name and area of one place; [place] is null when adding the spot I am standing at. */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+/** The mockup's type chips. The kind is only a shortcut that fills in the name; places store no type. */
+private enum class PlaceKind { Home, Work, Cafe, Other }
+
+/** Name and area of one place in a centred modal; [place] is null when adding the spot I am standing at. */
 @Composable
 fun PlaceSheet(
     place: Place?,
@@ -50,48 +47,45 @@ fun PlaceSheet(
 ) {
     var name by rememberSaveable { mutableStateOf(place?.name.orEmpty()) }
     var radius by rememberSaveable { mutableStateOf(place?.radiusM ?: DEFAULT_RADIUS_M) }
+    var kind by rememberSaveable { mutableStateOf(PlaceKind.Other) }
     var confirmDelete by remember { mutableStateOf(false) }
     val valid = name.trim().isNotEmpty()
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .imePadding()
-                    .navigationBarsPadding()
-                    .padding(horizontal = Dimens.ScreenPadding)
-                    .padding(bottom = Dimens.GapField),
-            verticalArrangement = Arrangement.spacedBy(Dimens.GapField),
-        ) {
-            Text(
-                stringResource(if (place == null) R.string.places_add_title else R.string.places_edit_title),
-                style = MaterialTheme.typography.titleLarge,
-            )
-            OutlinedTextField(
-                value = name,
-                onValueChange = { name = it.take(MAX_NAME) },
-                label = { Text(stringResource(R.string.places_name)) },
-                supportingText = { Text("${name.length}/$MAX_NAME") },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { if (valid && !busy) onSave(name, radius) }),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Text(
-                stringResource(R.string.places_area),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            RadiusChips(radius) { radius = it }
-            error?.let { InlineError(it) }
-            BusyButton(
-                text = stringResource(R.string.places_save),
-                onClick = { onSave(name, radius) },
-                busy = busy,
-                enabled = valid,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            if (place != null) DeleteButton { confirmDelete = true }
+    val labels = PlaceKind.entries.associateWith { stringResource(kindLabel(it)) }
+    NearlyDialog(onDismiss = onDismiss) {
+        DialogTitle(stringResource(if (place == null) R.string.places_add_title else R.string.places_edit_title))
+        SectionLabel(R.string.places_type_label)
+        ChoiceChips(
+            choices = PlaceKind.entries.map { Choice(it, labels.getValue(it), kindIcon(it)) },
+            selected = kind,
+            onPick = {
+                if (name.isBlank() || name == labels[kind]) name = labels.getValue(it)
+                kind = it
+            },
+        )
+        LabeledField(
+            label = stringResource(R.string.places_name),
+            value = name,
+            onValueChange = { name = it },
+            max = MAX_NAME,
+            onDone = { if (valid && !busy) onSave(name, radius) },
+        )
+        SectionLabel(R.string.places_area)
+        ChoiceChips(
+            choices = (RADIUS_CHOICES + radius).distinct().sorted().map { Choice(it, "$it m") },
+            selected = radius,
+            onPick = { radius = it },
+        )
+        error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
+        DialogButtons {
+            if (place != null) DangerTextButton(stringResource(R.string.places_delete), { confirmDelete = true })
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.places_cancel)) }
+            Button(onClick = { onSave(name, radius) }, enabled = valid && !busy) {
+                if (busy) {
+                    CircularProgressIndicator(Modifier.size(Dimens.SpinnerSize), strokeWidth = Dimens.SpinnerStroke)
+                } else {
+                    Text(stringResource(R.string.places_save))
+                }
+            }
         }
     }
     if (confirmDelete && place != null) {
@@ -107,34 +101,29 @@ fun PlaceSheet(
 }
 
 @Composable
-private fun InlineError(message: Int) {
+private fun SectionLabel(text: Int) {
     Text(
-        stringResource(message),
-        color = MaterialTheme.colorScheme.error,
-        style = MaterialTheme.typography.bodyMedium,
-        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        stringResource(text),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
 
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun RadiusChips(
-    radius: Int,
-    onPick: (Int) -> Unit,
-) {
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(Dimens.GapTight),
-        verticalArrangement = Arrangement.spacedBy(Dimens.GapTight),
-    ) {
-        (RADIUS_CHOICES + radius).distinct().sorted().forEach {
-            FilterChip(
-                selected = it == radius,
-                onClick = { onPick(it) },
-                label = { Text(stringResource(R.string.places_radius, it)) },
-            )
-        }
+private fun kindLabel(kind: PlaceKind): Int =
+    when (kind) {
+        PlaceKind.Home -> R.string.places_type_home
+        PlaceKind.Work -> R.string.places_type_work
+        PlaceKind.Cafe -> R.string.places_type_cafe
+        PlaceKind.Other -> R.string.places_type_other
     }
-}
+
+private fun kindIcon(kind: PlaceKind) =
+    when (kind) {
+        PlaceKind.Home -> Icons.Filled.Home
+        PlaceKind.Work -> Icons.Filled.Work
+        PlaceKind.Cafe -> Icons.Filled.LocalCafe
+        PlaceKind.Other -> Icons.Filled.Place
+    }
 
 @Composable
 private fun DeleteDialog(
@@ -142,24 +131,15 @@ private fun DeleteDialog(
     onDelete: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.places_delete_title, name)) },
-        text = { Text(stringResource(R.string.places_delete_body)) },
-        confirmButton = {
-            TextButton(onClick = onDelete) {
-                Text(stringResource(R.string.places_delete), color = MaterialTheme.colorScheme.error)
-            }
-        },
-        dismissButton = {
+    NearlyDialog(onDismiss = onDismiss) {
+        DialogTitle(stringResource(R.string.places_delete_title, name))
+        Text(
+            stringResource(R.string.places_delete_body),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        DialogButtons {
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.places_cancel)) }
-        },
-    )
-}
-
-@Composable
-private fun DeleteButton(onClick: () -> Unit) {
-    TextButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.places_delete), color = MaterialTheme.colorScheme.error)
+            DangerTextButton(stringResource(R.string.places_delete), onDelete)
+        }
     }
 }

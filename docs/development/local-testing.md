@@ -31,12 +31,13 @@ Typical start: press **2** (start backend) and **5** (install the app on all dev
 | 2 | Start or restart the backend (builds to TEMP, listens on `127.0.0.1:8085`, log in TEMP). |
 | 3 | Stop the backend this menu started (an external backend is left alone). |
 | 4 | Fix `adb reverse` now on all devices. |
-| 5 | Build and install the debug app on **all** connected devices, so none keeps an old build. |
+| 5 | Build and install the debug app on **all** connected devices, so none keeps an old build. It always compiles the code on disk, so uncommitted edits are included; the menu header shows how many files are uncommitted. |
 | 6 | **Install the latest app, then reset** app data (account, token) on all devices. Asks to confirm. |
 | 7 | **Reset** the local database's data tables. Asks to confirm. Needs `MYSQL_PWD` in `scripts\.env.dev`. |
 | 8 | **Reset** everything: database, then install the latest app and clear app data (full fresh start). Asks to confirm. |
 | 9 | Show the last lines of the backend log. |
 | L | Move every emulator to a random place in Indonesia (a city plus a small offset), refresh the mock position and trigger one send. Reopen the map or tap Refresh to see it. |
+| S | Scenarios sub menu (needs a linked pair and `MYSQL_PWD`). Seeds the partner (member #2 by default, `s` swaps) straight into the dev database: moving, stationary, old position, paused, nothing shared, unreachable prep, low battery, arrive/leave at "Cafe Lumen", live request, address. Alerts are queued in the viewer's inbox; the apps are reopened so they show them. |
 | 0 | Quit; stops the backend this menu started. |
 
 Nothing is reset unless you choose 6, 7 or 8 and answer `y`.

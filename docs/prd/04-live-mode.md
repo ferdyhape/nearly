@@ -16,7 +16,7 @@ As a partner, I want to request a live view, so that I see my partner's precise,
 - [ ] A live request makes the other partner's phone start precise tracking.
 - [ ] The session lasts 5 minutes, then the phone returns to power-saving mode automatically (resolved 2026-12-08, spec Decision #13).
 - [ ] The tracked partner is not notified that a live session is running (resolved 2026-12-08, spec Decision #14).
-- [ ] No record of live requests is kept or shown (resolved 2026-12-08: no audit log).
+- [ ] No record of live requests is kept or shown (resolved 2026-12-08: no audit log). Spec Decision #56 adds a technical server log kept 7 days; the app and the partner never see it.
 - [ ] The requester sees the live location while the session is active.
 - [ ] If the partner's phone cannot be reached, the requester sees a clear message plus the last known location and its age (resolved 2026-12-09, Decision #28).
 - [ ] A second live request during an active session is ignored (resolved 2026-12-09, Decision #38).
@@ -46,3 +46,5 @@ None — answered by the owner (resolved 2026-12-09).
 ## Assumptions and gaps
 
 - Silent live mode and no audit log are the owner's decisions. They sit in tension with the "honest data" principle and with the visible pause (spec Decision #14); revisit if they feel wrong in use.
+
+- 2026-12-10 (mockup 3.2 alignment): the requester can stop a live session early (button shows the countdown and Stop). Backend: DELETE /live clears the live window (204, idempotent) and writes no record, so there is still no audit log. Known gap: the live banner also shows on the requester side. See revision-log.

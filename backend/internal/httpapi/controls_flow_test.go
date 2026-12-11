@@ -159,6 +159,25 @@ func TestFlowLiveSession(t *testing.T) {
 	}
 }
 
+func TestFlowLiveStop(t *testing.T) {
+	e := newFlowEnv(t)
+	a, b := e.pairTwo()
+
+	if st, _ := e.call(http.MethodDelete, "/live", a.token, nil); st != http.StatusNoContent {
+		t.Fatalf("stop with none running: %d, want 204", st)
+	}
+	e.call(http.MethodPost, "/live", a.token, nil)
+	if _, c := e.call(http.MethodGet, "/controls", b.token, nil); c["live_until"] == nil {
+		t.Fatalf("live window should be open: %v", c)
+	}
+	if st, _ := e.call(http.MethodDelete, "/live", a.token, nil); st != http.StatusNoContent {
+		t.Fatalf("stop: %d, want 204", st)
+	}
+	if _, c := e.call(http.MethodGet, "/controls", b.token, nil); c["live_until"] != nil {
+		t.Fatalf("live window should be closed: %v", c)
+	}
+}
+
 func TestFlowRetentionSetting(t *testing.T) {
 	e := newFlowEnv(t)
 	a, b := e.pairTwo()

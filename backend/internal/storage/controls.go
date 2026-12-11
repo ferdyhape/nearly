@@ -113,6 +113,12 @@ func (s *ControlsStore) StartLive(ctx context.Context, userID string, until time
 	return n > 0, err
 }
 
+// StopLive closes the live window of userID. It is safe when none is open.
+func (s *ControlsStore) StopLive(ctx context.Context, userID string) error {
+	_, err := s.db.ExecContext(ctx, `UPDATE users SET live_until = NULL WHERE id = ?`, userID)
+	return err
+}
+
 // Place is one saved place of a pair.
 type Place struct {
 	ID        string
@@ -236,6 +242,35 @@ func (s *ControlsStore) Inbox(ctx context.Context, userID string) ([]InboxItem, 
 // AckInbox deletes the messages of userID up to and including upToID.
 func (s *ControlsStore) AckInbox(ctx context.Context, userID string, upToID int64) error {
 	_, err := s.db.ExecContext(ctx, `DELETE FROM inbox WHERE user_id = ? AND id <= ?`, userID, upToID)
+	return err
+}
+
+// SetPushToken stores the FCM token of userID, replacing any older one.
+func (s *ControlsStore) SetPushToken(ctx context.Context, userID, token string) error {
+	_, err := s.db.ExecContext(ctx, `
+		INSERT INTO push_tokens (user_id, token) VALUES (?, ?)
+		ON DUPLICATE KEY UPDATE token = VALUES(token)`, userID, token)
+	return err
+}
+
+// PushToken returns the FCM token of userID, or ErrNotFound.
+func (s *ControlsStore) PushToken(ctx context.Context, userID string) (string, error) {
+	var token string
+	err := s.db.QueryRowContext(ctx, `SELECT token FROM push_tokens WHERE user_id = ?`, userID).Scan(&token)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", ErrNotFound
+	}
+	return token, err
+}
+
+// DeletePushToken removes the token of userID; when token is not empty only
+// that exact token is removed (FCM reported it as no longer valid).
+func (s *ControlsStore) DeletePushToken(ctx context.Context, userID, token string) error {
+	if token == "" {
+		_, err := s.db.ExecContext(ctx, `DELETE FROM push_tokens WHERE user_id = ?`, userID)
+		return err
+	}
+	_, err := s.db.ExecContext(ctx, `DELETE FROM push_tokens WHERE user_id = ? AND token = ?`, userID, token)
 	return err
 }
 

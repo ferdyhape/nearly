@@ -11,10 +11,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -30,14 +32,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.ferdyhape.nearly.R
+import com.ferdyhape.nearly.ui.components.LabeledField
+import com.ferdyhape.nearly.ui.components.NAME_STEP
+import com.ferdyhape.nearly.ui.components.slideIn
 import com.ferdyhape.nearly.ui.pairing.BusyButton
-import com.ferdyhape.nearly.ui.pairing.SectionCard
+import com.ferdyhape.nearly.ui.pairing.OnboardingHeading
+import com.ferdyhape.nearly.ui.pairing.OnboardingPage
 import com.ferdyhape.nearly.ui.theme.Dimens
+import com.ferdyhape.nearly.ui.theme.nearly
 
 /** Longest display name; the server enforces the same limit (PRD 01 US2). */
 const val MAX_NAME_LENGTH = 30
@@ -74,57 +79,115 @@ private fun ProfileForm(
     onSaved: () -> Unit,
 ) {
     var name by rememberSaveable { mutableStateOf(state.savedName) }
-    val pickPhoto = rememberPhotoPicker(viewModel::pickPhoto)
-    val titleRes = if (mode == ProfileMode.Setup) R.string.profile_setup_title else R.string.profile_title
-    val buttonRes = if (mode == ProfileMode.Setup) R.string.profile_continue else R.string.profile_save
-    val canSave = name.isNotBlank() && !state.photoBusy
+    val setup = mode == ProfileMode.Setup
+    val canSave = !state.photoBusy && (!setup || name.isNotBlank())
     val save = { if (canSave) viewModel.saveName(name, onSaved) }
-
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Dimens.GapField),
-    ) {
-        Text(
-            stringResource(titleRes),
-            style = MaterialTheme.typography.titleLarge,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.semantics { heading() },
+    val parts =
+        FormParts(
+            name = name,
+            state = state,
+            viewModel = viewModel,
+            onName = { name = it },
+            save = save,
+            button = { SaveButton(setup, state.saving, canSave, save) },
         )
-        if (mode == ProfileMode.Setup) {
-            Text(
-                stringResource(R.string.profile_setup_body),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
+    if (setup) {
+        // The mockup's name step: avatar, photo buttons, title and lead, the field; Continue pinned at the foot.
+        OnboardingPage(step = NAME_STEP, foot = { parts.button() }) {
+            parts.Top()
+            OnboardingHeading(stringResource(R.string.profile_setup_title), stringResource(R.string.profile_setup_body))
+            parts.Field()
         }
+    } else {
+        Column(
+            modifier = Modifier.fillMaxWidth().slideIn(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(Dimens.GapField),
+        ) {
+            Avatar(name, state.photo, stringResource(R.string.profile_photo_description, name))
+            Text(
+                stringResource(R.string.profile_title),
+                style = MaterialTheme.typography.titleLarge,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.semantics { heading() },
+            )
+            parts.Photo()
+            parts.Field()
+            parts.button()
+            LanguageRow()
+        }
+    }
+}
+
+private class FormParts(
+    val name: String,
+    val state: ProfileUiState,
+    val viewModel: ProfileViewModel,
+    val onName: (String) -> Unit,
+    val save: () -> Unit,
+    val button: @Composable () -> Unit,
+) {
+    @Composable
+    fun Top() {
         Avatar(name, state.photo, stringResource(R.string.profile_photo_description, name))
+        Photo()
+    }
+
+    @Composable
+    fun Photo() {
         PhotoActions(
             hasPhoto = state.photo != null,
             busy = state.photoBusy,
-            onPick = pickPhoto,
+            onPick = rememberPhotoPicker(viewModel::pickPhoto),
             onRemove = viewModel::removePhoto,
         )
-        SectionCard {
-            NameField(
-                name,
-                {
-                    name = it.take(MAX_NAME_LENGTH)
-                    viewModel.dismissError()
-                },
-                state.error,
-                save,
-            )
-            state.error?.takeIf { it != ProfileError.Name }?.let { ErrorLine(it) }
-            BusyButton(
-                text = stringResource(buttonRes),
-                onClick = save,
-                busy = state.saving,
-                enabled = canSave && (mode == ProfileMode.Setup || name.trim() != state.savedName),
-            )
-        }
     }
+
+    @Composable
+    fun Field() {
+        NameField(
+            name = name,
+            error = state.error,
+            onChange = {
+                onName(it)
+                viewModel.dismissError()
+            },
+            onDone = save,
+        )
+    }
+}
+
+@Composable
+private fun SaveButton(
+    setup: Boolean,
+    saving: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    BusyButton(
+        text = stringResource(if (setup) R.string.profile_continue else R.string.profile_save),
+        onClick = onClick,
+        busy = saving,
+        enabled = enabled,
+    )
+}
+
+@Composable
+private fun NameField(
+    name: String,
+    error: ProfileError?,
+    onChange: (String) -> Unit,
+    onDone: () -> Unit,
+) {
+    LabeledField(
+        label = stringResource(R.string.profile_name_label),
+        value = name,
+        onValueChange = onChange,
+        max = MAX_NAME_LENGTH,
+        error = if (error == ProfileError.Name) stringResource(R.string.profile_error_name) else null,
+        onDone = onDone,
+    )
+    error?.takeIf { it != ProfileError.Name }?.let { ErrorLine(it) }
 }
 
 @Composable
@@ -135,41 +198,24 @@ private fun PhotoActions(
     onRemove: () -> Unit,
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(Dimens.GapTight), verticalAlignment = Alignment.CenterVertically) {
-        TextButton(onClick = onPick, enabled = !busy, modifier = Modifier.heightIn(min = Dimens.MinTouch)) {
-            Text(stringResource(if (hasPhoto) R.string.profile_change_photo else R.string.profile_add_photo))
+        FilledTonalButton(onClick = onPick, enabled = !busy, modifier = Modifier.heightIn(min = Dimens.MinTouch)) {
+            Icon(Icons.Default.PhotoCamera, contentDescription = null, modifier = Modifier.size(Dimens.Icon20))
+            Text(
+                stringResource(if (hasPhoto) R.string.profile_change_photo else R.string.profile_add_photo),
+                modifier = Modifier.padding(start = Dimens.GapTight),
+            )
         }
         if (hasPhoto) {
-            TextButton(onClick = onRemove, enabled = !busy, modifier = Modifier.heightIn(min = Dimens.MinTouch)) {
+            TextButton(
+                onClick = onRemove,
+                enabled = !busy,
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                modifier = Modifier.heightIn(min = Dimens.MinTouch),
+            ) {
                 Text(stringResource(R.string.profile_remove_photo))
             }
         }
     }
-}
-
-@Composable
-private fun NameField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    error: ProfileError?,
-    onDone: () -> Unit,
-) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        label = { Text(stringResource(R.string.profile_name_label)) },
-        singleLine = true,
-        isError = error == ProfileError.Name,
-        supportingText = {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(if (error == ProfileError.Name) stringResource(R.string.profile_error_name) else "")
-                Text(stringResource(R.string.profile_name_counter, value.length, MAX_NAME_LENGTH))
-            }
-        },
-        shape = MaterialTheme.shapes.medium,
-        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
-        keyboardActions = KeyboardActions(onDone = { onDone() }),
-        modifier = Modifier.fillMaxWidth(),
-    )
 }
 
 @Composable
@@ -183,7 +229,7 @@ private fun ErrorLine(error: ProfileError) {
     Text(
         stringResource(res),
         color = MaterialTheme.colorScheme.error,
-        style = MaterialTheme.typography.bodyMedium,
+        style = MaterialTheme.typography.bodySmall,
         textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth(),
     )
@@ -199,8 +245,8 @@ private fun ProfileSkeleton() {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Dimens.GapField),
     ) {
-        Box(Modifier.size(Dimens.HeroIconSize).background(block, CircleShape))
-        Box(Modifier.fillMaxWidth().height(Dimens.SkeletonButton).background(block, MaterialTheme.shapes.medium))
+        Box(Modifier.size(Dimens.Avatar96).background(block, CircleShape))
+        Box(Modifier.fillMaxWidth().height(Dimens.ButtonHeight).background(block, MaterialTheme.shapes.small))
         Box(Modifier.fillMaxWidth().height(Dimens.SkeletonButton).background(block, CircleShape))
     }
 }

@@ -1,130 +1,177 @@
 package com.ferdyhape.nearly.ui.map
 
-import android.Manifest
-import android.content.pm.PackageManager
-import android.os.Build
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bookmarks
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.PauseCircle
-import androidx.compose.material.icons.filled.PlayCircle
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.Sensors
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.core.content.ContextCompat
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
 import com.ferdyhape.nearly.R
 import com.ferdyhape.nearly.data.location.PartnerSpot
+import com.ferdyhape.nearly.ui.components.riseIn
 import com.ferdyhape.nearly.ui.theme.Dimens
+import com.ferdyhape.nearly.ui.theme.nearly
+import kotlinx.coroutines.delay
+import java.time.Duration
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.util.Locale
 
-@Composable
-internal fun SharingButtons(
-    paused: Boolean,
-    onPause: () -> Unit,
-    controls: MapControlsViewModel,
-    onPlaces: () -> Unit,
-    onHistory: () -> Unit,
-    modifier: Modifier,
-) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.GapTight)) {
-        RoundButton(
-            if (paused) Icons.Default.PlayCircle else Icons.Default.PauseCircle,
-            if (paused) R.string.pause_resume else R.string.pause_action,
-        ) { if (paused) controls.resume() else onPause() }
-        RoundButton(Icons.Default.Sensors, R.string.live_action, controls::requestLive)
-        RoundButton(Icons.Default.Bookmarks, R.string.places_action, onPlaces)
-        RoundButton(Icons.Default.History, R.string.history_action, onHistory)
-    }
-}
+private val PILL_TIME: DateTimeFormatter = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
 
+/** My sharing state as a pill: tap to pause, or to resume while paused (PRD 08). */
 @Composable
-internal fun SharingBanner(
+internal fun SharingPill(
     paused: Boolean,
-    note: Int?,
-    onResume: () -> Unit,
+    pausedUntil: Instant?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    if (!paused && note == null) return
+    val status = MaterialTheme.nearly
+    val description = stringResource(if (paused) R.string.pause_resume else R.string.pause_action)
+    val label =
+        when {
+            !paused -> stringResource(R.string.sharing_on)
+            pausedUntil == null -> stringResource(R.string.pause_pill_manual)
+            else -> {
+                val time = pausedUntil.atZone(ZoneId.systemDefault()).format(PILL_TIME)
+                stringResource(R.string.pause_pill_until, time)
+            }
+        }
     Surface(
-        shape = RoundedCornerShape(Dimens.RadiusLarge),
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        modifier = Modifier.fillMaxWidth(),
+        onClick = onClick,
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = Dimens.ElevationFloating,
+        modifier = modifier.heightIn(min = Dimens.MinTouch).semantics { contentDescription = description },
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = Dimens.CardPadding),
+            modifier = Modifier.padding(start = Dimens.GapTight, end = Dimens.GapField),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Dimens.GapTight),
         ) {
-            Text(
-                stringResource(note ?: R.string.pause_banner),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.weight(1f).padding(vertical = Dimens.GapField),
-            )
-            if (paused && note == null) {
-                TextButton(onClick = onResume, modifier = Modifier.heightIn(min = Dimens.MinTouch)) {
-                    Text(stringResource(R.string.pause_resume))
-                }
+            Box(
+                modifier =
+                    Modifier
+                        .size(Dimens.Avatar32)
+                        .background(if (paused) status.warnContainer else status.okContainer, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    if (paused) Icons.Default.Pause else Icons.Default.Sensors,
+                    contentDescription = null,
+                    tint = if (paused) status.warn else status.ok,
+                    modifier = Modifier.size(Dimens.Icon16),
+                )
+            }
+            Text(label, style = MaterialTheme.typography.labelLarge)
+            if (!paused) {
+                Icon(Icons.Default.ExpandMore, contentDescription = null, modifier = Modifier.size(Dimens.Icon16))
             }
         }
     }
 }
 
+/** The banner under the top bar while I am paused (the mockup's `.banner`). */
 @Composable
-internal fun NotificationPermissionRequest() {
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
-    var asked by rememberSaveable { mutableStateOf(false) }
-    val context = LocalContext.current
-    LaunchedEffect(asked) {
-        val needed =
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
-                PackageManager.PERMISSION_GRANTED
-        if (needed && !asked) {
-            asked = true
-            launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+internal fun SharingBanner(paused: Boolean) {
+    if (!paused) return
+    val status = MaterialTheme.nearly
+    Surface(
+        shape = RoundedCornerShape(Dimens.RadiusMedium),
+        color = status.warnContainer,
+        contentColor = status.warn,
+        modifier = Modifier.fillMaxWidth().riseIn(),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = Dimens.GapField, vertical = Dimens.Space12),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Dimens.Space12),
+        ) {
+            Icon(Icons.Default.Pause, contentDescription = null, modifier = Modifier.size(Dimens.Icon24))
+            Text(stringResource(R.string.pause_banner), style = MaterialTheme.typography.labelLarge)
         }
     }
 }
 
-/** Place name or address, then the partner battery: the second line of the panel (PRD 03, PRD 05). */
+/** While a live session runs: "Sharing your exact position…" with the time left (the mockup's `.track`). */
 @Composable
-internal fun spotDetail(
+internal fun TrackBanner(clock: String) {
+    val scheme = MaterialTheme.colorScheme
+    Surface(
+        shape = RoundedCornerShape(Dimens.RadiusMedium),
+        color = scheme.primaryContainer,
+        contentColor = scheme.onPrimaryContainer,
+        modifier = Modifier.fillMaxWidth().riseIn(),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = Dimens.GapField, vertical = Dimens.Space12),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Dimens.Space12),
+        ) {
+            Icon(Icons.Default.Sensors, contentDescription = null, modifier = Modifier.size(Dimens.Icon20))
+            Text(
+                stringResource(R.string.live_sharing),
+                style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier.weight(1f),
+            )
+            Text(clock, style = MaterialTheme.typography.labelLarge.copy(fontFamily = FontFamily.Monospace))
+        }
+    }
+}
+
+/** Seconds left until [until] as "m:ss", ticking once a second only while a live session runs; null otherwise. */
+@Composable
+internal fun rememberLiveClock(until: Instant?): String? {
+    val left by produceState(0L, until) {
+        while (until != null) {
+            value = Duration.between(Instant.now(), until).seconds.coerceAtLeast(0)
+            if (value == 0L) break
+            delay(CLOCK_TICK_MS)
+        }
+    }
+    if (until == null) return null
+    return String.format(Locale.ROOT, "%d:%02d", left / SECONDS_PER_MINUTE, left % SECONDS_PER_MINUTE)
+}
+
+private const val CLOCK_TICK_MS = 1_000L
+private const val SECONDS_PER_MINUTE = 60
+
+/** "Moving", or "Stationary · 12 min" once the partner has stayed put; null when neither is known (PRD 05). */
+@Composable
+internal fun movementLabel(
     spot: PartnerSpot,
     now: java.time.Instant,
-): String? {
-    val where = (spot.placeName ?: spot.address)?.takeIf { it.isNotBlank() }
-    val battery = spot.batteryPct?.let { stringResource(R.string.map_battery, it) }
-    val status =
-        when {
-            spot.moving -> stringResource(R.string.map_moving)
-            spot.stationarySince != null -> {
-                val span = stationarySpan(spot.stationarySince, now)
-                stringResource(R.string.map_stationary, span)
-            }
-            else -> null
-        }
-    return listOfNotNull(status, where, battery).takeIf { it.isNotEmpty() }?.joinToString(" · ")
-}
+): String? =
+    when {
+        spot.moving -> stringResource(R.string.map_moving)
+        spot.stationarySince != null ->
+            stringResource(R.string.map_stationary, stationarySpan(spot.stationarySince, now))
+        else -> null
+    }
 
 @Composable
 private fun stationarySpan(

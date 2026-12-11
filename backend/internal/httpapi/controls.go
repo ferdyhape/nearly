@@ -37,7 +37,7 @@ func decode(w http.ResponseWriter, r *http.Request, v any) bool {
 // fail maps a service error to an HTTP status.
 func fail(w http.ResponseWriter, err error) {
 	switch {
-	case errors.Is(err, location.ErrInvalidPlace), errors.Is(err, location.ErrBadPause), errors.Is(err, location.ErrBadRetention):
+	case errors.Is(err, location.ErrInvalidPlace), errors.Is(err, location.ErrBadPause), errors.Is(err, location.ErrBadRetention), errors.Is(err, location.ErrBadPushToken):
 		writeError(w, http.StatusBadRequest, err.Error())
 	case errors.Is(err, location.ErrNotPaired):
 		writeError(w, http.StatusConflict, "not paired yet")
@@ -133,6 +133,28 @@ func (h *locationHandlers) inbox(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"items": out})
 }
 
+func (h *locationHandlers) setPushToken(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Token string `json:"token"`
+	}
+	if !decode(w, r, &req) {
+		return
+	}
+	if err := h.service.SetPushToken(r.Context(), h.uid(r), req.Token); err != nil {
+		fail(w, err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (h *locationHandlers) clearPushToken(w http.ResponseWriter, r *http.Request) {
+	if err := h.service.ClearPushToken(r.Context(), h.uid(r)); err != nil {
+		fail(w, err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
 func (h *locationHandlers) ackInbox(w http.ResponseWriter, r *http.Request) {
 	upTo, err := strconv.ParseInt(r.URL.Query().Get("up_to"), 10, 64)
 	if err != nil || upTo < 0 {
@@ -204,6 +226,14 @@ func (h *locationHandlers) requestLive(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"started": started, "live_until": until})
 }
 
+func (h *locationHandlers) stopLive(w http.ResponseWriter, r *http.Request) {
+	if err := h.service.StopLive(r.Context(), h.uid(r)); err != nil {
+		fail(w, err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
 func (h *locationHandlers) history(w http.ResponseWriter, r *http.Request) {
 	hours, _ := strconv.Atoi(r.URL.Query().Get("hours"))
 	pts, err := h.service.History(r.Context(), h.uid(r), r.URL.Query().Get("who"), hours)
@@ -216,6 +246,27 @@ func (h *locationHandlers) history(w http.ResponseWriter, r *http.Request) {
 		out = append(out, fromPoint(p))
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"points": out})
+}
+
+type visitJSON struct {
+	Place   string    `json:"place"`
+	From    time.Time `json:"from"`
+	To      time.Time `json:"to"`
+	Ongoing bool      `json:"ongoing"`
+}
+
+func (h *locationHandlers) timeline(w http.ResponseWriter, r *http.Request) {
+	hours, _ := strconv.Atoi(r.URL.Query().Get("hours"))
+	visits, err := h.service.Timeline(r.Context(), h.uid(r), r.URL.Query().Get("who"), hours)
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	out := make([]visitJSON, 0, len(visits))
+	for _, v := range visits {
+		out = append(out, visitJSON{Place: v.Place, From: v.From, To: v.To, Ongoing: v.Ongoing})
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"visits": out})
 }
 
 func (h *locationHandlers) deleteMyData(w http.ResponseWriter, r *http.Request) {

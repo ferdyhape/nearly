@@ -22,7 +22,25 @@ class LocationRepositoryTest {
     private val source = FakeSource(Fix(LAT, LNG, ACCURACY, TIME))
     private val dao = FakeDao()
     private val api = FakeApi()
-    private val repository = LocationRepository(FakeBattery, source, dao, api)
+    private val repository = LocationRepository(FakeBattery, FakeLastUsed, source, dao, api)
+
+    private object FakeLastUsed : LastUsedSource {
+        override fun lastUsedMillis(): Long? = LAST_USED
+    }
+
+    @Test
+    fun `a sent point carries when the phone was last used`() =
+        runBlocking {
+            repository.collectAndSend()
+            assertEquals(
+                Instant.ofEpochMilli(LAST_USED).toString(),
+                api.sent
+                    .single()
+                    .points
+                    .single()
+                    .lastUsedAt,
+            )
+        }
 
     @Test
     fun `a sent point leaves the queue`() =
@@ -101,6 +119,7 @@ class LocationRepositoryTest {
         const val LNG = 106.8
         const val ACCURACY = 10f
         const val TIME = 1_000_000L
+        const val LAST_USED = 900_000L
         const val BAD_REQUEST = 400
         const val UNAUTHORIZED = 401
         const val CONFLICT = 409

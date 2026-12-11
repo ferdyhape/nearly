@@ -13,25 +13,14 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:ellipsize="end"
+        android:fontFamily="sans-serif-medium"
         android:gravity="center"
         android:maxLines="2"
         android:textColor="@color/widget_text"
-        android:textSize="@dimen/widget_text_main"
-        android:textStyle="bold" />
+        android:textSize="@dimen/widget_text_main" />
 
     <TextView
-        android:id="@+id/widget_battery"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/widget_gap"
-        android:ellipsize="end"
-        android:gravity="center"
-        android:maxLines="1"
-        android:textColor="@color/widget_text"
-        android:textSize="@dimen/widget_text_body" />
-
-    <TextView
-        android:id="@+id/widget_as_of"
+        android:id="@+id/widget_detail"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/widget_gap"

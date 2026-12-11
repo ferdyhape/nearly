@@ -10,6 +10,7 @@ plugins {
     alias(libs.plugins.ktlint)
     alias(libs.plugins.detekt)
     alias(libs.plugins.owasp.dependencycheck)
+    alias(libs.plugins.google.services)
 }
 
 // The backend isn't deployed yet (Phase 0's VPS/Cloudflare setup is
@@ -25,6 +26,23 @@ val localProperties =
     }
 val nearlyBaseUrl: String = localProperties.getProperty("nearly.baseUrl") ?: "http://10.0.2.2:8085/"
 
+// Release (built .apk) points at the production backend. Set nearly.releaseBaseUrl in
+// local.properties or the NEARLY_RELEASE_BASE_URL env var; it must be https. Debug builds
+// keep using nearly.baseUrl above.
+val nearlyReleaseBaseUrl: String =
+    localProperties.getProperty("nearly.releaseBaseUrl")
+        ?: System.getenv("NEARLY_RELEASE_BASE_URL")
+        ?: ""
+
+gradle.taskGraph.whenReady {
+    val buildsRelease = allTasks.any { it.project == project && it.name.contains("Release") }
+    if (buildsRelease && !nearlyReleaseBaseUrl.startsWith("https://")) {
+        throw GradleException(
+            "Set nearly.releaseBaseUrl (local.properties) or NEARLY_RELEASE_BASE_URL to an https:// URL for release builds.",
+        )
+    }
+}
+
 // MapTiler API key: set nearly.mapKey in local.properties (gitignored). Empty means the map shows a setup hint.
 val nearlyMapKey: String = localProperties.getProperty("nearly.mapKey") ?: ""
 
@@ -38,16 +56,33 @@ android {
         applicationId = "com.ferdyhape.nearly"
         minSdk = 29
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 3
+        versionName = "1.1.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "BASE_URL", "\"$nearlyBaseUrl\"")
         buildConfigField("String", "MAP_KEY", "\"$nearlyMapKey\"")
     }
 
+    signingConfigs {
+        // Keystore details come from local.properties (gitignored) or env; never the repo.
+        // Without them the release APK is simply left unsigned.
+        val storeFile = localProperties.getProperty("nearly.signing.storeFile") ?: System.getenv("NEARLY_SIGNING_STORE_FILE")
+        if (!storeFile.isNullOrBlank()) {
+            create("release") {
+                this.storeFile = file(storeFile)
+                storePassword =
+                    localProperties.getProperty("nearly.signing.storePassword") ?: System.getenv("NEARLY_SIGNING_STORE_PASSWORD")
+                keyAlias = localProperties.getProperty("nearly.signing.keyAlias") ?: System.getenv("NEARLY_SIGNING_KEY_ALIAS")
+                keyPassword = localProperties.getProperty("nearly.signing.keyPassword") ?: System.getenv("NEARLY_SIGNING_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfigs.findByName("release")?.let { signingConfig = it }
+            buildConfigField("String", "BASE_URL", "\"$nearlyReleaseBaseUrl\"")
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
@@ -106,6 +141,7 @@ dependencies {
     implementation(libs.hilt.lifecycle.viewmodel.compose)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.appcompat)
     implementation(libs.androidx.compose.material.icons.core)
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.compose.material3)
@@ -125,7 +161,9 @@ dependencies {
     implementation(libs.retrofit.core)
     implementation(libs.retrofit.converter.kotlinx.serialization)
     implementation(libs.kotlinx.serialization.json)
-    debugImplementation(libs.okhttp.logging.interceptor)
+    implementation(libs.okhttp.logging.interceptor)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.messaging)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

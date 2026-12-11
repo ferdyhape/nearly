@@ -45,3 +45,5 @@ Backend tests live next to the code (`*_test.go`) and run with `go test ./...` f
 Update this file in the SAME change that adds or removes an entry point or changes a core file's responsibility. Describe responsibilities and relationships, not file lists.
 
 - android data/controls (retention, GPX), data/widget (RemoteViews widget), ui/history, ui/places; backend internal/location/movement.go (moving/stationary).
+- android ui/theme (tokens: `Color.kt`, `NearlyColors.kt`, `Dimens.kt`, `Type.kt`, `Motion.kt`, `Theme.kt`) and ui/components (`NearlyNavigationBar`, `StatusChip`, `PersonDot`): the redesign's shared building blocks; ui/map now has `PartnerMapScreen` (top bar, focus buttons, banners), `PartnerSheet` and `SheetParts` (the bottom sheet), and `MapSharingUi` (the sharing pill). Places and History are bottom tabs hosted by `PairingScreen`.
+

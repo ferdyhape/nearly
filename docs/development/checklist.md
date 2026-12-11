@@ -9,7 +9,7 @@ Two parts: (1) a template Definition of Done reused for every module, (2) a stat
 - [ ] Implementation in dependency order: backend first (database, logic, request handling), then the Android app.
 - [ ] The documented data model matches what was built; if it deviates, [02-data-model.md](../architecture/02-data-model.md) is updated in the same change.
 - [ ] Access check: only the two users of a pair can read the pair's data; a user outside the pair gets nothing (PRD 01).
-- [ ] Logging/audit: Not applicable — decided 2026-12-09 by the owner (no audit log of live requests).
+- [ ] Logging/audit: no product audit log of live requests (decided 2026-12-09). A technical server log kept 7 days exists for troubleshooting (spec Decision #56, 2026-12-10).
 - [ ] Backend tests: `go test ./...` passes and covers the module's server logic (for example moving/stationary, dwell time, retention, pause).
 - [ ] Android: the module's manual test steps were run on a real phone and the result is written in the work log. For location work, confirm precise tracking does not run outside a live session.
 - [ ] Automatic checks on the pull request are green (Phase 0 sets them up): formatting, linters, Android Lint, and the dependency vulnerability scan.
@@ -34,6 +34,7 @@ Two parts: (1) a template Definition of Done reused for every module, (2) a stat
 | 2 | 08 Privacy Controls | 🟢 Built, owner test pending | | Pause, delete history, shared retention; 12 h pause reminder deferred |
 | 3 | 06 History | 🟢 Built, owner test pending | | Trail sketch, retention, GPX export; dark mode not viewed |
 | 3 | 07 Widget | 🟢 Built, owner test pending | | RemoteViews widget; light/dark verified; light/dark and font 2.0 verified (font capped at 1.3x); paused not verified |
+| – | UI redesign (spec #54) | 🟡 Built, owner device check pending | | Five slices built on design tokens (tokens, bottom tabs and map, Places and History, Profile and Connection, pairing and onboarding, dialogs, notifications and widget); automatic checks pass; mockup 3.2 alignment pass done 2026-12-10 (single focus button, Live Stop with DELETE /live, single history trail, onboarding name step, notification dialog, per-app language, mockup-style toast and pause modal) and checked on two emulators except the onboarding steps after the recovery key; open: live banner also shows on the requester side. Checks to run: [manual-test-plan.md](manual-test-plan.md) section 10; open items in [04-design-system.md](../architecture/04-design-system.md) section 7 |
 
 **Legend:** ⬜ Not started · 🟡 In progress · 🟢 Done (passed part 1) · 🔴 Blocked (reason in Notes + revision log)
 

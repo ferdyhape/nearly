@@ -22,6 +22,7 @@ class LocationRepository
     @Inject
     constructor(
         private val battery: BatteryReader,
+        private val lastUsed: LastUsedSource,
         private val source: LocationSource,
         private val dao: PendingPointDao,
         private val api: NearlyApi,
@@ -43,6 +44,7 @@ class LocationRepository
                         accuracyM = fix.accuracyM,
                         recordedAtMillis = fix.timeMillis,
                         batteryPct = battery.percent(),
+                        lastUsedAtMillis = lastUsed.lastUsedMillis(),
                     ),
                 )
             }
@@ -83,6 +85,7 @@ class LocationRepository
                 accuracyM = accuracyM,
                 recordedAt = Instant.ofEpochMilli(recordedAtMillis).toString(),
                 batteryPct = batteryPct,
+                lastUsedAt = lastUsedAtMillis?.let { Instant.ofEpochMilli(it).toString() },
             )
 
         private companion object {
