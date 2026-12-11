@@ -21,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -209,6 +210,7 @@ private fun ShownMap(
     actions: SheetActions,
     focusState: FocusHolder,
 ) {
+    var folded by rememberSaveable { mutableStateOf(false) }
     val spot = state.spot
     val distance =
         state.own?.let { own ->
@@ -230,6 +232,8 @@ private fun ShownMap(
                 onPick = { hit ->
                     onPick(hit)
                     hit?.let(focusState::focusOn)
+                    // Tapping the empty map tucks the sheet away; tapping the partner's pin brings it back.
+                    if (hit == null) folded = true else if (hit == FocusTarget.Partner) folded = false
                 },
                 modifier = Modifier.fillMaxSize(),
             )
@@ -247,7 +251,14 @@ private fun ShownMap(
                     },
                 )
             }
-            PartnerSheet(state = state, now = now, sharing = sharing, actions = actions)
+            PartnerSheet(
+                state = state,
+                now = now,
+                sharing = sharing,
+                actions = actions,
+                folded = folded,
+                onFoldedChange = { folded = it },
+            )
         }
     }
 }

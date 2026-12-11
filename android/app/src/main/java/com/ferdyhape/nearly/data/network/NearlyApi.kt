@@ -72,6 +72,9 @@ interface ProfileApi {
 
     @GET("profile/me/photo")
     suspend fun getMyPhoto(): Response<ResponseBody>
+
+    @GET("profile/partner/photo")
+    suspend fun getPartnerPhoto(): Response<ResponseBody>
 }
 
 @Serializable

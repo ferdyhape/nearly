@@ -26,6 +26,22 @@ Chronological record of progress: "what was done", not "what was decided" (that 
 
 ---
 
+## 2026-12-11 — Agent — Map revisions, light theme, server log, release 1.1.1
+
+**Done:**
+- Partner name and photo refresh on every map refresh; round avatar pin (photo or initial); sheet follows the finger; tapping the map folds it.
+- Forced light theme (dark code kept); server access/error logs with 7-day deletion (Decision #56); `parseTime=true` fix; ignored deploy script `scripts/deploy-backend.ps1`.
+- Version 1.1.1 (code 3); signed APK at `backend/bin/nearly-1.1.1.apk` (ignored).
+
+**Files changed (if any):**
+- `android/app/src/main/java/com/ferdyhape/nearly/ui/map/*`, `data/ProfileRepository.kt`, `data/network/NearlyApi.kt`, `ui/theme/Theme.kt`, `backend/internal/{applog,httpapi,storage,config}`, docs.
+
+**Status:** 🟡 In progress (device check and backend redeploy pending; slice 7 "feature discovery" not started)
+
+**Verification (if any):** compile, unit tests and release signing check pass; pin, drag and map tap not yet tried on a device.
+
+---
+
 ## 2026-12-10 — Agent — UI redesign, slice 5 (dialogs, notifications, widget)
 
 **Done:**

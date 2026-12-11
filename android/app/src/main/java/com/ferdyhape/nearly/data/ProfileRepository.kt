@@ -26,10 +26,15 @@ class ProfileRepository
         }
 
         /** The partner's name, or null when they have none or it can't load. */
-        suspend fun partnerName(): String? {
-            val name = runCatching { api.getPartner().body()?.name }.getOrNull()
-            return name?.takeIf { it.isNotBlank() }
-        }
+        suspend fun partnerName(): String? = partner()?.name?.takeIf { it.isNotBlank() }
+
+        /** The partner's profile, or null when there is no partner or it can't load (keep what was shown). */
+        suspend fun partner(): Profile? =
+            runCatching { api.getPartner().body() }.getOrNull()?.let { Profile(it.name, it.photoVersion) }
+
+        /** The JPEG bytes of the partner's photo, or null when there is none or it can't load. */
+        suspend fun partnerPhoto(): ByteArray? =
+            runCatching { api.getPartnerPhoto().takeIf { it.isSuccessful }?.body()?.bytes() }.getOrNull()
 
         suspend fun saveName(name: String) {
             val response = api.setName(SetNameRequest(name))

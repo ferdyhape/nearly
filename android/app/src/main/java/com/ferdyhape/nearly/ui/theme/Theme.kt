@@ -75,10 +75,16 @@ private val NearlyShapes =
         extraLarge = RoundedCornerShape(Dimens.RadiusLarge),
     )
 
+/** Dark theme is parked: set to false to re-enable following the system (owner choice, 2026-12-10). */
+const val FORCE_LIGHT_THEME = true
+
+@Composable
+fun nearlyDarkTheme(): Boolean = !FORCE_LIGHT_THEME && isSystemInDarkTheme()
+
 /** Fixed brand colors: no dynamic color, so both phones look identical (owner choice, 2026-12-09). */
 @Composable
 fun NearlyTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = nearlyDarkTheme(),
     content: @Composable () -> Unit,
 ) {
     CompositionLocalProvider(LocalNearlyColors provides if (darkTheme) DarkNearlyColors else LightNearlyColors) {

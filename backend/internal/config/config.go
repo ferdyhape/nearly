@@ -22,6 +22,8 @@ type Config struct {
 	// FCMCredentialsFile is the path to the Firebase service-account JSON
 	// used to wake phones. Empty disables push (phones then only pull).
 	FCMCredentialsFile string
+	// LogDir is where daily log files are written; empty means stderr only.
+	LogDir string
 }
 
 // Load reads the configuration from environment variables.
@@ -44,5 +46,10 @@ func Load() (Config, error) {
 		photoDir = "photos"
 	}
 
-	return Config{Addr: addr, DatabaseURL: databaseURL, PhotoDir: photoDir, FCMCredentialsFile: os.Getenv("FCM_SERVICE_ACCOUNT_FILE")}, nil
+	logDir := os.Getenv("NEARLY_LOG_DIR")
+	if logDir == "" {
+		logDir = "logs"
+	}
+
+	return Config{Addr: addr, DatabaseURL: databaseURL, PhotoDir: photoDir, FCMCredentialsFile: os.Getenv("FCM_SERVICE_ACCOUNT_FILE"), LogDir: logDir}, nil
 }

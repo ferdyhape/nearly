@@ -1,9 +1,9 @@
 package com.ferdyhape.nearly.ui.map
 
-import androidx.compose.animation.AnimatedVisibility
+import android.graphics.Bitmap
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
@@ -39,14 +39,27 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Constraints
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -103,6 +116,8 @@ internal fun PartnerSheet(
     now: Instant,
     sharing: SharingUi,
     actions: SheetActions,
+    folded: Boolean,
+    onFoldedChange: (Boolean) -> Unit,
 ) {
     val spot = state.spot
     val minutes = spot?.let { Duration.between(it.recordedAt, now).toMinutes().coerceAtLeast(0) }
@@ -111,7 +126,23 @@ internal fun PartnerSheet(
             spot?.let { distanceMeters(own.latitude, own.longitude, it.latitude, it.longitude) }
         }
     val name = state.partnerName.ifBlank { stringResource(R.string.map_partner_label) }
-    var folded by rememberSaveable { mutableStateOf(false) }
+    // 0 = open, 1 = folded; follows the finger while dragging, then settles.
+    var fold by remember { mutableFloatStateOf(if (folded) 1f else 0f) }
+    var bodyHeight by remember { mutableIntStateOf(0) }
+    var dragging by remember { mutableStateOf(false) }
+    val settle = rememberUpdatedState(onFoldedChange)
+    val scope = rememberCoroutineScope()
+    var anim by remember { mutableStateOf<Job?>(null) }
+    fun animateTo(target: Boolean) {
+        anim?.cancel()
+        anim =
+            scope.launch {
+                animate(fold, if (target) 1f else 0f, animationSpec = tween(Motion.BASE, easing = Motion.EaseOut)) { v, _ ->
+                    fold = v
+                }
+            }
+    }
+    LaunchedEffect(folded) { if (!dragging) animateTo(folded) }
     val dragThreshold = with(LocalDensity.current) { Dimens.DragThreshold.toPx() }
     Surface(
         shape = RoundedCornerShape(topStart = Dimens.RadiusLarge, topEnd = Dimens.RadiusLarge),
@@ -123,11 +154,27 @@ internal fun PartnerSheet(
                 .pointerInput(Unit) {
                     var total = 0f
                     detectVerticalDragGestures(
-                        onDragStart = { total = 0f },
-                        onDragEnd = {
-                            if (abs(total) > dragThreshold) folded = total > 0
+                        onDragStart = {
+                            total = 0f
+                            dragging = true
+                            anim?.cancel()
                         },
-                        onVerticalDrag = { _, delta -> total += delta },
+                        onDragEnd = {
+                            dragging = false
+                            val target = if (abs(total) > dragThreshold) total > 0 else fold > 0.5f
+                            animateTo(target)
+                            settle.value(target)
+                        },
+                        onDragCancel = {
+                            dragging = false
+                            val target = fold > 0.5f
+                            animateTo(target)
+                            settle.value(target)
+                        },
+                        onVerticalDrag = { _, delta ->
+                            total += delta
+                            if (bodyHeight > 0) fold = (fold + delta / bodyHeight).coerceIn(0f, 1f)
+                        },
                     )
                 },
     ) {
@@ -143,15 +190,20 @@ internal fun PartnerSheet(
             GrabHandle(
                 Modifier.align(Alignment.CenterHorizontally),
                 folded = folded,
-                onToggle = { folded = !folded },
+                onToggle = { onFoldedChange(!folded) },
             )
             if (spot != null || state.partnerPaused) {
-                SheetHeader(spot, minutes, state.partnerPaused, sharing.paused, now, name)
+                SheetHeader(spot, minutes, state.partnerPaused, sharing.paused, now, name, state.partnerPhoto)
             }
-            AnimatedVisibility(
-                visible = !folded,
-                enter = expandVertically(tween(Motion.BASE, easing = Motion.EaseOut), expandFrom = Alignment.Bottom),
-                exit = shrinkVertically(tween(Motion.BASE, easing = Motion.EaseOut), shrinkTowards = Alignment.Bottom),
+            Box(
+                Modifier
+                    .clipToBounds()
+                    .layout { measurable, constraints ->
+                        val placeable = measurable.measure(constraints.copy(maxHeight = Constraints.Infinity))
+                        bodyHeight = placeable.height
+                        val shown = (placeable.height * (1f - fold)).toInt()
+                        layout(placeable.width, shown) { placeable.placeRelative(0, shown - placeable.height) }
+                    }.alpha(1f - fold),
             ) {
                 SheetBody(state, spot, minutes, distance, sharing, actions, name)
             }
@@ -237,6 +289,7 @@ private fun SheetHeader(
     iPaused: Boolean,
     now: Instant,
     label: String,
+    photo: Bitmap?,
 ) {
     val chip = partnerChip(spot, minutes, partnerPaused, now)
     val stale = minutes != null && minutes >= STALE_AFTER_MINUTES
@@ -250,12 +303,22 @@ private fun SheetHeader(
             else -> null
         }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.GapField)) {
-        PersonDot(
-            initial = label.take(1).uppercase(),
-            size = Dimens.Avatar48,
-            partner = true,
-            modifier = Modifier.alpha(if (dim) Dimens.OpacityDim else 1f),
-        )
+        val dotModifier = Modifier.alpha(if (dim) Dimens.OpacityDim else 1f)
+        if (photo != null) {
+            Image(
+                bitmap = photo.asImageBitmap(),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = dotModifier.size(Dimens.Avatar48).clip(CircleShape),
+            )
+        } else {
+            PersonDot(
+                initial = label.take(1).uppercase(),
+                size = Dimens.Avatar48,
+                partner = true,
+                modifier = dotModifier,
+            )
+        }
         Column(modifier = Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (caption != null) {

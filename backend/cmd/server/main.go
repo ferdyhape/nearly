@@ -11,6 +11,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/ferdyhape/nearly/backend/internal/applog"
 	"github.com/ferdyhape/nearly/backend/internal/config"
 	"github.com/ferdyhape/nearly/backend/internal/httpapi"
 	"github.com/ferdyhape/nearly/backend/internal/location"
@@ -19,6 +20,9 @@ import (
 	"github.com/ferdyhape/nearly/backend/internal/push"
 	"github.com/ferdyhape/nearly/backend/internal/storage"
 )
+
+// logKeepDays is how long daily log files are kept (spec Decision #56).
+const logKeepDays = 7
 
 // purgeLoop removes location points past the retention setting once an hour
 // (spec Decisions #4, #9, #15). It is server-side housekeeping, not polling
@@ -39,7 +43,9 @@ func main() {
 	if err != nil {
 		log.Fatalf("config: %v", err)
 	}
-
+	if err := applog.Setup(cfg.LogDir, logKeepDays); err != nil {
+		log.Fatalf("log dir: %v", err)
+	}
 	db, err := storage.Open(context.Background(), cfg.DatabaseURL)
 	if err != nil {
 		log.Fatalf("database: %v", err)

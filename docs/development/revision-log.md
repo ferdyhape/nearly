@@ -35,6 +35,20 @@ This file is a chronological INDEX pointing to those changes, not a substitute f
 
 -----
 
+## 2026-12-11 — Partner pin, live sheet drag, light theme, server log (owner-directed)
+
+**Type:** decision
+**Context:** Manual testing on two phones showed the partner's profile never refreshing, a plain dot on the map, a sheet that only moved after the finger lifted, and a sheet that stayed open when the map was tapped. A production 500 on linking was also traced.
+**Statement/revision:** "titik itu bukankah harusnya nama inisial bulat ... jika ada fotonya maka diganti fotonya"; "card profile partner dapat digeser"; "ketika klik map maka otomatis card ... tertutup"; "force ke light mode dulu ... jangan dihapus".
+**Decision:**
+- The partner's name and photo are re-read on every map refresh; the photo only downloads when its version changes (no new polling, Decision #49 unchanged).
+- The partner's map pin is a round avatar (photo, or initial on the brand colour) with a white ring.
+- The bottom sheet follows the finger while dragging and settles open or folded. Tapping empty map folds it; tapping the partner's pin opens it (my choice, owner may change it).
+- The app is forced to light mode (`FORCE_LIGHT_THEME` in `Theme.kt`); dark theme code and the night widget colours are kept in `android/app/disabled/`.
+- Backend logging of all events with 7-day deletion is Decision #56. The database connection now always sets `parseTime=true` because production's DSN lacked it (fixes the 500 on redeeming a link code).
+**Documents updated:** this log.
+**Code impact:** `ui/map/*` (AvatarMarker, PartnerMapView, PartnerSheet, PartnerMapScreen, PartnerMapViewModel), `data/ProfileRepository.kt`, `data/network/NearlyApi.kt`, `ui/theme/Theme.kt`, `backend/internal/storage/store.go`.
+
 ## 2026-12-10 — UI redesign direction approved (mockup v3-2) and design tokens
 
 **Type:** decision

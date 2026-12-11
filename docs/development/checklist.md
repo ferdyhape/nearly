@@ -9,7 +9,7 @@ Two parts: (1) a template Definition of Done reused for every module, (2) a stat
 - [ ] Implementation in dependency order: backend first (database, logic, request handling), then the Android app.
 - [ ] The documented data model matches what was built; if it deviates, [02-data-model.md](../architecture/02-data-model.md) is updated in the same change.
 - [ ] Access check: only the two users of a pair can read the pair's data; a user outside the pair gets nothing (PRD 01).
-- [ ] Logging/audit: Not applicable — decided 2026-12-09 by the owner (no audit log of live requests).
+- [ ] Logging/audit: no product audit log of live requests (decided 2026-12-09). A technical server log kept 7 days exists for troubleshooting (spec Decision #56, 2026-12-10).
 - [ ] Backend tests: `go test ./...` passes and covers the module's server logic (for example moving/stationary, dwell time, retention, pause).
 - [ ] Android: the module's manual test steps were run on a real phone and the result is written in the work log. For location work, confirm precise tracking does not run outside a live session.
 - [ ] Automatic checks on the pull request are green (Phase 0 sets them up): formatting, linters, Android Lint, and the dependency vulnerability scan.

@@ -71,7 +71,7 @@ func NewHandler(pairingService *pairing.Service, locationService *location.Servi
 		}
 	}
 
-	return mux
+	return accessLog(mux)
 }
 
 //go:embed landing.html

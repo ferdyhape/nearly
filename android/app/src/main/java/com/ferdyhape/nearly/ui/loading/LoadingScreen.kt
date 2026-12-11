@@ -6,7 +6,6 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -46,6 +45,7 @@ import com.ferdyhape.nearly.ui.theme.Aubergine
 import com.ferdyhape.nearly.ui.theme.AubergineOutline
 import com.ferdyhape.nearly.ui.theme.AubergineVariant
 import com.ferdyhape.nearly.ui.theme.Blush90
+import com.ferdyhape.nearly.ui.theme.nearlyDarkTheme
 import com.ferdyhape.nearly.ui.theme.Orchid80
 import com.ferdyhape.nearly.ui.theme.Plum30
 import com.ferdyhape.nearly.ui.theme.Plum40
@@ -90,7 +90,7 @@ fun LoadingScreen(
     modifier: Modifier = Modifier,
     hold: Boolean = false,
 ) {
-    val dark = isSystemInDarkTheme()
+    val dark = nearlyDarkTheme()
     val background = if (dark) Aubergine else Blush90
     val ink = if (dark) Color.White else Plum30
     val soft = if (dark) AubergineOutline else PlumInkVariant

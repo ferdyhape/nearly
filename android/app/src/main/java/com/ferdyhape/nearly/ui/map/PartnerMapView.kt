@@ -2,6 +2,7 @@ package com.ferdyhape.nearly.ui.map
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Color
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.tween
@@ -45,6 +46,7 @@ private const val PARTNER_SOURCE = "partner-source"
 private const val OWN_SOURCE = "own-source"
 private const val ACCURACY_LAYER = "partner-accuracy"
 private const val PARTNER_LAYER = "partner-dot"
+private const val AVATAR_IMAGE = "partner-avatar"
 private const val OWN_LAYER = "own-dot"
 private const val PULSE_LAYER = "partner-pulse"
 private const val PULSE_GROWTH = 20f
@@ -137,6 +139,13 @@ fun PartnerMapView(
             }
         }
     }
+    LaunchedEffect(map, styleReady, state.partnerName, state.partnerPhoto) {
+        val style = if (styleReady) map?.style else null
+        style?.addImage(
+            AVATAR_IMAGE,
+            avatarMarker(state.partnerName, state.partnerPhoto, Color.parseColor(PARTNER_COLOR), dp),
+        )
+    }
     LaunchedEffect(map, styleReady, live) {
         val style = if (styleReady) map?.style else null
         if (style != null) pulsePartner(style, live)
@@ -222,27 +231,29 @@ private fun addLayers(style: Style) {
     style.addLayer(
         CircleLayer(PULSE_LAYER, PARTNER_SOURCE).withProperties(
             PropertyFactory.circleColor(PARTNER_COLOR),
-            PropertyFactory.circleRadius(DOT_RADIUS),
+            PropertyFactory.circleRadius(MARKER_RADIUS_DP),
             PropertyFactory.circleOpacity(0f),
         ),
     )
     style.addLayer(dotLayer(OWN_LAYER, OWN_SOURCE, OWN_COLOR))
-    style.addLayer(dotLayer(PARTNER_LAYER, PARTNER_SOURCE, PARTNER_COLOR))
+    style.addLayer(
+        SymbolLayer(PARTNER_LAYER, PARTNER_SOURCE).withProperties(
+            PropertyFactory.iconImage(AVATAR_IMAGE),
+            PropertyFactory.iconAllowOverlap(true),
+            PropertyFactory.iconIgnorePlacement(true),
+        ),
+    )
 }
 
-/** Fades the partner's dot when the position is old or sharing is paused (the mockup's dimmed pin). */
+/** Fades the partner's pin when the position is old or sharing is paused (the mockup's dimmed pin). */
 private fun dimPartner(
     style: Style,
     dim: Boolean,
 ) {
     val alpha = if (dim) Dimens.OpacityDim else 1f
-    val layer = style.getLayerAs<CircleLayer>(PARTNER_LAYER) ?: return
-    layer.setCircleOpacityTransition(TransitionOptions(Motion.SLOW.toLong(), 0))
-    layer.setCircleStrokeOpacityTransition(TransitionOptions(Motion.SLOW.toLong(), 0))
-    layer.setProperties(
-        PropertyFactory.circleOpacity(alpha),
-        PropertyFactory.circleStrokeOpacity(alpha),
-    )
+    val layer = style.getLayerAs<SymbolLayer>(PARTNER_LAYER) ?: return
+    layer.setIconOpacityTransition(TransitionOptions(Motion.SLOW.toLong(), 0))
+    layer.setProperties(PropertyFactory.iconOpacity(alpha))
 }
 
 /** A ring that grows and fades around the partner's dot while a live session runs; off otherwise. */
@@ -261,7 +272,7 @@ private suspend fun pulsePartner(
         animationSpec = infiniteRepeatable(tween(Motion.LOOP, easing = Motion.EaseOut)),
     ) { t, _ ->
         layer.setProperties(
-            PropertyFactory.circleRadius(DOT_RADIUS + PULSE_GROWTH * t),
+            PropertyFactory.circleRadius(MARKER_RADIUS_DP + PULSE_GROWTH * t),
             PropertyFactory.circleOpacity(PULSE_ALPHA * (1f - t)),
         )
     }

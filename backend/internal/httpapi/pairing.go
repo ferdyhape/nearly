@@ -3,6 +3,7 @@ package httpapi
 import (
 	"encoding/json"
 	"errors"
+	"log"
 	"net/http"
 	"strings"
 	"time"
@@ -37,9 +38,10 @@ func (h *pairingHandlers) requireAuth(next http.HandlerFunc) http.HandlerFunc {
 			return
 		}
 		if err != nil {
-			writeError(w, http.StatusInternalServerError, "internal error")
+			internalError(w, "authenticate", err)
 			return
 		}
+		noteUser(r.Context(), userID)
 		next(w, r.WithContext(contextWithUserID(r.Context(), userID)))
 	}
 }
@@ -62,7 +64,7 @@ type createAccountResponse struct {
 func (h *pairingHandlers) createAccount(w http.ResponseWriter, r *http.Request) {
 	account, err := h.service.CreateAccount(r.Context())
 	if err != nil {
-		writeError(w, http.StatusInternalServerError, "internal error")
+		internalError(w, "create account", err)
 		return
 	}
 	writeJSON(w, http.StatusCreated, createAccountResponse{
@@ -82,7 +84,7 @@ func (h *pairingHandlers) createLinkCode(w http.ResponseWriter, r *http.Request)
 	userID := userIDFromContext(r.Context())
 	code, expiresAt, err := h.service.CreateLinkCode(r.Context(), userID)
 	if err != nil {
-		writeError(w, http.StatusInternalServerError, "internal error")
+		internalError(w, "create link code", err)
 		return
 	}
 	writeJSON(w, http.StatusCreated, createLinkCodeResponse{Code: code, ExpiresAt: expiresAt})
@@ -113,7 +115,7 @@ func (h *pairingHandlers) redeemLinkCode(w http.ResponseWriter, r *http.Request)
 	case errors.Is(err, pairing.ErrAlreadyPaired):
 		writeError(w, http.StatusConflict, "a user in this exchange is already paired")
 	default:
-		writeError(w, http.StatusInternalServerError, "internal error")
+		internalError(w, "redeem link code", err)
 	}
 }
 
@@ -131,7 +133,7 @@ func (h *pairingHandlers) getPair(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err != nil {
-		writeError(w, http.StatusInternalServerError, "internal error")
+		internalError(w, "get pair", err)
 		return
 	}
 	writeJSON(w, http.StatusOK, pairResponse{PairID: pairID})
@@ -148,7 +150,7 @@ func (h *pairingHandlers) unlinkPair(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err != nil {
-		writeError(w, http.StatusInternalServerError, "internal error")
+		internalError(w, "unlink pair", err)
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
@@ -178,7 +180,7 @@ func (h *pairingHandlers) recoverDevice(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	if err != nil {
-		writeError(w, http.StatusInternalServerError, "internal error")
+		internalError(w, "recover device", err)
 		return
 	}
 	writeJSON(w, http.StatusCreated, recoverDeviceResponse{DeviceToken: device.DeviceToken})
@@ -188,6 +190,12 @@ func writeJSON(w http.ResponseWriter, status int, body any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(body)
+}
+
+// internalError logs the cause (never shown to the client) and replies 500.
+func internalError(w http.ResponseWriter, what string, err error) {
+	log.Printf("%s: %v", what, err)
+	writeError(w, http.StatusInternalServerError, "internal error")
 }
 
 func writeError(w http.ResponseWriter, status int, message string) {

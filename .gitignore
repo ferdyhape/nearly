@@ -4,6 +4,8 @@ docs/development/server-access.md
 
 # Go
 backend/bin/
+backend/logs/
+scripts/deploy-backend.ps1
 *.test
 *.out
 
