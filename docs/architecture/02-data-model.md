@@ -6,7 +6,7 @@
 
 ## 1. Overview
 
-Structured data lives in the MySQL-compatible database on the VPS. Points that have not yet been sent are kept temporarily on the phone while it is offline (decided 2026-12-08). No data is stored by third parties except the push token handled by FCM. A live request is not stored as a record (decided 2026-12-08: no audit log).
+Structured data lives in the MySQL-compatible database on the VPS. Points that have not yet been sent are kept temporarily on the phone while it is offline (decided 2026-12-08). No data is stored by third parties except the push token handled by FCM. A live request is not stored as a record (decided 2026-12-08: no audit log); only the 7-day technical server log mentions it (spec Decision #56).
 
 ## 2. Entities and Relationships
 

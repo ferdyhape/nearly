@@ -27,26 +27,6 @@ func NewPairingStore(db *sql.DB) *PairingStore {
 	return &PairingStore{db: db}
 }
 
-// CreateUser inserts a new, unpaired user with its recovery key hash.
-func (s *PairingStore) CreateUser(ctx context.Context, userID, recoveryKeyHash string) error {
-	_, err := s.db.ExecContext(ctx,
-		`INSERT INTO users (id, recovery_key_hash) VALUES (?, ?)`,
-		userID, recoveryKeyHash)
-	return err
-}
-
-// UserIDByRecoveryKeyHash resolves a presented recovery key hash to the
-// user it belongs to (F5: move to a new phone).
-func (s *PairingStore) UserIDByRecoveryKeyHash(ctx context.Context, recoveryKeyHash string) (string, error) {
-	var userID string
-	err := s.db.QueryRowContext(ctx,
-		`SELECT id FROM users WHERE recovery_key_hash = ?`, recoveryKeyHash).Scan(&userID)
-	if errors.Is(err, sql.ErrNoRows) {
-		return "", ErrNotFound
-	}
-	return userID, err
-}
-
 // CreateDevice inserts a device, identified later by its token hash.
 func (s *PairingStore) CreateDevice(ctx context.Context, deviceID, userID, tokenHash string) error {
 	_, err := s.db.ExecContext(ctx,

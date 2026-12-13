@@ -35,11 +35,20 @@ interface ControlsApi {
     @POST("live")
     suspend fun requestLive(): Response<LiveResponse>
 
+    @DELETE("live")
+    suspend fun stopLive(): Response<Unit>
+
     @GET("locations/history")
     suspend fun history(
         @Query("who") who: String,
         @Query("hours") hours: Int,
     ): Response<HistoryResponse>
+
+    @GET("locations/timeline")
+    suspend fun timeline(
+        @Query("who") who: String,
+        @Query("hours") hours: Int,
+    ): Response<TimelineResponse>
 
     @DELETE("locations/me")
     suspend fun deleteMyData(): Response<Unit>
@@ -48,7 +57,38 @@ interface ControlsApi {
     suspend fun setRetention(
         @Body request: RetentionRequest,
     ): Response<ControlsResponse>
+
+    @GET("settings")
+    suspend fun settings(): Response<SettingsDto>
+
+    @PUT("settings")
+    suspend fun saveSettings(
+        @Body request: SettingsDto,
+    ): Response<SettingsDto>
 }
+
+@Serializable
+data class SettingsDto(
+    // No defaults: the JSON encoder skips default values, so a `true` or 15 would never reach the server.
+    @SerialName("notify_arrive") val notifyArrive: Boolean,
+    @SerialName("notify_leave") val notifyLeave: Boolean,
+    @SerialName("notify_battery") val notifyBattery: Boolean,
+    @SerialName("notify_live") val notifyLive: Boolean,
+    @SerialName("low_battery_pct") val lowBatteryPct: Int,
+)
+
+/** Registers the FCM wake-up token (spec Decision #7). */
+interface PushApi {
+    @PUT("push-token")
+    suspend fun setPushToken(
+        @Body request: PushTokenRequest,
+    ): Response<Unit>
+}
+
+@Serializable
+data class PushTokenRequest(
+    val token: String,
+)
 
 @Serializable
 data class RetentionRequest(
@@ -86,6 +126,19 @@ data class PauseRequest(
 data class LiveResponse(
     val started: Boolean = false,
     @SerialName("live_until") val liveUntil: String? = null,
+)
+
+@Serializable
+data class VisitResponse(
+    val place: String = "",
+    val from: String? = null,
+    val to: String? = null,
+    val ongoing: Boolean = false,
+)
+
+@Serializable
+data class TimelineResponse(
+    val visits: List<VisitResponse> = emptyList(),
 )
 
 @Serializable

@@ -2,6 +2,10 @@ package com.ferdyhape.nearly.ui.map
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Color
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -18,8 +22,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.ferdyhape.nearly.BuildConfig
+import com.ferdyhape.nearly.data.controls.Place
 import com.ferdyhape.nearly.data.location.Fix
 import com.ferdyhape.nearly.data.location.PartnerSpot
+import com.ferdyhape.nearly.ui.theme.Dimens
+import com.ferdyhape.nearly.ui.theme.Motion
 import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraUpdate
 import org.maplibre.android.camera.CameraUpdateFactory
@@ -33,13 +40,19 @@ import org.maplibre.android.style.layers.CircleLayer
 import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.PropertyFactory
 import org.maplibre.android.style.layers.SymbolLayer
+import org.maplibre.android.style.layers.TransitionOptions
 import org.maplibre.android.style.sources.GeoJsonSource
 
 private const val PARTNER_SOURCE = "partner-source"
 private const val OWN_SOURCE = "own-source"
 private const val ACCURACY_LAYER = "partner-accuracy"
 private const val PARTNER_LAYER = "partner-dot"
+private const val AVATAR_IMAGE = "partner-avatar"
+private const val OWN_AVATAR_IMAGE = "own-avatar"
 private const val OWN_LAYER = "own-dot"
+private const val PULSE_LAYER = "partner-pulse"
+private const val PULSE_GROWTH = 20f
+private const val PULSE_ALPHA = 0.4f
 private const val LINE_SOURCE = "link-source"
 private const val LINE_LAYER = "link-line"
 private const val LINE_LABEL_LAYER = "link-label"
@@ -58,8 +71,6 @@ private const val SINGLE_POINT_ZOOM = 15.0
 private const val INSET_SIDE_DP = 80
 private const val INSET_TOP_DP = 100
 private const val INSET_BOTTOM_DP = 230
-private const val DOT_RADIUS = 8f
-private const val DOT_STROKE = 3f
 private const val ACCURACY_ALPHA = 0.18f
 private const val PARTNER_COLOR = "#7A3E8E"
 private const val OWN_COLOR = "#2B6CB0"
@@ -76,8 +87,12 @@ private fun styleUrl() = "https://api.maptiler.com/maps/streets-v2/style.json?ke
 fun PartnerMapView(
     state: PartnerMapState.Shown,
     distanceLabel: String?,
+    live: Boolean,
+    dim: Boolean,
     focus: MapFocus?,
+    places: PlaceLayerState,
     onPick: (FocusTarget?) -> Unit,
+    onPickPlace: (Place) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -86,7 +101,10 @@ fun PartnerMapView(
     var styleReady by remember { mutableStateOf(false) }
     var framed by remember { mutableStateOf(false) }
     val pick by rememberUpdatedState(onPick)
+    val placePicked by rememberUpdatedState(onPickPlace)
     val latest by rememberUpdatedState(state)
+    val latestPlaces by rememberUpdatedState(places.places)
+    val pins = rememberPinBitmaps()
     val dp = context.resources.displayMetrics.density
 
     MapLifecycle(mapView)
@@ -104,21 +122,39 @@ fun PartnerMapView(
                 (ATTRIBUTION_ABOVE_PANEL_DP * density).toInt(),
             )
             m.setStyle(Style.Builder().fromUri(styleUrl())) { style ->
-                addLayers(style)
+                addLayers(style, pins)
                 styleReady = true
             }
             m.addOnMapClickListener { latLng ->
                 val hit = pickAt(m, latLng, density, latest)
-                pick(hit)
-                hit != null
+                val place = if (hit == null) pickPlace(m, latLng, density, latestPlaces) else null
+                if (place != null) placePicked(place) else pick(hit)
+                hit != null || place != null
             }
         }
         onDispose {}
     }
+    var lastPartner by remember { mutableStateOf<LatLng?>(null) }
     LaunchedEffect(map, styleReady, state, distanceLabel) {
         val m = map
         if (m != null && styleReady) {
-            m.getStyle { showSpots(it, state, distanceLabel) }
+            val target = state.spot?.let { LatLng(it.latitude, it.longitude) }
+            val from = lastPartner
+            lastPartner = target
+            // While live, glide the dot to the new point instead of jumping.
+            if (live && from != null && target != null && from != target && distanceM(from, target) < GLIDE_MAX_M) {
+                val style = m.style
+                if (style != null) {
+                    showSpots(style, state, distanceLabel, skipPartner = true)
+                    animate(0f, 1f, animationSpec = tween(Motion.SLOW)) { t, _ ->
+                        val lat = from.latitude + (target.latitude - from.latitude) * t
+                        val lng = from.longitude + (target.longitude - from.longitude) * t
+                        style.getSourceAs<GeoJsonSource>(PARTNER_SOURCE)?.setGeoJson(pointJson(lat, lng))
+                    }
+                }
+            } else {
+                m.getStyle { showSpots(it, state, distanceLabel) }
+            }
             // Frame both points once; later polls must not undo where the user panned to.
             if (!framed) {
                 framed = true
@@ -126,9 +162,40 @@ fun PartnerMapView(
             }
         }
     }
+    LaunchedEffect(map, styleReady, places) {
+        val style = if (styleReady) map?.style else null
+        if (style != null) showPlaces(style, places.places, places.areas)
+    }
+    LaunchedEffect(map, styleReady, state.partnerName, state.partnerPhoto) {
+        val style = if (styleReady) map?.style else null
+        style?.addImage(
+            AVATAR_IMAGE,
+            avatarMarker(state.partnerName, state.partnerPhoto, Color.parseColor(PARTNER_COLOR), dp),
+        )
+    }
+    LaunchedEffect(map, styleReady, state.ownName, state.ownPhoto) {
+        val style = if (styleReady) map?.style else null
+        style?.addImage(
+            OWN_AVATAR_IMAGE,
+            avatarMarker(state.ownName, state.ownPhoto, Color.parseColor(OWN_COLOR), dp),
+        )
+    }
+    LaunchedEffect(map, styleReady, live) {
+        val style = if (styleReady) map?.style else null
+        if (style != null) pulsePartner(style, live)
+    }
+    LaunchedEffect(map, styleReady, dim) {
+        val style = if (styleReady) map?.style else null
+        if (style != null) dimPartner(style, dim)
+    }
     LaunchedEffect(focus) {
         val m = map
-        if (m != null && focus != null) m.animateCamera(cameraFor(state, focus.target, dp))
+        if (m != null && focus != null) {
+            val at = focus.at
+            m.animateCamera(
+                if (at != null) CameraUpdateFactory.newLatLngZoom(at, placeZoom()) else cameraFor(state, focus.target, dp),
+            )
+        }
     }
     AndroidView(factory = { mapView }, modifier = modifier)
 }
@@ -171,7 +238,10 @@ private fun MapLifecycle(mapView: MapView) {
     }
 }
 
-private fun addLayers(style: Style) {
+private fun addLayers(
+    style: Style,
+    pins: Map<String, android.graphics.Bitmap>,
+) {
     style.addSource(GeoJsonSource(PARTNER_SOURCE))
     style.addSource(GeoJsonSource(OWN_SOURCE))
     style.addSource(GeoJsonSource(LINE_SOURCE))
@@ -200,30 +270,82 @@ private fun addLayers(style: Style) {
             PropertyFactory.circleOpacity(ACCURACY_ALPHA),
         ),
     )
-    style.addLayer(dotLayer(OWN_LAYER, OWN_SOURCE, OWN_COLOR))
-    style.addLayer(dotLayer(PARTNER_LAYER, PARTNER_SOURCE, PARTNER_COLOR))
+    addPlaceLayers(style, pins)
+    style.addLayer(
+        CircleLayer(PULSE_LAYER, PARTNER_SOURCE).withProperties(
+            PropertyFactory.circleColor(PARTNER_COLOR),
+            PropertyFactory.circleRadius(MARKER_RADIUS_DP),
+            PropertyFactory.circleOpacity(0f),
+        ),
+    )
+    style.addLayer(
+        SymbolLayer(OWN_LAYER, OWN_SOURCE).withProperties(
+            PropertyFactory.iconImage(OWN_AVATAR_IMAGE),
+            PropertyFactory.iconAllowOverlap(true),
+            PropertyFactory.iconIgnorePlacement(true),
+        ),
+    )
+    style.addLayer(
+        SymbolLayer(PARTNER_LAYER, PARTNER_SOURCE).withProperties(
+            PropertyFactory.iconImage(AVATAR_IMAGE),
+            PropertyFactory.iconAllowOverlap(true),
+            PropertyFactory.iconIgnorePlacement(true),
+        ),
+    )
 }
 
-private fun dotLayer(
-    id: String,
-    source: String,
-    color: String,
-) = CircleLayer(id, source).withProperties(
-    PropertyFactory.circleRadius(DOT_RADIUS),
-    PropertyFactory.circleColor(color),
-    PropertyFactory.circleStrokeColor("#FFFFFF"),
-    PropertyFactory.circleStrokeWidth(DOT_STROKE),
-)
+/** Fades the partner's pin when the position is old or sharing is paused (the mockup's dimmed pin). */
+private fun dimPartner(
+    style: Style,
+    dim: Boolean,
+) {
+    val alpha = if (dim) Dimens.OpacityDim else 1f
+    val layer = style.getLayerAs<SymbolLayer>(PARTNER_LAYER) ?: return
+    layer.setIconOpacityTransition(TransitionOptions(Motion.SLOW.toLong(), 0))
+    layer.setProperties(PropertyFactory.iconOpacity(alpha))
+}
+
+/** A ring that grows and fades around the partner's dot while a live session runs; off otherwise. */
+private suspend fun pulsePartner(
+    style: Style,
+    live: Boolean,
+) {
+    val layer = style.getLayerAs<CircleLayer>(PULSE_LAYER) ?: return
+    if (!live) {
+        layer.setProperties(PropertyFactory.circleOpacity(0f))
+        return
+    }
+    animate(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(Motion.LOOP, easing = Motion.EaseOut)),
+    ) { t, _ ->
+        layer.setProperties(
+            PropertyFactory.circleRadius(MARKER_RADIUS_DP + PULSE_GROWTH * t),
+            PropertyFactory.circleOpacity(PULSE_ALPHA * (1f - t)),
+        )
+    }
+}
+
+private const val GLIDE_MAX_M = 1_000.0
+
+private fun distanceM(
+    a: LatLng,
+    b: LatLng,
+): Double = a.distanceTo(b)
 
 private fun showSpots(
     style: Style,
     state: PartnerMapState.Shown,
     distanceLabel: String?,
+    skipPartner: Boolean = false,
 ) {
     val spot = state.spot
-    style.getSourceAs<GeoJsonSource>(PARTNER_SOURCE)?.setGeoJson(
-        spot?.let { pointJson(it.latitude, it.longitude) } ?: EMPTY_JSON,
-    )
+    if (!skipPartner) {
+        style.getSourceAs<GeoJsonSource>(PARTNER_SOURCE)?.setGeoJson(
+            spot?.let { pointJson(it.latitude, it.longitude) } ?: EMPTY_JSON,
+        )
+    }
     style.getSourceAs<GeoJsonSource>(OWN_SOURCE)?.setGeoJson(
         state.own?.let { pointJson(it.latitude, it.longitude) } ?: EMPTY_JSON,
     )
@@ -282,10 +404,17 @@ private fun cameraFor(
 }
 
 /** Which point the camera or the detail card is about. */
-enum class FocusTarget { Me, Partner, Both }
+enum class FocusTarget { Me, Partner, Both, Place }
 
-/** A focus request; the counter makes tapping the same button twice move the camera again. */
+/** The saved places drawn on the map; [areas] shows their radius circles. */
+data class PlaceLayerState(
+    val places: List<Place>,
+    val areas: Boolean,
+)
+
+/** A focus request; the counter makes tapping the same button twice move the camera again. [at] centres on a place. */
 data class MapFocus(
     val target: FocusTarget,
     val nonce: Int,
+    val at: LatLng? = null,
 )

@@ -11,11 +11,18 @@ import (
 )
 
 type placeJSON struct {
-	ID        string  `json:"id,omitempty"`
-	Name      string  `json:"name"`
-	Latitude  float64 `json:"latitude"`
-	Longitude float64 `json:"longitude"`
-	RadiusM   int     `json:"radius_m"`
+	ID          string  `json:"id,omitempty"`
+	Name        string  `json:"name"`
+	Latitude    float64 `json:"latitude"`
+	Longitude   float64 `json:"longitude"`
+	RadiusM     int     `json:"radius_m"`
+	Icon        string  `json:"icon,omitempty"`
+	CreatedByMe bool    `json:"created_by_me"`
+}
+
+func toPlaceJSON(p location.Place, uid string) placeJSON {
+	return placeJSON{ID: p.ID, Name: p.Name, Latitude: p.Latitude, Longitude: p.Longitude,
+		RadiusM: p.RadiusM, Icon: p.Icon, CreatedByMe: p.CreatedBy == uid}
 }
 
 type controlsJSON struct {
@@ -37,7 +44,7 @@ func decode(w http.ResponseWriter, r *http.Request, v any) bool {
 // fail maps a service error to an HTTP status.
 func fail(w http.ResponseWriter, err error) {
 	switch {
-	case errors.Is(err, location.ErrInvalidPlace), errors.Is(err, location.ErrBadPause), errors.Is(err, location.ErrBadRetention):
+	case errors.Is(err, location.ErrInvalidPlace), errors.Is(err, location.ErrBadSettings), errors.Is(err, location.ErrBadPause), errors.Is(err, location.ErrBadRetention), errors.Is(err, location.ErrBadPushToken):
 		writeError(w, http.StatusBadRequest, err.Error())
 	case errors.Is(err, location.ErrNotPaired):
 		writeError(w, http.StatusConflict, "not paired yet")
@@ -64,7 +71,7 @@ func (h *locationHandlers) listPlaces(w http.ResponseWriter, r *http.Request) {
 	}
 	out := make([]placeJSON, 0, len(places))
 	for _, p := range places {
-		out = append(out, placeJSON{p.ID, p.Name, p.Latitude, p.Longitude, p.RadiusM})
+		out = append(out, toPlaceJSON(p, h.uid(r)))
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"places": out})
 }
@@ -74,7 +81,7 @@ func (h *locationHandlers) savePlace(w http.ResponseWriter, r *http.Request) {
 	if !decode(w, r, &req) {
 		return
 	}
-	in := location.PlaceInput{Name: req.Name, Latitude: req.Latitude, Longitude: req.Longitude, RadiusM: req.RadiusM}
+	in := location.PlaceInput{Name: req.Name, Latitude: req.Latitude, Longitude: req.Longitude, RadiusM: req.RadiusM, Icon: req.Icon}
 	var p location.Place
 	var err error
 	status := http.StatusOK
@@ -88,7 +95,7 @@ func (h *locationHandlers) savePlace(w http.ResponseWriter, r *http.Request) {
 		fail(w, err)
 		return
 	}
-	writeJSON(w, status, placeJSON{p.ID, p.Name, p.Latitude, p.Longitude, p.RadiusM})
+	writeJSON(w, status, toPlaceJSON(p, h.uid(r)))
 }
 
 func (h *locationHandlers) deletePlace(w http.ResponseWriter, r *http.Request) {
@@ -133,6 +140,28 @@ func (h *locationHandlers) inbox(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"items": out})
 }
 
+func (h *locationHandlers) setPushToken(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Token string `json:"token"`
+	}
+	if !decode(w, r, &req) {
+		return
+	}
+	if err := h.service.SetPushToken(r.Context(), h.uid(r), req.Token); err != nil {
+		fail(w, err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (h *locationHandlers) clearPushToken(w http.ResponseWriter, r *http.Request) {
+	if err := h.service.ClearPushToken(r.Context(), h.uid(r)); err != nil {
+		fail(w, err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
 func (h *locationHandlers) ackInbox(w http.ResponseWriter, r *http.Request) {
 	upTo, err := strconv.ParseInt(r.URL.Query().Get("up_to"), 10, 64)
 	if err != nil || upTo < 0 {
@@ -157,6 +186,36 @@ func (h *locationHandlers) writeControls(w http.ResponseWriter, r *http.Request)
 		out.LiveUntil = &c.LiveUntil
 	}
 	writeJSON(w, http.StatusOK, out)
+}
+
+type settingsJSON struct {
+	NotifyArrive  bool `json:"notify_arrive"`
+	NotifyLeave   bool `json:"notify_leave"`
+	NotifyBattery bool `json:"notify_battery"`
+	NotifyLive    bool `json:"notify_live"`
+	LowBatteryPct int  `json:"low_battery_pct"`
+}
+
+func (h *locationHandlers) getSettings(w http.ResponseWriter, r *http.Request) {
+	u, err := h.service.MySettings(r.Context(), h.uid(r))
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, settingsJSON(u))
+}
+
+func (h *locationHandlers) putSettings(w http.ResponseWriter, r *http.Request) {
+	var req settingsJSON
+	if !decode(w, r, &req) {
+		return
+	}
+	u, err := h.service.SaveSettings(r.Context(), h.uid(r), location.Settings(req))
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, settingsJSON(u))
 }
 
 func (h *locationHandlers) pause(w http.ResponseWriter, r *http.Request) {
@@ -204,6 +263,14 @@ func (h *locationHandlers) requestLive(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"started": started, "live_until": until})
 }
 
+func (h *locationHandlers) stopLive(w http.ResponseWriter, r *http.Request) {
+	if err := h.service.StopLive(r.Context(), h.uid(r)); err != nil {
+		fail(w, err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
 func (h *locationHandlers) history(w http.ResponseWriter, r *http.Request) {
 	hours, _ := strconv.Atoi(r.URL.Query().Get("hours"))
 	pts, err := h.service.History(r.Context(), h.uid(r), r.URL.Query().Get("who"), hours)
@@ -216,6 +283,27 @@ func (h *locationHandlers) history(w http.ResponseWriter, r *http.Request) {
 		out = append(out, fromPoint(p))
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"points": out})
+}
+
+type visitJSON struct {
+	Place   string    `json:"place"`
+	From    time.Time `json:"from"`
+	To      time.Time `json:"to"`
+	Ongoing bool      `json:"ongoing"`
+}
+
+func (h *locationHandlers) timeline(w http.ResponseWriter, r *http.Request) {
+	hours, _ := strconv.Atoi(r.URL.Query().Get("hours"))
+	visits, err := h.service.Timeline(r.Context(), h.uid(r), r.URL.Query().Get("who"), hours)
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	out := make([]visitJSON, 0, len(visits))
+	for _, v := range visits {
+		out = append(out, visitJSON{Place: v.Place, From: v.From, To: v.To, Ongoing: v.Ongoing})
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"visits": out})
 }
 
 func (h *locationHandlers) deleteMyData(w http.ResponseWriter, r *http.Request) {

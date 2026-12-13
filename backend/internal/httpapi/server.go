@@ -3,6 +3,7 @@
 package httpapi
 
 import (
+	_ "embed"
 	"encoding/json"
 	"net/http"
 
@@ -14,30 +15,55 @@ import (
 
 // NewHandler returns the HTTP handler for the backend. pairingService is
 // nil in tests that only exercise /healthz.
-func NewHandler(pairingService *pairing.Service, locationService *location.Service, profileService *profile.Service) http.Handler {
+func NewHandler(pairingService *pairing.Service, locationService *location.Service, profileService *profile.Service, opts ...Option) http.Handler {
+	var o options
+	for _, opt := range opts {
+		opt(&o)
+	}
 	mux := http.NewServeMux()
+	mux.HandleFunc("GET /{$}", landing)
 	mux.HandleFunc("GET /healthz", healthz)
+	if o.releaseFile != "" {
+		mux.HandleFunc("GET /app/version", appVersion(o.releaseFile))
+	}
 
 	if pairingService != nil {
 		h := &pairingHandlers{service: pairingService}
-		// Guessable secrets (a link code, eventually a recovery key) are
+		// Anything guessable (a link code, a password, an emailed code) is
 		// rate limited per the engineering standards.
 		guessLimiter := ratelimit.New(1, 5)
 
-		mux.HandleFunc("POST /accounts", guessLimiter.Middleware(http.HandlerFunc(h.createAccount)).ServeHTTP)
+		if o.auth != nil {
+			a := &authHandlers{service: o.auth}
+			// Codes are also capped at 5 tries each, so this only blunts floods.
+			authLimiter := ratelimit.New(1, 30)
+			limited := func(f http.HandlerFunc) http.HandlerFunc {
+				return authLimiter.Middleware(f).ServeHTTP
+			}
+			mux.HandleFunc("POST /auth/register", limited(a.register))
+			mux.HandleFunc("POST /auth/register/verify", limited(a.verify))
+			mux.HandleFunc("POST /auth/login", limited(a.login))
+			mux.HandleFunc("POST /auth/google", limited(a.google))
+			mux.HandleFunc("POST /auth/password/forgot", limited(a.forgot))
+			mux.HandleFunc("POST /auth/password/reset", limited(a.reset))
+			mux.HandleFunc("GET /accounts/me", h.requireAuth(a.me))
+			mux.HandleFunc("POST /auth/logout", h.requireAuth(a.logout(h)))
+		}
+
 		mux.HandleFunc("POST /pairs/links", h.requireAuth(h.createLinkCode))
 		mux.HandleFunc("POST /pairs/links/redeem",
 			guessLimiter.Middleware(http.HandlerFunc(h.requireAuth(h.redeemLinkCode))).ServeHTTP)
 		mux.HandleFunc("GET /pairs/me", h.requireAuth(h.getPair))
 		mux.HandleFunc("DELETE /pairs/me", h.requireAuth(h.unlinkPair))
-		mux.HandleFunc("POST /devices/recovery",
-			guessLimiter.Middleware(http.HandlerFunc(h.recoverDevice)).ServeHTTP)
-
 		if locationService != nil {
 			l := &locationHandlers{service: locationService}
 			mux.HandleFunc("POST /locations", h.requireAuth(l.record))
 			mux.HandleFunc("GET /locations/partner", h.requireAuth(l.partner))
+			if o.liveStream {
+				mux.HandleFunc("GET /locations/partner/stream", h.requireAuth(l.partnerStream))
+			}
 			mux.HandleFunc("GET /locations/history", h.requireAuth(l.history))
+			mux.HandleFunc("GET /locations/timeline", h.requireAuth(l.timeline))
 			mux.HandleFunc("DELETE /locations/me", h.requireAuth(l.deleteMyData))
 			mux.HandleFunc("GET /places", h.requireAuth(l.listPlaces))
 			mux.HandleFunc("POST /places", h.requireAuth(l.savePlace))
@@ -46,11 +72,16 @@ func NewHandler(pairingService *pairing.Service, locationService *location.Servi
 			mux.HandleFunc("POST /places/events", h.requireAuth(l.placeEvent))
 			mux.HandleFunc("GET /inbox", h.requireAuth(l.inbox))
 			mux.HandleFunc("DELETE /inbox", h.requireAuth(l.ackInbox))
+			mux.HandleFunc("PUT /push-token", h.requireAuth(l.setPushToken))
+			mux.HandleFunc("DELETE /push-token", h.requireAuth(l.clearPushToken))
 			mux.HandleFunc("GET /controls", h.requireAuth(l.writeControls))
+			mux.HandleFunc("GET /settings", h.requireAuth(l.getSettings))
+			mux.HandleFunc("PUT /settings", h.requireAuth(l.putSettings))
 			mux.HandleFunc("PUT /controls/pause", h.requireAuth(l.pause))
 			mux.HandleFunc("DELETE /controls/pause", h.requireAuth(l.resume))
 			mux.HandleFunc("PUT /controls/retention", h.requireAuth(l.setRetention))
 			mux.HandleFunc("POST /live", h.requireAuth(l.requestLive))
+			mux.HandleFunc("DELETE /live", h.requireAuth(l.stopLive))
 		}
 
 		if profileService != nil {
@@ -65,7 +96,18 @@ func NewHandler(pairingService *pairing.Service, locationService *location.Servi
 		}
 	}
 
-	return mux
+	return accessLog(mux)
+}
+
+//go:embed landing.html
+var landingPage []byte
+
+// landing is the only public web page: a soft pointer to the GitHub repository.
+func landing(w http.ResponseWriter, _ *http.Request) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; img-src data:")
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	_, _ = w.Write(landingPage)
 }
 
 func healthz(w http.ResponseWriter, _ *http.Request) {

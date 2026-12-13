@@ -46,34 +46,22 @@ func NewService(store *storage.PairingStore) *Service {
 	return &Service{store: store}
 }
 
-// NewAccount is what CreateAccount returns: the recovery key is shown to the
-// user once and is never retrievable again.
-type NewAccount struct {
-	DeviceToken string
-	RecoveryKey string
-}
-
-// CreateAccount creates a new, unpaired user with its first device (F1).
-func (s *Service) CreateAccount(ctx context.Context) (NewAccount, error) {
-	userID := uuid.NewString()
-	recoveryKey, recoveryKeyHash, err := newSecret(20)
-	if err != nil {
-		return NewAccount{}, fmt.Errorf("generate recovery key: %w", err)
-	}
-	if err := s.store.CreateUser(ctx, userID, recoveryKeyHash); err != nil {
-		return NewAccount{}, fmt.Errorf("create user: %w", err)
-	}
-
-	deviceID := uuid.NewString()
+// IssueDevice gives userID a new device and returns its token. Signing in
+// (Google, email + password, password reset) always ends here.
+func (s *Service) IssueDevice(ctx context.Context, userID string) (string, error) {
 	deviceToken, deviceTokenHash, err := newSecret(32)
 	if err != nil {
-		return NewAccount{}, fmt.Errorf("generate device token: %w", err)
+		return "", fmt.Errorf("generate device token: %w", err)
 	}
-	if err := s.store.CreateDevice(ctx, deviceID, userID, deviceTokenHash); err != nil {
-		return NewAccount{}, fmt.Errorf("create device: %w", err)
+	if err := s.store.CreateDevice(ctx, uuid.NewString(), userID, deviceTokenHash); err != nil {
+		return "", fmt.Errorf("create device: %w", err)
 	}
+	return deviceToken, nil
+}
 
-	return NewAccount{DeviceToken: deviceToken, RecoveryKey: recoveryKey}, nil
+// SignOut removes the phone that holds deviceToken.
+func (s *Service) SignOut(ctx context.Context, deviceToken string) error {
+	return s.store.DeleteDevice(ctx, hashToken(deviceToken))
 }
 
 // Authenticate resolves a device token from an incoming request to the user
@@ -155,37 +143,6 @@ func (s *Service) Unlink(ctx context.Context, userID string) error {
 		return fmt.Errorf("unlink: %w", err)
 	}
 	return nil
-}
-
-// RecoveredDevice is what RecoverDevice returns: a new device token for the
-// account the recovery key belongs to.
-type RecoveredDevice struct {
-	DeviceToken string
-}
-
-// RecoverDevice issues a new device for the account identified by
-// recoveryKey (F5: move to a new phone). The recovery key itself is not
-// rotated: it is a high-entropy backup secret meant to be used more than
-// once if the owner replaces their phone again later.
-func (s *Service) RecoverDevice(ctx context.Context, recoveryKey string) (RecoveredDevice, error) {
-	userID, err := s.store.UserIDByRecoveryKeyHash(ctx, hashToken(recoveryKey))
-	if errors.Is(err, storage.ErrNotFound) {
-		return RecoveredDevice{}, ErrUnauthorized
-	}
-	if err != nil {
-		return RecoveredDevice{}, fmt.Errorf("look up recovery key: %w", err)
-	}
-
-	deviceID := uuid.NewString()
-	deviceToken, deviceTokenHash, err := newSecret(32)
-	if err != nil {
-		return RecoveredDevice{}, fmt.Errorf("generate device token: %w", err)
-	}
-	if err := s.store.CreateDevice(ctx, deviceID, userID, deviceTokenHash); err != nil {
-		return RecoveredDevice{}, fmt.Errorf("create device: %w", err)
-	}
-
-	return RecoveredDevice{DeviceToken: deviceToken}, nil
 }
 
 // newSecret returns a random secret of n bytes, base32-encoded for display,

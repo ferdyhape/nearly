@@ -7,6 +7,8 @@ import com.ferdyhape.nearly.data.controls.Place
 import com.ferdyhape.nearly.data.controls.PlacesRepository
 import com.ferdyhape.nearly.data.location.LocationSource
 import com.ferdyhape.nearly.data.places.GeofenceManager
+import com.ferdyhape.nearly.data.settings.LocalSettings
+import com.ferdyhape.nearly.ui.components.Toaster
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -36,7 +38,10 @@ class PlacesViewModel
         private val repository: PlacesRepository,
         private val geofences: GeofenceManager,
         private val location: LocationSource,
+        private val toaster: Toaster,
+        private val settings: LocalSettings,
     ) : ViewModel() {
+        val defaultRadiusM: Int get() = settings.defaultRadiusM
         private val _state = MutableStateFlow<PlacesState>(PlacesState.Loading)
         val state: StateFlow<PlacesState> = _state.asStateFlow()
 
@@ -66,30 +71,33 @@ class PlacesViewModel
         fun addHere(
             name: String,
             radiusM: Int,
+            icon: String?,
             onDone: () -> Unit,
-        ) = act(onDone) {
+        ) = act(onDone, R.string.toast_saved) {
             val fix = (location.currentFix() ?: location.lastKnownFix()) ?: return@act R.string.places_no_location
-            failureIf(repository.save(null, name.trim(), fix.latitude, fix.longitude, radiusM))
+            failureIf(repository.save(null, name.trim(), fix.latitude, fix.longitude, radiusM, icon))
         }
 
         fun update(
             place: Place,
             name: String,
             radiusM: Int,
+            icon: String?,
             onDone: () -> Unit,
-        ) = act(onDone) {
-            failureIf(repository.save(place.id, name.trim(), place.latitude, place.longitude, radiusM))
+        ) = act(onDone, R.string.toast_saved) {
+            failureIf(repository.save(place.id, name.trim(), place.latitude, place.longitude, radiusM, icon))
         }
 
         fun delete(
             place: Place,
             onDone: () -> Unit,
-        ) = act(onDone) { failureIf(repository.delete(place.id)) }
+        ) = act(onDone, R.string.toast_place_deleted) { failureIf(repository.delete(place.id)) }
 
         private fun failureIf(ok: Boolean): Int? = if (ok) null else R.string.places_failed
 
         private fun act(
             onDone: () -> Unit,
+            success: Int,
             block: suspend () -> Int?,
         ) {
             if (_busy.value) return
@@ -98,6 +106,7 @@ class PlacesViewModel
                 val failure = block()
                 _busy.value = false
                 if (failure == null) {
+                    toaster.show(success)
                     onDone()
                     load()
                 } else {

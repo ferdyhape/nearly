@@ -6,13 +6,21 @@ import androidx.lifecycle.viewModelScope
 import com.ferdyhape.nearly.R
 import com.ferdyhape.nearly.data.controls.ControlsRepository
 import com.ferdyhape.nearly.data.controls.GpxExporter
+import com.ferdyhape.nearly.data.controls.PlaceVisit
 import com.ferdyhape.nearly.data.controls.TrailPoint
 import com.ferdyhape.nearly.data.network.DEFAULT_RETENTION_DAYS
+import com.ferdyhape.nearly.ui.components.Toaster
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import javax.inject.Inject
 
 sealed interface TrailState {
@@ -20,9 +28,14 @@ sealed interface TrailState {
 
     data object Failed : TrailState
 
+    /** Both trails for the range; [partnerPaused] is true when the partner's trail could not be read (paused). */
     data class Loaded(
-        val points: List<TrailPoint>,
-    ) : TrailState
+        val mine: List<TrailPoint>,
+        val partner: List<TrailPoint>,
+        val partnerPaused: Boolean = false,
+    ) : TrailState {
+        val isEmpty: Boolean get() = mine.isEmpty() && partner.isEmpty()
+    }
 }
 
 private const val HOURS_PER_DAY = 24
@@ -47,10 +60,8 @@ class HistoryViewModel
     constructor(
         private val repository: ControlsRepository,
         private val exporter: GpxExporter,
+        private val toaster: Toaster,
     ) : ViewModel() {
-        private val _mine = MutableStateFlow(false)
-        val mine: StateFlow<Boolean> = _mine.asStateFlow()
-
         private val _range = MutableStateFlow(Range.Day)
         val range: StateFlow<Range> = _range.asStateFlow()
 
@@ -68,14 +79,14 @@ class HistoryViewModel
 
         val backupDue: Boolean get() = exporter.backupDue()
 
+        private val _visits = MutableStateFlow<List<PlaceVisit>?>(null)
+
+        /** Today's stays at saved places; null while loading or when they could not be read. */
+        val visits: StateFlow<List<PlaceVisit>?> = _visits.asStateFlow()
+
         init {
             load()
             viewModelScope.launch { repository.controls()?.let { _retention.value = it.retentionDays } }
-        }
-
-        fun pickWho(mine: Boolean) {
-            _mine.value = mine
-            load()
         }
 
         fun pickRange(range: Range) {
@@ -85,10 +96,30 @@ class HistoryViewModel
 
         fun load() {
             _trail.value = TrailState.Loading
+            _visits.value = null
             viewModelScope.launch {
-                val points = repository.history(_mine.value, _range.value.hours)
-                _trail.value = points?.let { TrailState.Loaded(it) } ?: TrailState.Failed
+                val hours = _range.value.hours
+                val (mine, partner) =
+                    coroutineScope {
+                        val mineTrail = async { repository.history(true, hours) }
+                        val partnerTrail = async { repository.history(false, hours) }
+                        mineTrail.await() to partnerTrail.await()
+                    }
+                _trail.value =
+                    if (mine == null && partner == null) {
+                        TrailState.Failed
+                    } else {
+                        TrailState.Loaded(mine.orEmpty(), partner.orEmpty(), partnerPaused = partner == null)
+                    }
             }
+            viewModelScope.launch { _visits.value = todayVisits() }
+        }
+
+        /** The Today timeline follows my partner, as in the mockup. */
+        private suspend fun todayVisits(): List<PlaceVisit>? {
+            val midnight = LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant()
+            val hours = Duration.between(midnight, Instant.now()).toHours().toInt() + 1
+            return repository.timeline(false, hours)?.filter { !it.to.isBefore(midnight) }
         }
 
         fun setRetention(days: Int) {
@@ -98,6 +129,7 @@ class HistoryViewModel
                 val updated = repository.setRetention(days)
                 updated?.let { _retention.value = it.retentionDays }
                 _message.value = if (updated == null) R.string.history_failed else null
+                if (updated != null) toaster.show(R.string.toast_retention, updated.retentionDays)
                 _busy.value = false
             }
         }
@@ -106,8 +138,12 @@ class HistoryViewModel
             name: String,
             onReady: (Uri) -> Unit,
         ) {
-            val points = (_trail.value as? TrailState.Loaded)?.points ?: return
-            viewModelScope.launch { onReady(exporter.export(name, points)) }
+            val loaded = _trail.value as? TrailState.Loaded ?: return
+            val points = loaded.partner.ifEmpty { loaded.mine }
+            viewModelScope.launch {
+                onReady(exporter.export(name, points))
+                toaster.show(R.string.toast_backup_saved)
+            }
         }
 
         fun deleteMine(onDone: () -> Unit) {
@@ -115,7 +151,8 @@ class HistoryViewModel
             viewModelScope.launch {
                 _busy.value = true
                 val ok = repository.deleteMyData()
-                _message.value = if (ok) R.string.history_deleted else R.string.history_failed
+                _message.value = if (ok) null else R.string.history_failed
+                if (ok) toaster.show(R.string.toast_history_deleted)
                 _busy.value = false
                 if (ok) {
                     load()

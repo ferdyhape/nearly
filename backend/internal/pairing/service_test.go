@@ -6,6 +6,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/google/uuid"
+
 	"github.com/ferdyhape/nearly/backend/internal/storage"
 )
 
@@ -30,13 +32,26 @@ func newTestService(t *testing.T) *Service {
 		t.Fatalf("migrate test database: %v", err)
 	}
 
-	for _, table := range []string{"inbox", "places", "location_points", "link_codes", "devices", "pair_members", "users", "pairs"} {
+	for _, table := range []string{"inbox", "places", "location_points", "link_codes", "devices", "pair_members", "users", "pairs", "email_codes"} {
 		if _, err := db.Exec("DELETE FROM " + table); err != nil {
 			t.Fatalf("clean table %s: %v", table, err)
 		}
 	}
 
 	return NewService(storage.NewPairingStore(db))
+}
+
+// testAccount is a throwaway account made straight in the store.
+type testAccount struct{ DeviceToken string }
+
+// CreateAccount makes a user and its first device for tests.
+func (s *Service) CreateAccount(ctx context.Context) (testAccount, error) {
+	userID := uuid.NewString()
+	if err := s.store.CreateIdentityUser(ctx, userID, userID+"@test.local", "", ""); err != nil {
+		return testAccount{}, err
+	}
+	token, err := s.IssueDevice(ctx, userID)
+	return testAccount{DeviceToken: token}, err
 }
 
 func TestCreateAccountAndAuthenticate(t *testing.T) {
@@ -47,8 +62,8 @@ func TestCreateAccountAndAuthenticate(t *testing.T) {
 	if err != nil {
 		t.Fatalf("CreateAccount: %v", err)
 	}
-	if account.DeviceToken == "" || account.RecoveryKey == "" {
-		t.Fatal("expected a non-empty device token and recovery key")
+	if account.DeviceToken == "" {
+		t.Fatal("expected a non-empty device token")
 	}
 
 	userID, err := svc.Authenticate(ctx, account.DeviceToken)
@@ -256,7 +271,7 @@ func TestUnlinkWhenNotPaired(t *testing.T) {
 	}
 }
 
-func TestRecoverDevice(t *testing.T) {
+func TestIssueDeviceAddsSecondDevice(t *testing.T) {
 	svc := newTestService(t)
 	ctx := context.Background()
 
@@ -264,34 +279,26 @@ func TestRecoverDevice(t *testing.T) {
 	if err != nil {
 		t.Fatalf("CreateAccount: %v", err)
 	}
+	userID, _ := svc.Authenticate(ctx, account.DeviceToken)
 
-	recovered, err := svc.RecoverDevice(ctx, account.RecoveryKey)
+	second, err := svc.IssueDevice(ctx, userID)
 	if err != nil {
-		t.Fatalf("RecoverDevice: %v", err)
+		t.Fatalf("IssueDevice: %v", err)
 	}
-	if recovered.DeviceToken == "" || recovered.DeviceToken == account.DeviceToken {
-		t.Fatalf("expected a new, distinct device token, got %q", recovered.DeviceToken)
+	if second == account.DeviceToken {
+		t.Fatal("expected a distinct device token")
 	}
-
-	userID, err := svc.Authenticate(ctx, recovered.DeviceToken)
-	if err != nil {
-		t.Fatalf("Authenticate with recovered token: %v", err)
+	if got, err := svc.Authenticate(ctx, second); err != nil || got != userID {
+		t.Fatalf("second device: user %q err %v, want %q", got, err, userID)
 	}
 
-	originalUserID, err := svc.Authenticate(ctx, account.DeviceToken)
-	if err != nil {
-		t.Fatalf("Authenticate with original token: %v", err)
+	if err := svc.SignOut(ctx, second); err != nil {
+		t.Fatalf("SignOut: %v", err)
 	}
-	if userID != originalUserID {
-		t.Fatalf("recovered device belongs to %q, want %q", userID, originalUserID)
+	if _, err := svc.Authenticate(ctx, second); err != ErrUnauthorized {
+		t.Fatalf("after sign out: got %v, want ErrUnauthorized", err)
 	}
-}
-
-func TestRecoverDeviceRejectsUnknownKey(t *testing.T) {
-	svc := newTestService(t)
-	ctx := context.Background()
-
-	if _, err := svc.RecoverDevice(ctx, "not-a-real-recovery-key"); err != ErrUnauthorized {
-		t.Fatalf("got %v, want ErrUnauthorized", err)
+	if _, err := svc.Authenticate(ctx, account.DeviceToken); err != nil {
+		t.Fatalf("the other phone must stay signed in: %v", err)
 	}
 }

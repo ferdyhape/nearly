@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="widget_surface">#FFF7EEF8</color>
+    <!-- Widgets cannot read Compose tokens, so these repeat Color.kt and Dimens.kt (surface, plum ink, amber). -->
+    <color name="widget_surface">#FFFFFFFF</color>
     <color name="widget_text">#FF34253A</color>
     <color name="widget_text_dim">#FF6F6074</color>
+    <color name="widget_warn">#FF9A5B00</color>
 
-    <dimen name="widget_radius">20dp</dimen>
+    <dimen name="widget_radius">28dp</dimen>
     <dimen name="widget_padding">12dp</dimen>
     <dimen name="widget_gap">4dp</dimen>
-    <dimen name="widget_text_main">20sp</dimen>
-    <dimen name="widget_text_body">14sp</dimen>
+    <dimen name="widget_text_main">24sp</dimen>
     <dimen name="widget_text_small">12sp</dimen>
 </resources>

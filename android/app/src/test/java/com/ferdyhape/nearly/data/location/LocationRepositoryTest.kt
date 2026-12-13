@@ -1,14 +1,15 @@
 package com.ferdyhape.nearly.data.location
 
-import com.ferdyhape.nearly.data.network.CreateAccountResponse
+import com.ferdyhape.nearly.data.network.AccountResponse
+import com.ferdyhape.nearly.data.network.AuthRequest
 import com.ferdyhape.nearly.data.network.CreateLinkCodeResponse
+import com.ferdyhape.nearly.data.network.GoogleRequest
 import com.ferdyhape.nearly.data.network.NearlyApi
 import com.ferdyhape.nearly.data.network.PairResponse
 import com.ferdyhape.nearly.data.network.PartnerPointResponse
 import com.ferdyhape.nearly.data.network.PostLocationsRequest
-import com.ferdyhape.nearly.data.network.RecoverDeviceRequest
-import com.ferdyhape.nearly.data.network.RecoverDeviceResponse
 import com.ferdyhape.nearly.data.network.RedeemLinkCodeRequest
+import com.ferdyhape.nearly.data.network.TokenResponse
 import kotlinx.coroutines.runBlocking
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
@@ -22,7 +23,25 @@ class LocationRepositoryTest {
     private val source = FakeSource(Fix(LAT, LNG, ACCURACY, TIME))
     private val dao = FakeDao()
     private val api = FakeApi()
-    private val repository = LocationRepository(FakeBattery, source, dao, api)
+    private val repository = LocationRepository(FakeBattery, FakeLastUsed, source, dao, api)
+
+    private object FakeLastUsed : LastUsedSource {
+        override fun lastUsedMillis(): Long? = LAST_USED
+    }
+
+    @Test
+    fun `a sent point carries when the phone was last used`() =
+        runBlocking {
+            repository.collectAndSend()
+            assertEquals(
+                Instant.ofEpochMilli(LAST_USED).toString(),
+                api.sent
+                    .single()
+                    .points
+                    .single()
+                    .lastUsedAt,
+            )
+        }
 
     @Test
     fun `a sent point leaves the queue`() =
@@ -101,6 +120,7 @@ class LocationRepositoryTest {
         const val LNG = 106.8
         const val ACCURACY = 10f
         const val TIME = 1_000_000L
+        const val LAST_USED = 900_000L
         const val BAD_REQUEST = 400
         const val UNAUTHORIZED = 401
         const val CONFLICT = 409
@@ -148,7 +168,21 @@ private class FakeApi : NearlyApi {
         return if (code in 200..299) Response.success(Unit) else Response.error(code, "".toResponseBody())
     }
 
-    override suspend fun createAccount(): CreateAccountResponse = error("unused")
+    override suspend fun register(request: AuthRequest): Response<Unit> = error("unused")
+
+    override suspend fun verifyRegister(request: AuthRequest): Response<TokenResponse> = error("unused")
+
+    override suspend fun login(request: AuthRequest): Response<TokenResponse> = error("unused")
+
+    override suspend fun googleSignIn(request: GoogleRequest): Response<TokenResponse> = error("unused")
+
+    override suspend fun forgotPassword(request: AuthRequest): Response<Unit> = error("unused")
+
+    override suspend fun resetPassword(request: AuthRequest): Response<TokenResponse> = error("unused")
+
+    override suspend fun logout(): Response<Unit> = error("unused")
+
+    override suspend fun getAccount(): Response<AccountResponse> = error("unused")
 
     override suspend fun createLinkCode(): CreateLinkCodeResponse = error("unused")
 
@@ -158,7 +192,7 @@ private class FakeApi : NearlyApi {
 
     override suspend fun unlink(): Response<Unit> = error("unused")
 
-    override suspend fun recoverDevice(request: RecoverDeviceRequest): RecoverDeviceResponse = error("unused")
+
 
     override suspend fun getPartnerLocation(): Response<PartnerPointResponse> = error("unused")
 }

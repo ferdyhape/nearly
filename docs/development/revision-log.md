@@ -35,6 +35,178 @@ This file is a chronological INDEX pointing to those changes, not a substitute f
 
 -----
 
+## 2026-12-12 — Accounts with Google/email, no recovery key (owner-decided, slice D)
+
+**Type:** decision · scope change · assumption withdrawn (#22)
+**Context:** Slice D of release 1.2.
+**Statement/revision:** Owner chose: both Google and email; old (recovery-key) accounts are discarded, everyone signs up again; recovery key removed; forgot password wanted; SMTP taken from the owner's Laravel project `.env` (from-name changed to Nearly), used locally now and on the server later (owner adds it there).
+**Decision:** See spec Decision #62. Email sign-up: password + 6-digit code. New libraries: bcrypt (`golang.org/x/crypto`, small, free); Android Credential Manager + Google ID helper (needed for Google sign-in, no analytics). The SMTP password never enters the repository; the local copy is in the gitignored `scripts/.env.dev`. Google Client ID is not available yet, so the Google button stays hidden until `nearly.googleClientId` (Android) and `GOOGLE_CLIENT_ID` (server) are set.
+**Documents updated:** spec #22 note and #62, PRD 01, this log.
+**Code impact:** migration `00011_accounts.sql`, `internal/auth`, `/auth/*` routes, removal of `POST /accounts` and `POST /devices/recovery`; Android sign-in/sign-up screens replace welcome + recovery key.
+
+-----
+
+## 2026-12-11 — Settings menu and in-app update (owner-decided, release 1.2)
+
+**Type:** decision · scope change
+**Context:** Release 1.2 adds a Settings screen and a self-update path for sideloaded builds.
+**Statement/revision:** Owner asked for a Settings menu (notifications, theme, language, about) and a "Check for updates" button (slice C); asked to proceed without waiting for approval, except slice D.
+**Decision:** (1) Settings: per-user notification switches stored server-side (`GET/PUT /settings`), theme (light by default, dark/system opt-in), language, default place radius, backup reminder. See spec Decision #60. (2) Update: public `GET /app/version` (404 until a release file is configured via `NEARLY_APP_RELEASE_FILE`), checked once when the app opens and on the "Check for updates" row (no polling); dismissible dialog; APK downloaded over HTTPS (no cross-host token), SHA-256 verified, then the system installer opens (`REQUEST_INSTALL_PACKAGES`). See Decision #61. (3) No new third-party library. (4) Server configuration for the release file and hosting the APK is the owner's step (rule 10).
+**Documents updated:** spec #60, #61; [release plan](../plans/release-1.2.md); this log.
+
+-----
+
+## 2026-12-11 — Place icon stored in the backend, icon-only picker (owner-decided, in progress)
+
+**Type:** decision · scope change
+**Context:** The Home/Work/Cafe/Other chips in the place dialog were only a shortcut (places store no type), so the list and map showed one generic pin while the mockup showed per-type icons.
+**Statement/revision:** "kita simpan iconnya di backend, di frontend kita sajikan input icon yang sifatnya opsional ... defaultnya menampilkan beberapa tapi ada button show all ... tetap opsional ... home, work, cafe dan other itu tidak perlu tulisannya, jadi full icon ... input yang lainnya tetap". "oke, catat itu ke revisi, jangan progress dulu".
+**Decision:** (1) Places get an optional `icon` field in the backend: a short key such as `home` or `cafe`, empty means the generic pin; the server validates it against an allowed list. (2) The place dialog shows an icon-only row (no text) with about 6 common icons by default (home, work, cafe, food, shopping, generic pin) and a "Show all" control for the full set (about 30–40); choosing is optional. (3) Choosing an icon no longer fills in the name. (4) The app maps the key to an icon; an unknown key falls back to the generic pin. (5) Existing places stay valid (empty icon). (6) Other dialog inputs are unchanged. (7) Confirmed by the owner: the map pin also uses the chosen icon, as do the list and the place card.
+**Documents updated:** [roadmap.md](roadmap.md) slice A, mockup `html-playground/redesign-mockup-v3-2.html` (icon-only picker: 6 common icons by default, "Show all" for 10 more, 40 px icon chips, tap the selected icon again to clear, no name auto-fill, chosen icon used on list, place card and map pin; the final set will grow to about 30–40 icons), this log. PRD 03 US1 and spec Decision #58 were updated when slice A started.
+
+**Progress (slice A, part 1):** backend migration `00008_place_icon.sql` (nullable `icon`), a fixed list of 16 keys validated server-side (unknown key → 400), `icon` and `created_by_me` in the places API, flow test added; Android model, picker in the place dialog (6 defaults + "Show all", tap again to clear), places list with the chosen icon and icon-only area/creator meta. The creator is shown as "You" / "Partner" (the API returns `created_by_me`, not a name). Still to do in slice A: manual check on the emulators.
+
+**Progress (slice A, part 2):** places load on the map once when it returns to the front (no new timer). Pins use the chosen icon (generic pin when none); radius circles are hidden by default with a round toggle in the top bar; tapping a pin shows a place card (icon, name, area, creator, Edit, close); tapping a place in the list opens the map focused on it, and Edit/delete now live on the map card. Compile and unit tests pass; not yet tried on an emulator.
+-----
+
+## 2026-12-11 — Own-position card: remember folded/open state (owner-decided, planned for slice B)
+
+**Type:** decision · behavior detail
+**Context:** The map's info sheet is open by default. The owner asked how it should behave across visits.
+**Statement/revision:** "tambahkan di kartu diri, meskipun defaultnya card info di menu map itu terbuka, tapi jika state terakhirnya tertutup maka ya tetap tertutup, begitu sebaliknya, pun baru aplikasi dibuka baru ikut ke default lagi".
+**Decision:** The map info card is open by default. Folding or opening it is remembered while the app stays open (leaving the map tab and coming back keeps the last state). A fresh app start goes back to the default (open). Applies to the info card in slice B (own card with profile photo/initials on my dot).
+**Documents updated:** this log. PRD 02 and the mockup to be updated when slice B starts.
+**Code impact:** none yet. Later: hoist the `folded` state in `PartnerMapScreen.kt` out of the composable so it survives tab switches (process-level, not saved to disk).
+
+-----
+
+## 2026-12-11 — Bug: repeated "partner arrived" notifications (found in old build, planned)
+
+**Type:** bug (no PRD behavior change)
+**Context:** On an old build the partner stayed home (status "Diam · 3 j" was correct), yet the owner kept getting "Pasanganmu tiba di rumah".
+**Cause (read from code, not yet reproduced):** `GeofenceManager.register()` removes and re-adds all geofences every ~15 min (`LocationWorker` → `syncFromServer()`) and on each places load. `GeofencingRequest` has no `setInitialTrigger`, so the default `INITIAL_TRIGGER_ENTER` fires ENTER at once when the phone is already inside. `GeofenceReceiver` posts it to `/places/events`, and the backend sends "arrive" with no duplicate check.
+**Planned fix:** (1) `setInitialTrigger(0)`; (2) re-register only when the place list actually changed; (3) backend ignores `arrive` when the last event of that user and place is already `arrive` (and the same for `leave`). Add a backend test for (3).
+**Documents updated:** this log. PRD 03 states "arrive" means entering a place; no wording change needed.
+**Code impact:** none yet. Later: `GeofenceManager.kt`, `PlacesViewModel.kt`, `location/controls.go` and storage (last-event state), flow test.
+
+-----
+
+## 2026-12-11 — Intensive notification testing after the revisions (owner-directed, planned)
+
+**Type:** test plan
+**Context:** The owner asked for intensive notification testing, done after all release 1.2 revisions are finished.
+**Statement/revision:** "nanti juga test secara intens ya notifikasinya, catat itu di revisi, test after-nya revisi".
+**Decision:** After the revisions (including the repeated-arrival fix above), run an intensive manual test of all four alerts on two devices: arrive, leave, low battery, live request. Cover at least: partner staying inside a place for hours with no repeat "arrive", real enter/leave, app closed or killed, phone idle (Doze), offline then back online (inbox delivered once, not twice), notifications turned off in settings, alert switches per type. Record results in the work-log.
+**Documents updated:** this log.
+**Code impact:** none (test task).
+
+-----
+
+## 2026-12-11 — User Settings menu and later owner panel (owner-directed, planned)
+
+**Type:** scope change (new behavior; PRD and spec to be updated before coding)
+**Context:** Many values are hardcoded. Owner: "yang memungkinkan di pengaturan user maka masukkan ke pengaturan user" and "nanti kita buat panel khusus untuk diriku untuk mengatur yang hardcode2 itu... NANTINYA juga akan dibuat dinamis".
+**Decision (part 1, release 1.2):** Add a Settings menu. Existing Profile and Connection screens stay; Settings holds the new items:
+- Alerts: on/off per type (arrive, leave, low battery, live request); low-battery threshold (now fixed at 15%). Stored on the server per account, because the backend decides whether to send the alert.
+- Default radius for a new place (now 150 m; limits 50–2000 m stay).
+- Pause choices (now 1 h / 3 h / until 06:00) and GPX backup reminder (now every 30 days, can be turned off). On the phone only.
+- Theme: light / dark / follow system (now forced light). On the phone only.
+- Location-history retention (already exists, moved or linked here).
+- About: app version and update check (slice C).
+**Backend impact:** a per-user settings record (alert switches, low-battery threshold) with validated limits; the mailbox skips alerts the receiver switched off. Phone-only values stay in local preferences.
+**Built (2026-12-12):** `GET/PUT /settings` (switches, threshold 5–50), migration 00010; the receiver's switch filters the mailbox, the sender's threshold drives the low-battery alert. Android `SettingsPage` (gear on the map top bar), `LocalSettings` (default radius 50–2000 m, GPX reminder switch, theme Light default / Dark / System, live-alert mirror). The pause options already offer fixed choices and stay as they are; the privacy-policy row waits until a policy page exists; "Check for updates" arrives with slice C.
+**Decision (part 2, after everything else is done):** An owner-only panel for the hardcoded values that are NOT user settings (nothing listed in part 1 goes here): work interval (15 min), map poll (45 s), live interval/duration (15 s / 5 min), geofence responsiveness (5 min), last-fix age and GPS timeout, "stationary" dwell time (10 min), "stale" age (30 min), movement window (12 h), future-time skew (5 min), max retention (180 days), max places (50), name lengths (30/40), radius limits (50–2000 m), upload batch (100), photo size (256 px / 200 KB), link-code TTL (10 min), network timeouts (geocode 4 s, FCM 10 s). Values live in the database table `app_config` with NO min/max limits (owner decision: "buat agar tanpa batas saja"); the owner is trusted. Each row carries description fields so the panel can explain every value. Fields of `app_config`: `key` (PK), `value`, `value_type` (int/float/text/bool), `unit`, `default_value` (for "reset"), `label`, `description`, `example`, `warning`, `group`, `applies_to` (backend/android/both), `updated_at`; texts are seeded by the migration. Optional later: `app_config_history`. Android receives `android`/`both` values with the existing 15-minute sync (no new polling). The panel should still warn, not block, when a value touches spec Decisions #6, #23, #30. Access, routes and ports need the owner's answer first (shared VPS, AGENTS.md rule 10); open question: separate web page or hidden screen.
+**Documents updated:** this log. PRD, spec Decision History and checklist to be updated when each part starts.
+**Code impact:** none yet.
+
+-----
+
+## 2026-12-11 — Live request: countdown end and no movement while live (owner-reported, planned)
+
+**Type:** bug + behavior question
+**Context:** Owner, requesting my partner's live position: (1) at 0:00 the button does not switch back until tapped again (as "stop"); (2) during live the partner's dot does not move until a manual refresh; the owner expects a light app normally, but smooth movement in live mode.
+**Findings (from code, not yet reproduced):**
+1. The button shows "stop" while `liveClock != null`. `liveUntil` in `MapControlsViewModel.trackLive` is cleared only by a coroutine `delay(...)`, not derived from the wall clock. `delay` uses the monotonic clock, so it stalls when the screen is off or the phone dozes, while the countdown text already shows 0:00 from wall time. How the partner's phone ends the session (`LiveService`: 15 s interval, 5 min cap or server `liveUntil`) is not checked on a real device.
+2. The map polls only every 45 s (`MAP_POLL_INTERVAL_MS`, Decision #49) and the partner dot is placed, not animated. The partner phone sends a point every 15 s in live, but the requester does not fetch it faster.
+**Planned fix:** (1) derive "live is running" from `Instant.now() < liveUntil`; when the countdown reaches 0 (and on resume) the state flips by itself, so the button returns without a tap. (2) Owner-approved: during a live session the partner phone sends a point every 5 s (own value, e.g. `LIVE_SEND_INTERVAL_MS`) and the requester's phone polls every 5 s (a separate value, `LIVE_POLL_INTERVAL_MS`), both only for the session (max 5 min) and only while the map is visible; the dot moves with an animation between points. Both values are candidates for the future owner panel. Owner wish: truly real-time; option to evaluate later is a server push stream (SSE/WebSocket) instead of polling, which needs an owner decision on server/ports (rule 10) and battery impact.
+**Owner decision (2026-12-11):** polling in live is allowed ("poin 2 ya, boleh"), at 5 s for both sides. Spec Decisions #6/#30/#49 and PRD 05 to be updated when this is built (live interval was 15 s).
+**Revised owner decision (2026-12-11, later):** both transports are built. (a) Polling, the default: partner phone sends every 2 s (`LIVE_SEND_INTERVAL_MS`), requester polls every 1 s (`LIVE_POLL_INTERVAL_MS`), separate values. (b) SSE push stream from the server to the requester during live, built but off by default; polling remains as fallback. Switching the default to SSE happens from the future owner panel (stored in `app_config`), after benchmarking on the real server. The SSE endpoint needs an nginx location block (`proxy_buffering off`, long `proxy_read_timeout`, keep-alive ping about every 25 s for Cloudflare) on the shared VPS: per rule 10 it is not applied without the owner's go-ahead; the exact block is handed over for the owner to apply. VPS has about 957 MB RAM, so test memory and battery for both modes. Animation: continuous per-frame glide between points (no stop between points), mockup updated.
+**Live rules added (2026-12-11):** 2 s send / 1 s poll is the starting default. The partner phone sends only when there is a new GPS point (no repeats; a keep-alive every few seconds when stationary). The requester polls "since the last point" and never stacks requests (skip if the previous one is still running). If a point arrives late the dot waits, it does not jump. Before the values are final, measure battery on real phones; if too costly, raise send to 3 s.
+**Documents updated:** this log.
+**Code impact (built 2026-12-11, polling transport; SSE is step 5):** `MapControlsViewModel.expireLive()` (wall-clock end, fixes the 0:00 button), `LiveService` (2 s send, end check every 10 s), `LocationRepository.collectAndSend(onlyIfMoved)` (skip under 2 m, keep-alive 15 s), `PartnerMapViewModel.refreshLive()` + `LiveRefreshEffect` (1 s, non-stacking, only on a new point), glide in `PartnerMapView`. Spec Decision #59, PRD 04 updated. Not yet measured: battery on real phones; the late-point "wait, do not jump" rule is satisfied because the dot only moves when a new point arrives.
+
+-----
+
+**Type:** scope change
+**Context:** The owner sent a batch of revisions and asked to record them in the plan before any coding; the mockup was updated first.
+**Statement/revision:** "oke, catat dulu revisi ini ke dokumen plan kita, jangan progress dulu".
+**Decision:** Release 1.2 holds: (1) places shown on the map with area circles; (2) tapping a place opens the map focused on it; (3) Edit button per place and creator shown on the place card; (4) tapping your own point shows your details card, partner card stays default; (5) your own point is a profile circle; (6) auto update plus a Check for updates button; (7) sign up or sign in with Google, or email + password + email OTP. Open: old recovery-key accounts, recovery key fate, forgot password. No PRD behavior is changed yet; PRDs 01, 02, 03 and the spec get their updates when the owner approves the mockup, before each slice.
+**Documents updated:** [roadmap.md](roadmap.md) (Release 1.2), [checklist.md](checklist.md) tracker, mockup `html-playground/redesign-mockup-v3-2.html`, this log.
+**Code impact:** none yet.
+
+-----
+
+## 2026-12-11 — Place area circles hidden by default; creator with small user icon (owner-directed)
+
+**Type:** decision
+**Context:** Reviewing the Release 1.2 mockup.
+**Statement/revision:** "lingkaran radius dari place di peta bisa di hide, defaultnya di hide saja" and "di places added by itu tidak perlu lingkaran profilnya".
+**Decision:** On the map, place area circles are hidden by default and a toggle button shows them; a selected place always shows its circle. The "Added by" line on place cards is a small user icon plus text (no profile photo circle).
+**Documents updated:** [roadmap.md](roadmap.md) slice A, mockup `html-playground/redesign-mockup-v3-2.html`, this log.
+**Code impact:** none yet.
+
+-----
+
+## 2026-12-11 — Third-party SDK rule relaxed (owner-decided)
+
+**Type:** decision
+**Context:** Planning in-app auto update; the owner wanted the "no third-party SDKs" limit looser.
+**Statement/revision:** "revisi batasan mengenai 'tanpa SDK pihak ketiga' ini menjadi lebih longgar, jika itu kecil dan masih gratis maka itu tidak masalah".
+**Decision:** Small, free libraries are allowed; ads, analytics and tracking stay forbidden. Each new dependency gets a revision-log note.
+**Documents updated:** spec Decision #57 (refines #7), AGENTS.md hard constraint #1, architecture overview, this log.
+**Code impact:** none yet.
+
+-----
+
+## 2026-12-11 — Smaller place areas and typed radius (owner-directed)
+
+**Type:** decision
+**Context:** The owner found 100 m (the smallest chip) too wide for a single house.
+**Statement/revision:** "bisakah ditambah chip 50-75 dan juga dinamis input number tapi ada keterangannya mengapa tidak dianjurkan input manual".
+**Decision:** The area chips are 50, 75, 100, 150, 200 and 300 m (default stays 150 m, Decision #26). A number field accepts 50 to 2000 m (the backend's existing limits) with a note that below 100 m GPS drift can cause false arrive or leave alerts. The save button stays off while the value is outside the limits.
+**Documents updated:** [PRD 03](../prd/03-named-places-and-alerts.md) (US1), this log.
+**Code impact:** `ui/places/PlaceSheet.kt`, string resources (en, in). No backend change.
+
+## 2026-12-11 — Partner pin, live sheet drag, light theme, server log (owner-directed)
+
+**Type:** decision
+**Context:** Manual testing on two phones showed the partner's profile never refreshing, a plain dot on the map, a sheet that only moved after the finger lifted, and a sheet that stayed open when the map was tapped. A production 500 on linking was also traced.
+**Statement/revision:** "titik itu bukankah harusnya nama inisial bulat ... jika ada fotonya maka diganti fotonya"; "card profile partner dapat digeser"; "ketika klik map maka otomatis card ... tertutup"; "force ke light mode dulu ... jangan dihapus".
+**Decision:**
+- The partner's name and photo are re-read on every map refresh; the photo only downloads when its version changes (no new polling, Decision #49 unchanged).
+- The partner's map pin is a round avatar (photo, or initial on the brand colour) with a white ring.
+- The bottom sheet follows the finger while dragging and settles open or folded. Tapping empty map folds it; tapping the partner's pin opens it (my choice, owner may change it).
+- The app is forced to light mode (`FORCE_LIGHT_THEME` in `Theme.kt`); dark theme code and the night widget colours are kept in `android/app/disabled/`.
+- Backend logging of all events with 7-day deletion is Decision #56. The database connection now always sets `parseTime=true` because production's DSN lacked it (fixes the 500 on redeeming a link code).
+**Documents updated:** this log.
+**Code impact:** `ui/map/*` (AvatarMarker, PartnerMapView, PartnerSheet, PartnerMapScreen, PartnerMapViewModel), `data/ProfileRepository.kt`, `data/network/NearlyApi.kt`, `ui/theme/Theme.kt`, `backend/internal/storage/store.go`.
+
+## 2026-12-10 — UI redesign direction approved (mockup v3-2) and design tokens
+
+**Type:** decision
+**Context:** The owner asked for a visual redesign and reviewed HTML mockups in `html-playground/` (v1 to v3-2, kept out of the app). The owner approved the v3 look (plum palette, pill buttons, filled icons) as rebuilt on one token set in `redesign-mockup-v3-2.html`, and asked to start the Kotlin work "based on tokens". The owner also said animation is fine and new UI strings (English and Indonesian) will be added as the work goes.
+**Statement/revision:** "gunakan redesign-mockup-v3-2.html ... pastikan berbasis token tetap"; "mengenai animasi tidak ada masalah, pun juga string ... kita tambahkan nanti"; if a mockup needs new tokens, create them and base everything on tokens.
+**Decision:**
+- Token rule stays: screens use only `ui/theme` tokens. New tokens were added for what the mockup needs: status colours (moss, amber, berry), a "self" colour (sky), a strong control border, extra space/icon/avatar/hero sizes, a 4-size 2-weight type scale (12/16/24/48 sp; 400/600), and motion durations.
+- Type scale change: title 26 sp bold becomes 24 sp semibold; secondary text 14 sp becomes 12 sp captions where it is a caption, 16 sp where it is body.
+- Navigation: Map, Places and History become three bottom tabs; Profile and Connection stay as round buttons on the map's top bar (replaces the Places and History round buttons of Decisions #51/#52; their other behaviour is unchanged).
+- Pausing moves into a "Sharing on" pill at the top left; "Ask for live position" becomes the one filled button on the map panel (live behaviour of PRD 04 unchanged).
+- Motion is allowed and uses the new duration tokens; it must stop under the system reduced-motion setting.
+- Delivered in slices. Slice 1 (this change): tokens, theme, bottom navigation, and the map screen. Later slices: Places, History, Profile and Connection, pairing and onboarding screens, dialogs, widget.
+- Not changed: PRDs behaviour, data model, backend. Partner name and photo are not loaded by the app yet, so the panel shows the generic partner label and initial.
+**Documents updated:** [spec](../spec/specification.md) (Decision #54), [PRD 02](../prd/02-location-and-map.md) (US3 layout line), [design system](../architecture/04-design-system.md) (section 7, tokens and redesign), [manual test plan](manual-test-plan.md) (section 10), [checklist](checklist.md) (tracker row), this log.
+**Code impact:** `ui/theme/*` (Color, Dimens, Type, new Motion, Theme), new `ui/components`, `ui/pairing/PairingScreen.kt`, `ui/map/*`, `ui/profile/Avatar.kt`, string resources (en, in).
+
 ## 2026-12-10 — Location "all the time" is required (owner)
 
 **Type:** decision
@@ -346,3 +518,35 @@ This file is a chronological INDEX pointing to those changes, not a substitute f
 - The map screen reloads the partner point every 45 s, only while the screen is visible (STARTED); no background work. The Updated ... ago text now ticks with the clock; before, it only changed when the partner's data changed.
 
 - 2026-12-10: Phase 2/3 modules built in one pass at owner request; 22 self-made decisions listed in autonomous-decisions.md. PRD behavior unchanged.
+
+### 2026-12-10 - UI consistency pass from mockup 3.2 (no PRD behavior change)
+
+- Places: floating Add button (only when places exist); top padding 48 on tab pages; short celebration when the pair links; live pulse on the partner pin; note when the partner phone is unreachable after live ends; smaller Distance unknown text; fact tiles equal height. Dev script: menu S (scenarios) seeds the dev DB for manual tests.
+- Not done, needs owner decision first: History Today timeline, Phone last used (privacy/retention).
+
+### 2026-12-10 - History Today timeline and Phone last used (owner approved)
+
+- Today timeline: new GET /locations/timeline (who, hours). Visits are computed from stored points and saved places on request (no new table, so retention applies); a visit needs at least 2 consecutive points in one place (Decision #8). History shows today's visits only.
+- Phone last used: the phone records unlock time (USER_PRESENT broadcast, no polling) and sends it only with a location point while sharing is active. Shown on the partner card. Limit: unlocks while the app process is dead are not recorded.
+- PRD 05 and 06 updated.
+
+
+### 2026-12-10 - Mockup 3.2 alignment pass (owner approved each item)
+
+- Map: one focus button cycles both -> partner -> me (replaces three buttons; PRD 02 US3). New "Live m:ss - Stop" button; stopping calls new `DELETE /live` (204, idempotent, clears the live window, no inbox entry, no log, Decision #14/#20). `LiveService` re-reads controls every 15 s only during a running live session and stops early.
+- History: one trail card draws partner and me together with a legend; the Partner/Me toggle is removed (PRD 06). Today timeline still uses the partner.
+- Onboarding: new name step (backend already supports display name); notification permission asks through a dialog first, then the system prompt, once (Android 13+); scrim token; link-thread initials and fill animation; celebrate 1500 ms.
+- Language: per-app language (System / English / Bahasa Indonesia) in Profile edit. Uses `AppCompatDelegate.setApplicationLocales`; no backend, no database. New dependency `androidx.appcompat:appcompat:1.7.0`; theme parent is now `Theme.AppCompat.Light.NoActionBar`; `locales_config.xml` added.
+- Global mockup-style toast and centered pause modal; `EnterMotion` helpers (rise/slide, reduced motion respected).
+- Kept as the owner decided: full-width Address tile, card/sheet fold animation, 24sp distance text, Moving rule, Today timeline, Phone last used.
+- Verified on emulator by looking: map, History, Places, Profile + language dialog, Connection + Unlink dialog, Indonesian UI. Not yet seen: onboarding steps, notification dialog, Live Stop on a live backend (local server needs a restart), toast capture.
+
+- 2026-12-10 — Toast texts shortened on owner request (3 words or fewer where possible). Verified on two emulators: Live request and Stop with toasts. Open finding: live banner shows on the requester side (shared live clock); awaiting owner decision. New dependency androidx.appcompat 1.7.0 (per-app language) and theme parent change.
+
+- 2026-12-10 - Onboarding order now follows mockup 3.2 (key, name, link, location step 1, location step 2); owner chose this over the earlier 'location before link' rule. Location pages are required after linking and before the map (PRD 02 updated).
+- 2026-12-10 - Live banner fixed per role: the requester no longer sees the 'sharing your exact position' banner (only the tracked phone does); the requester's Live button keeps the countdown. Verified onboarding through the map on a fresh device; banner per role not yet verified on two devices.
+- 2026-12-10 - Live banner per role verified on two emulators: requester shows only the 'Live m:ss - Stop' button; the tracked phone shows the 'Sharing your exact position' banner with the same countdown.
+
+- 2026-12-10: Places screen with no places is vertically centered (owner decision, whitespace audit; deviates from mockup top-aligned layout). Banner visibility on the tracked side already refreshes through the existing visible-only 45s poll of the map screen (Decision #49), no new polling added.
+
+- 2026-12-10 - FCM wake-up push added (spec Decision #7, no behavior change). The push is data-only and carries no content: it only tells the phone to pull its inbox, so the inbox stays delete-after-pull (Decision #14) and nothing readable passes through Google. One token per user (`push_tokens`, migration 00007; `PUT/DELETE /push-token`). Backend sends with the stdlib (no Firebase Admin SDK) and only if `FCM_SERVICE_ACCOUNT_FILE` is set; a failed push never fails the request, and an invalid token is deleted. Android: `NearlyMessagingService` pulls the inbox on wake; `PushRegistrar` registers the token on each inbox pull when it changed. `allowBackup` set to false. No polling added.

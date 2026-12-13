@@ -14,25 +14,33 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Place
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.ferdyhape.nearly.R
+import com.ferdyhape.nearly.ui.components.ChipKind
+import com.ferdyhape.nearly.ui.components.SettingRow
+import com.ferdyhape.nearly.ui.components.StatusChip
 import com.ferdyhape.nearly.ui.pairing.BusyButton
+import com.ferdyhape.nearly.ui.pairing.HeroIcon
 import com.ferdyhape.nearly.ui.pairing.HeroKind
-import com.ferdyhape.nearly.ui.pairing.ScreenHeader
+import com.ferdyhape.nearly.ui.pairing.OnboardingHeading
+import com.ferdyhape.nearly.ui.pairing.OnboardingPage
 import com.ferdyhape.nearly.ui.theme.Dimens
+
+private const val FIRST_LOCATION_STEP = 4
+private const val SECOND_LOCATION_STEP = 5
 
 enum class LocationAccess { None, WhileUsing, Always }
 
@@ -92,18 +100,21 @@ fun rememberLocationPermission(): LocationPermission {
 @Composable
 fun LocationPermissionStatus() {
     val permission = rememberLocationPermission()
+    val always = permission.access == LocationAccess.Always
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(Dimens.GapField),
     ) {
-        val bodyRes =
-            if (permission.access == LocationAccess.Always) R.string.location_sharing else R.string.location_none_body
-        Text(
-            stringResource(bodyRes),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
+        SettingRow(
+            icon = Icons.Default.Place,
+            title = stringResource(R.string.location_title),
+            subtitle = stringResource(if (always) R.string.location_allowed_always else R.string.location_not_allowed),
+            trailing = {
+                StatusChip(
+                    text = stringResource(if (always) R.string.state_on else R.string.state_off),
+                    kind = if (always) ChipKind.Ok else ChipKind.Error,
+                )
+            },
         )
         when (permission.access) {
             LocationAccess.None ->
@@ -119,13 +130,20 @@ fun LocationPermissionStatus() {
 @Composable
 fun LocationRequiredContent(permission: LocationPermission) {
     val firstStep = permission.access == LocationAccess.None
-    ScreenHeader(
-        HeroKind.Pin,
-        stringResource(if (firstStep) R.string.location_required_title else R.string.location_always_title),
-        stringResource(if (firstStep) R.string.location_required_body else R.string.location_always_body),
-    )
     val action = if (firstStep) R.string.location_none_action else R.string.location_background_action
-    BusyButton(stringResource(action), permission.request, busy = false)
+    // A new key replays the slide and pop when the second step replaces the first.
+    key(firstStep) {
+        OnboardingPage(
+            step = if (firstStep) FIRST_LOCATION_STEP else SECOND_LOCATION_STEP,
+            foot = { BusyButton(stringResource(action), permission.request, busy = false) },
+        ) {
+            HeroIcon(if (firstStep) HeroKind.Pin else HeroKind.Lock)
+            OnboardingHeading(
+                stringResource(if (firstStep) R.string.location_required_title else R.string.location_always_title),
+                stringResource(if (firstStep) R.string.location_required_body else R.string.location_always_body),
+            )
+        }
+    }
 }
 
 private fun Context.has(permission: String): Boolean {

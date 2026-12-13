@@ -1,8 +1,12 @@
 package httpapi
 
 import (
+	"bufio"
+	"context"
+	"encoding/json"
 	"net/http"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 )
@@ -33,6 +37,7 @@ func TestFlowPlacesCRUDAndEvents(t *testing.T) {
 		"empty name": placeBody("  ", 0, 0),
 		"bad lat":    placeBody("X", 95, 0),
 		"bad radius": {"name": "X", "latitude": 1.0, "longitude": 1.0, "radius_m": 5},
+		"bad icon":   {"name": "X", "latitude": 1.0, "longitude": 1.0, "icon": "rocket"},
 	} {
 		if st, _ := e.call(http.MethodPost, "/places", a.token, body); st != http.StatusBadRequest {
 			t.Errorf("%s: %d, want 400", name, st)
@@ -50,8 +55,17 @@ func TestFlowPlacesCRUDAndEvents(t *testing.T) {
 	if len(list["places"].([]any)) != 1 {
 		t.Fatalf("partner list: %v", list)
 	}
-	if st, _ := e.call(http.MethodPut, "/places/"+id, b.token, map[string]any{"name": "Our home", "latitude": -6.2, "longitude": 106.8, "radius_m": 300}); st != http.StatusOK {
+	if st, _ := e.call(http.MethodPut, "/places/"+id, b.token, map[string]any{"name": "Our home", "latitude": -6.2, "longitude": 106.8, "radius_m": 300, "icon": "home"}); st != http.StatusOK {
 		t.Fatalf("update: %d", st)
+	}
+	_, list = e.call(http.MethodGet, "/places", b.token, nil)
+	pl := list["places"].([]any)[0].(map[string]any)
+	if pl["icon"] != "home" || pl["created_by_me"] != false {
+		t.Fatalf("icon/creator as partner: %v", pl)
+	}
+	_, list = e.call(http.MethodGet, "/places", a.token, nil)
+	if list["places"].([]any)[0].(map[string]any)["created_by_me"] != true {
+		t.Fatalf("creator should see created_by_me: %v", list)
 	}
 	if st, _ := e.call(http.MethodGet, "/places", solo.token, nil); st != http.StatusConflict {
 		t.Fatalf("outsider list: %d, want 409", st)
@@ -82,6 +96,22 @@ func TestFlowPlacesCRUDAndEvents(t *testing.T) {
 	}
 	if k := e.inboxKinds(b); len(k) != 0 {
 		t.Fatalf("after ack: %v", k)
+	}
+
+	// A repeated event is dropped; a real change goes through.
+	post := func(ev string) {
+		if st, _ := e.call(http.MethodPost, "/places/events", a.token, map[string]any{"place_id": id, "event": ev}); st != http.StatusNoContent {
+			t.Fatalf("event %s: %d", ev, st)
+		}
+	}
+	post("arrive")
+	if k := e.inboxKinds(b); len(k) != 0 {
+		t.Fatalf("duplicate arrive should be dropped: %v", k)
+	}
+	post("leave")
+	post("leave")
+	if k := e.inboxKinds(b); len(k) != 1 || k[0] != "leave" {
+		t.Fatalf("leave once: %v", k)
 	}
 
 	if st, _ := e.call(http.MethodDelete, "/places/"+id, a.token, nil); st != http.StatusNoContent {
@@ -159,6 +189,71 @@ func TestFlowLiveSession(t *testing.T) {
 	}
 }
 
+func TestFlowLiveStream(t *testing.T) {
+	e := newFlowEnv(t)
+	a, b := e.pairTwo()
+	now := time.Now().UTC()
+	pt := func(lat float64, at time.Time) map[string]any {
+		return map[string]any{"points": []map[string]any{{"latitude": lat, "longitude": 106.8, "accuracy_m": 5, "recorded_at": at}}}
+	}
+	if st, _ := e.call(http.MethodPost, "/locations", b.token, pt(-6.2, now)); st != http.StatusNoContent {
+		t.Fatalf("record: %d", st)
+	}
+
+	req, _ := http.NewRequest(http.MethodGet, e.server.URL+"/locations/partner/stream", nil)
+	req.Header.Set("Authorization", "Bearer "+a.token)
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	res, err := http.DefaultClient.Do(req.WithContext(ctx))
+	if err != nil {
+		t.Fatalf("stream: %v", err)
+	}
+	defer func() { _ = res.Body.Close() }()
+	if ct := res.Header.Get("Content-Type"); ct != "text/event-stream" {
+		t.Fatalf("content type %q", ct)
+	}
+	sc := bufio.NewScanner(res.Body)
+	readPoint := func() float64 {
+		for sc.Scan() {
+			if strings.HasPrefix(sc.Text(), "data: ") {
+				var p struct {
+					Latitude float64 `json:"latitude"`
+				}
+				_ = json.Unmarshal([]byte(strings.TrimPrefix(sc.Text(), "data: ")), &p)
+				return p.Latitude
+			}
+		}
+		t.Fatalf("stream ended: %v", sc.Err())
+		return 0
+	}
+	if lat := readPoint(); lat != -6.2 {
+		t.Fatalf("first point %v", lat)
+	}
+	e.call(http.MethodPost, "/locations", b.token, pt(-6.3, now.Add(time.Second)))
+	if lat := readPoint(); lat != -6.3 {
+		t.Fatalf("second point %v", lat)
+	}
+}
+
+func TestFlowLiveStop(t *testing.T) {
+	e := newFlowEnv(t)
+	a, b := e.pairTwo()
+
+	if st, _ := e.call(http.MethodDelete, "/live", a.token, nil); st != http.StatusNoContent {
+		t.Fatalf("stop with none running: %d, want 204", st)
+	}
+	e.call(http.MethodPost, "/live", a.token, nil)
+	if _, c := e.call(http.MethodGet, "/controls", b.token, nil); c["live_until"] == nil {
+		t.Fatalf("live window should be open: %v", c)
+	}
+	if st, _ := e.call(http.MethodDelete, "/live", a.token, nil); st != http.StatusNoContent {
+		t.Fatalf("stop: %d, want 204", st)
+	}
+	if _, c := e.call(http.MethodGet, "/controls", b.token, nil); c["live_until"] != nil {
+		t.Fatalf("live window should be closed: %v", c)
+	}
+}
+
 func TestFlowRetentionSetting(t *testing.T) {
 	e := newFlowEnv(t)
 	a, b := e.pairTwo()
@@ -175,6 +270,45 @@ func TestFlowRetentionSetting(t *testing.T) {
 	}
 	if _, c := e.call(http.MethodGet, "/controls", b.token, nil); c["retention_days"] != float64(180) {
 		t.Fatalf("partner sees shared setting: %v", c)
+	}
+}
+
+func TestFlowSettingsAffectAlerts(t *testing.T) {
+	e := newFlowEnv(t)
+	a, b := e.pairTwo()
+
+	_, s := e.call(http.MethodGet, "/settings", a.token, nil)
+	if s["notify_arrive"] != true || s["low_battery_pct"] != float64(15) {
+		t.Fatalf("defaults: %v", s)
+	}
+	bad := map[string]any{"notify_arrive": true, "notify_leave": true, "notify_battery": true, "notify_live": true, "low_battery_pct": 3}
+	if st, _ := e.call(http.MethodPut, "/settings", a.token, bad); st != http.StatusBadRequest {
+		t.Fatalf("threshold 3: want 400, got %d", st)
+	}
+
+	// b switches arrival alerts off and a raises the battery threshold to 30.
+	off := map[string]any{"notify_arrive": false, "notify_leave": true, "notify_battery": true, "notify_live": true, "low_battery_pct": 15}
+	if st, _ := e.call(http.MethodPut, "/settings", b.token, off); st != http.StatusOK {
+		t.Fatalf("save b: %d", st)
+	}
+	hi := map[string]any{"notify_arrive": true, "notify_leave": true, "notify_battery": true, "notify_live": true, "low_battery_pct": 30}
+	if st, _ := e.call(http.MethodPut, "/settings", a.token, hi); st != http.StatusOK {
+		t.Fatalf("save a: %d", st)
+	}
+
+	_, place := e.call(http.MethodPost, "/places", a.token, placeBody("Home", -6.2, 106.8))
+	id := place["id"].(string)
+	e.call(http.MethodPost, "/places/events", a.token, map[string]any{"place_id": id, "event": "arrive"})
+	e.call(http.MethodPost, "/places/events", a.token, map[string]any{"place_id": id, "event": "leave"})
+	if k := e.inboxKinds(b); len(k) != 1 || k[0] != "leave" {
+		t.Fatalf("arrive is off, leave is on: %v", k)
+	}
+
+	p := point(-6.2, 106.8, time.Now().Add(-time.Minute))
+	p["battery_pct"] = 28
+	e.upload(a, p)
+	if k := e.inboxKinds(b); len(k) != 2 {
+		t.Fatalf("battery alert at 28%% with threshold 30: %v", k)
 	}
 }
 

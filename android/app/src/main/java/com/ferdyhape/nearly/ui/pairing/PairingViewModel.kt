@@ -23,9 +23,8 @@ sealed interface PairingUiState {
 
     data object NoAccount : PairingUiState
 
-    data class ShowRecoveryKey(
-        val recoveryKey: String,
-    ) : PairingUiState
+    /** The server no longer recognizes this device (mockup "unauth"). */
+    data object Unrecognized : PairingUiState
 
     /** The account has no name yet; the profile step comes before linking. */
     data object NeedsProfile : PairingUiState
@@ -44,7 +43,7 @@ sealed interface PairingUiState {
 enum class PairingError { InvalidOrUsedCode, AlreadyPaired, Unauthorized, Server, Network }
 
 /** A field the error should appear under, instead of a snackbar. */
-enum class PairingField { LinkCode, RecoveryKey }
+enum class PairingField { LinkCode }
 
 data class FieldError(
     val field: PairingField,
@@ -106,7 +105,15 @@ class PairingViewModel
                         else -> PairingUiState.NotPaired()
                     }
                 }.onSuccess { _uiState.value = it }
-                    .onFailure { _uiState.value = PairingUiState.LoadFailed }
+                    .onFailure {
+                        _uiState.value =
+                            if (it === PairingException.Unauthorized) {
+                                repository.forgetDevice()
+                                PairingUiState.Unrecognized
+                            } else {
+                                PairingUiState.LoadFailed
+                            }
+                    }
             }
         }
 
@@ -129,15 +136,6 @@ class PairingViewModel
             }
         }
 
-        fun createAccount() =
-            act {
-                _uiState.value = PairingUiState.ShowRecoveryKey(repository.createAccount())
-            }
-
-        /** The user has confirmed they saved the recovery key elsewhere;
-         * it is never shown again. The profile step comes next (PRD 01 US2). */
-        fun confirmRecoveryKeySaved() = refresh()
-
         fun createLinkCode() =
             act {
                 val result = repository.createLinkCode()
@@ -153,12 +151,6 @@ class PairingViewModel
         fun unlink() =
             act {
                 repository.unlink()
-                refresh()
-            }
-
-        fun recoverDevice(recoveryKey: String) =
-            act(PairingField.RecoveryKey) {
-                repository.recoverDevice(recoveryKey)
                 refresh()
             }
 

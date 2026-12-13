@@ -17,6 +17,13 @@ As a partner, I want to see my partner's recent trail, so that I understand thei
 - [ ] History older than the retention limit is deleted.
 - [ ] Every point that is sent is kept, with no simplification (resolved 2026-12-09, Decision #39).
 
+**US1b — See today's visits**
+As a partner, I want a short list of the saved places my partner visited today, so that I can read the day at a glance (resolved 2026-12-10).
+
+- [ ] A "Today" timeline lists visits to saved places with start and end time; an open visit is marked as ongoing.
+- [ ] A visit needs at least two consecutive points inside the same place (spec Decision #8).
+- [ ] Visits are computed on request from stored points, with no extra table, so they follow the retention setting.
+
 **US2 — Choose how long data is kept**
 As a partner, I want to choose how long history is kept, so that data does not stay longer than we want.
 
@@ -54,3 +61,5 @@ None — answered by the owner (resolved 2026-12-09).
 ## Assumptions and gaps
 
 - None.
+
+- 2026-12-10 (mockup 3.2 alignment): History shows one trail for the selected period with a legend, instead of separate trails. See revision-log.

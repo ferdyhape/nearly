@@ -16,7 +16,9 @@ As a partner, I want to mark places such as home, office, or campus, so that arr
 - [ ] A place has a name and a location with an area around it.
 - [ ] There is one shared list of places for both partners (resolved 2026-12-08, spec Decision #12).
 - [ ] Either partner can add, edit, or remove a place (resolved 2026-12-08).
-- [ ] A place has an area of 150 m by default, adjustable per place (resolved 2026-12-09, Decision #26).
+- [ ] A place has an area of 150 m by default, adjustable per place (resolved 2026-12-09, Decision #26). Quick choices are 50, 75, 100, 150, 200 and 300 m; a number can also be typed (50 to 2000 m) with a note that small areas can give false alerts (owner-directed 2026-12-11).
+- [ ] A place can have an optional icon from a fixed list, shown icon-only (a few common ones plus "Show all"; no Home/Work/Cafe/Other labels, name not auto-filled). The icon appears in the list, the place card and the map pin (owner-decided 2026-12-11, Decision #58).
+- [ ] Area circles are hidden on the map by default and shown with a toggle; the list and card show the area and creator as small icons (owner-decided 2026-12-11).
 
 **US2 — Be told when my partner arrives or leaves**
 As a partner, I want a notification when my partner arrives at or leaves a place, so that I know without checking the map.

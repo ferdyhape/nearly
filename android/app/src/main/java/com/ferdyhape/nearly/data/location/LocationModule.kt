@@ -35,5 +35,8 @@ abstract class LocationBindings {
     abstract fun bindLocationSource(impl: FusedLocationSource): LocationSource
 
     @Binds
+    abstract fun bindLastUsed(impl: LastUsedTracker): LastUsedSource
+
+    @Binds
     abstract fun bindBatteryReader(impl: AndroidBatteryReader): BatteryReader
 }

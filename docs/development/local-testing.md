@@ -28,16 +28,12 @@ Typical start: press **2** (start backend) and **5** (install the app on all dev
 | Key | Action |
 | --- | --- |
 | 1 | Status: backend up/down, each device's `adb reverse` state and app build time. |
-| 2 | Start or restart the backend (builds to TEMP, listens on `127.0.0.1:8085`, log in TEMP). |
-| 3 | Stop the backend this menu started (an external backend is left alone). |
-| 4 | Fix `adb reverse` now on all devices. |
-| 5 | Build and install the debug app on **all** connected devices, so none keeps an old build. |
-| 6 | **Install the latest app, then reset** app data (account, token) on all devices. Asks to confirm. |
-| 7 | **Reset** the local database's data tables. Asks to confirm. Needs `MYSQL_PWD` in `scripts\.env.dev`. |
-| 8 | **Reset** everything: database, then install the latest app and clear app data (full fresh start). Asks to confirm. |
-| 9 | Show the last lines of the backend log. |
-| L | Move every emulator to a random place in Indonesia (a city plus a small offset), refresh the mock position and trigger one send. Reopen the map or tap Refresh to see it. |
-| 0 | Quit; stops the backend this menu started. |
+| B | **Backend** sub menu: 1 start or restart (builds to TEMP, listens on `127.0.0.1:8085`, log in TEMP), 2 stop (an external backend is left alone), 3 show the last log lines. |
+| E | **Emulators** sub menu: 1 start (pick AVD numbers or `A`; waits until booted, sets `adb reverse`, skips running ones), 2 stop (kill), 3 restart (same AVD, same port), 4 fix `adb reverse` now. |
+| A | **App** sub menu: 1 build and install the debug app on **all** devices (compiles the code on disk, so uncommitted edits are included), 2 install the latest app and **reset app data**. Asks to confirm. |
+| D | **Database** sub menu: 1 **reset** the local database's data tables (needs `MYSQL_PWD` in `scripts\.env.dev`), 2 reset everything: database, latest app and app data. Asks to confirm. |
+| T | **Test tools** sub menu: 1 move every emulator to a random place in Indonesia and send once; 2 **Scenarios** (a sub menu in the sub menu; needs a linked pair and `MYSQL_PWD`): seeds the partner (member #2 by default, `s` swaps) into the dev database: moving, stationary, old position, paused, nothing shared, unreachable prep, low battery, arrive/leave at "Cafe Lumen", live request, address; alerts are queued in the viewer's inbox and the apps are reopened; 3 hold the loading screen; 4 restore it; 5 **quick login**: types the test accounts (`audit@example.com`, `audit2@example.com`) into the open sign-in screen, first device then second. The accounts must exist in the dev database. |
+| 0 | Quit; stops the backend this menu started. In a sub menu, `x` or `0` goes back. |
 
 Nothing is reset unless you choose 6, 7 or 8 and answer `y`.
 

@@ -47,14 +47,14 @@ One repository, `android/` and `backend/` (decided in Phase 0). The backend foll
 
 ## 4. Interfaces
 
-- App ↔ backend over HTTPS (decided). JSON request/response bodies; a device authenticates every request after the first with `Authorization: Bearer <device token>` (decided with Pairing & Account, PRD 01, 2026-12-09 — the device token is the only "session"; there is no password to sign in with, matching spec Decision #22).
+- App ↔ backend over HTTPS (decided). JSON request/response bodies; a device authenticates every request after the first with `Authorization: Bearer <device token>` (decided with Pairing & Account, PRD 01, 2026-12-09 — the device token is the only "session"; sign-in is Google or email + password, spec Decision #62, which replaced #22).
 - Pairing & Account (PRD 01), decided 2026-12-09:
-  - `POST /accounts` (no auth) → `{device_token, recovery_key}`. The recovery key is shown once and never again; the device token authenticates this device from then on.
+  - Accounts (spec Decision #62, 2026-12-12), no auth: `POST /auth/register` `{email, password}` (sends a 6-digit code), `POST /auth/register/verify` `{email, code}` → `{device_token}`, `POST /auth/login` `{email, password}` → `{device_token}`, `POST /auth/google` `{id_token}` → `{device_token}`, `POST /auth/password/forgot` and `/auth/password/reset` (code + new password; signs out old phones). Authenticated: `GET /accounts/me`, `POST /auth/logout`. The device token authenticates this device from then on.
   - `POST /pairs/links` (authenticated) → `{code, expires_at}`. Creates a 10-minute, single-use link code for the caller's partner to redeem.
   - `POST /pairs/links/redeem` (authenticated) `{code}` → links the caller with the code's creator into a pair.
   - `GET /pairs/me` (authenticated) → `{pair_id}`, or 404 once unlinked or if never paired.
   - `DELETE /pairs/me` (authenticated) → 204. Ends the caller's active pair (F4); the pair's data stays accessible to both former partners (spec Decisions #32, #36), and either may link with someone new right away (spec Decision #46).
-  - `POST /devices/recovery` (no device-token auth; the recovery key itself is the credential) `{recovery_key}` → `{device_token}`. Adds a new device to the account the key belongs to (F5, moving to a new phone). The recovery key is not rotated — it stays usable if the phone is replaced again later.
+  - Moving to a new phone is just signing in again (the recovery key and `POST /devices/recovery` were removed by Decision #62).
 - Profile (PRD 01 US2, spec Decision #52), all authenticated:
   - `GET /profile/me` and `GET /profile/partner` → `{name, photo_version}` (`photo_version` 0 = no photo). The partner profile is 404 unless the caller has an active pair.
   - `PUT /profile/me` `{name}` → 204; the name is trimmed, 1–30 characters, no control characters, otherwise 400.
@@ -67,7 +67,7 @@ One repository, `android/` and `backend/` (decided in Phase 0). The backend foll
 ## 5. Non-Functional Requirements
 
 - Power-saving by default; precise tracking only in live sessions (spec Decision #6).
-- No third-party SDKs besides FCM (spec Decision #7).
+- No ads, analytics or tracking SDKs. Other third-party libraries only if small and free, noted in the revision log (spec Decisions #7, #57).
 - Data in transit uses HTTPS; no end-to-end encryption for now (decided 2026-12-08).
 - Data is kept for a limited time (spec Decisions #4 and #9).
 - Offline: points are kept on the phone and sent when online (decided 2026-12-08).

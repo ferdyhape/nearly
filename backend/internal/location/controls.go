@@ -4,11 +4,13 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log"
 	"math"
 	"strings"
 	"time"
 	"unicode/utf8"
 
+	"github.com/ferdyhape/nearly/backend/internal/push"
 	"github.com/ferdyhape/nearly/backend/internal/storage"
 	"github.com/google/uuid"
 )
@@ -37,6 +39,7 @@ var (
 	ErrPartnerPause = errors.New("location: partner has paused sharing")
 	ErrBadPause     = errors.New("location: invalid pause")
 	ErrBadRetention = errors.New("location: invalid retention")
+	ErrBadPushToken = errors.New("location: invalid push token")
 )
 
 // PartnerView is what a user sees of their partner. When Paused is true no
@@ -127,14 +130,18 @@ func (s *Service) alertLowBattery(ctx context.Context, userID string, prev stora
 			newest = &pts[i]
 		}
 	}
-	if newest == nil || *newest.BatteryPct > LowBatteryPct {
+	threshold := LowBatteryPct
+	if u, err := s.controls.Settings(ctx, userID); err == nil {
+		threshold = u.LowBatteryPct
+	}
+	if newest == nil || *newest.BatteryPct > threshold {
 		return
 	}
-	if hadPrev && prev.BatteryPct != nil && *prev.BatteryPct <= LowBatteryPct && prev.RecordedAt.After(newest.RecordedAt.Add(-24*time.Hour)) {
+	if hadPrev && prev.BatteryPct != nil && *prev.BatteryPct <= threshold && prev.RecordedAt.After(newest.RecordedAt.Add(-24*time.Hour)) {
 		return
 	}
-	if partner, err := s.controls.PartnerOf(ctx, userID); err == nil {
-		_ = s.controls.AddInbox(ctx, partner.UserID, "battery_low", fmt.Sprint(*newest.BatteryPct))
+	if partner, err := s.controls.PartnerOf(ctx, userID); err == nil && s.wants(ctx, partner.UserID, "battery_low") {
+		_ = s.queue(ctx, partner.UserID, "battery_low", fmt.Sprint(*newest.BatteryPct))
 	}
 }
 
@@ -144,6 +151,14 @@ type PlaceInput struct {
 	Latitude  float64
 	Longitude float64
 	RadiusM   int
+	Icon      string
+}
+
+// placeIcons is the fixed list of icon keys a place may use (spec Decision #58).
+var placeIcons = map[string]bool{
+	"home": true, "work": true, "cafe": true, "food": true, "shop": true, "pin": true,
+	"heart": true, "star": true, "school": true, "hospital": true, "gym": true,
+	"park": true, "car": true, "train": true, "flight": true, "music": true,
 }
 
 // Place is a saved place of the pair.
@@ -165,7 +180,10 @@ func normalizePlace(in PlaceInput) (storage.Place, error) {
 	if r < minRadiusM || r > maxRadiusM {
 		return storage.Place{}, fmt.Errorf("%w: radius must be %d to %d m", ErrInvalidPlace, minRadiusM, maxRadiusM)
 	}
-	return storage.Place{Name: name, Latitude: in.Latitude, Longitude: in.Longitude, RadiusM: r}, nil
+	if in.Icon != "" && !placeIcons[in.Icon] {
+		return storage.Place{}, fmt.Errorf("%w: unknown icon", ErrInvalidPlace)
+	}
+	return storage.Place{Name: name, Latitude: in.Latitude, Longitude: in.Longitude, RadiusM: r, Icon: in.Icon}, nil
 }
 
 func (s *Service) pairOf(ctx context.Context, userID string) (storage.Partner, error) {
@@ -201,6 +219,7 @@ func (s *Service) AddPlace(ctx context.Context, userID string, in PlaceInput) (P
 		return Place{}, ErrTooManyPlace
 	}
 	pl.ID = uuid.NewString()
+	pl.CreatedBy = userID
 	return pl, s.controls.InsertPlace(ctx, p.PairID, userID, pl)
 }
 
@@ -220,7 +239,7 @@ func (s *Service) UpdatePlace(ctx context.Context, userID, id string, in PlaceIn
 	} else if err != nil {
 		return Place{}, err
 	}
-	return pl, nil
+	return s.controls.PlaceByID(ctx, p.PairID, id)
 }
 
 // DeletePlace removes a saved place.
@@ -258,7 +277,19 @@ func (s *Service) PlaceEvent(ctx context.Context, userID, placeID, event string)
 			return nil
 		}
 	}
-	return s.controls.AddInbox(ctx, p.UserID, event, pl.Name)
+	// A repeat of the last reported event (e.g. a geofence re-registered while
+	// inside) is not news to the partner.
+	changed, err := s.controls.SetPresence(ctx, userID, placeID, event)
+	if err != nil {
+		return err
+	}
+	if !changed {
+		return nil
+	}
+	if !s.wants(ctx, p.UserID, event) {
+		return nil
+	}
+	return s.queue(ctx, p.UserID, event, pl.Name)
 }
 
 // InboxItem is one waiting message.
@@ -269,9 +300,93 @@ func (s *Service) Inbox(ctx context.Context, userID string) ([]InboxItem, error)
 	return s.controls.Inbox(ctx, userID)
 }
 
+// queue puts a message in the inbox of userID and then wakes their phone.
+// A failed or missing wake-up never fails the caller: the phone still gets
+// the message the next time it pulls.
+func (s *Service) queue(ctx context.Context, userID, kind, body string) error {
+	if err := s.controls.AddInbox(ctx, userID, kind, body); err != nil {
+		return err
+	}
+	if s.waker == nil {
+		return nil
+	}
+	token, err := s.controls.PushToken(ctx, userID)
+	if err != nil {
+		return nil
+	}
+	go func() {
+		wctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+		defer cancel()
+		if err := s.waker.Wake(wctx, token); errors.Is(err, push.ErrTokenInvalid) {
+			_ = s.controls.DeletePushToken(wctx, userID, token)
+		} else if err != nil {
+			log.Printf("push wake: %v", err)
+		}
+	}()
+	return nil
+}
+
+// SetPushToken stores the FCM token of the caller's phone.
+func (s *Service) SetPushToken(ctx context.Context, userID, token string) error {
+	if token == "" || len(token) > 512 {
+		return ErrBadPushToken
+	}
+	return s.controls.SetPushToken(ctx, userID, token)
+}
+
+// ClearPushToken forgets the caller's FCM token.
+func (s *Service) ClearPushToken(ctx context.Context, userID string) error {
+	return s.controls.DeletePushToken(ctx, userID, "")
+}
+
 // AckInbox deletes delivered messages.
 func (s *Service) AckInbox(ctx context.Context, userID string, upTo int64) error {
 	return s.controls.AckInbox(ctx, userID, upTo)
+}
+
+// Settings is the per-account preferences of one user (PRD 09).
+type Settings = storage.UserSettings
+
+const (
+	minLowBatteryPct = 5
+	maxLowBatteryPct = 50
+)
+
+// ErrBadSettings reports an out-of-range setting.
+var ErrBadSettings = errors.New("location: invalid settings")
+
+// MySettings returns the settings of userID.
+func (s *Service) MySettings(ctx context.Context, userID string) (Settings, error) {
+	return s.controls.Settings(ctx, userID)
+}
+
+// SaveSettings validates and stores the settings of userID.
+func (s *Service) SaveSettings(ctx context.Context, userID string, in Settings) (Settings, error) {
+	if in.LowBatteryPct < minLowBatteryPct || in.LowBatteryPct > maxLowBatteryPct {
+		return Settings{}, fmt.Errorf("%w: low battery level must be %d to %d", ErrBadSettings, minLowBatteryPct, maxLowBatteryPct)
+	}
+	if err := s.controls.SetSettings(ctx, userID, in); err != nil {
+		return Settings{}, err
+	}
+	return in, nil
+}
+
+// wants reports whether userID wants alerts of kind; a failed read keeps the
+// default of sending.
+func (s *Service) wants(ctx context.Context, userID, kind string) bool {
+	u, err := s.controls.Settings(ctx, userID)
+	if err != nil {
+		return true
+	}
+	switch kind {
+	case "arrive":
+		return u.NotifyArrive
+	case "leave":
+		return u.NotifyLeave
+	case "battery_low":
+		return u.NotifyBattery
+	}
+	return true
 }
 
 // Controls is the sharing state of one user.
@@ -356,11 +471,21 @@ func (s *Service) RequestLive(ctx context.Context, userID string) (time.Time, bo
 		return time.Time{}, false, err
 	}
 	if started {
-		_ = s.controls.AddInbox(ctx, p.UserID, "live", "")
+		_ = s.queue(ctx, p.UserID, "live", "")
 		return until, true, nil
 	}
 	cur, err := s.controls.LiveUntil(ctx, p.UserID)
 	return cur, false, err
+}
+
+// StopLive lets the requester end a running live session on the partner's
+// phone early. It leaves no message or record and is safe when none runs.
+func (s *Service) StopLive(ctx context.Context, userID string) error {
+	p, err := s.pairOf(ctx, userID)
+	if err != nil {
+		return err
+	}
+	return s.controls.StopLive(ctx, p.UserID)
 }
 
 // History returns the points of userID or their partner over the last

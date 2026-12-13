@@ -12,7 +12,7 @@ Constraints imposed by the owner (these are constraints, not options):
 - No ads and no third-party analytics SDKs. Outside services the owner accepts: FCM (push), a map library with an OpenStreetMap-based tile provider, and an address lookup service.
 - Backend owned by the owner, hosted on the existing "VPS Personal" managed with aaPanel.
 - Data is sent over HTTPS; no end-to-end encryption for now.
-- No audit log of live requests.
+- No audit log of live requests in the product. A technical server log (method, path, status, user id; no bodies or coordinates) is kept for 7 days for troubleshooting (spec Decision #56).
 - Public address for the backend: `nearly.ferdyhape.com`; TLS is managed through Cloudflare.
 
 ## Decision
