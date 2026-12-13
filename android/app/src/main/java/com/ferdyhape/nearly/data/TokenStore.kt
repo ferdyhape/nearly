@@ -9,9 +9,8 @@ import javax.inject.Singleton
 
 /**
  * Holds the one secret this app keeps across restarts: the device's bearer
- * token (PRD 01, F1/F5). There is no password to store, and the recovery
- * key is shown once and never persisted here — forcing it to actually be
- * backed up, matching spec Decision #22's intent.
+ * token (PRD 01, Decision #62). The account password is never stored here;
+ * it only travels to the server when signing in.
  */
 @Singleton
 class TokenStore

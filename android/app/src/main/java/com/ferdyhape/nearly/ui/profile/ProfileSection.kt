@@ -114,7 +114,6 @@ private fun ProfileForm(
             parts.Photo()
             parts.Field()
             parts.button()
-            LanguageRow()
         }
     }
 }

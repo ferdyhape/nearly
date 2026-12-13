@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.RadioButtonChecked
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -63,8 +64,6 @@ private const val MAP_POLL_INTERVAL_MS = 45_000L
  */
 @Composable
 fun PartnerMapScreen(
-    onOpenConnection: () -> Unit,
-    onOpenProfile: () -> Unit,
     showPlace: Place?,
     onPlaceShown: () -> Unit,
     viewModel: PartnerMapViewModel = hiltViewModel(),
@@ -102,6 +101,7 @@ fun PartnerMapScreen(
         refreshMap()
         controlsViewModel.refresh()
     }, onResume = placesViewModel::load)
+    LiveRefreshEffect(controlsViewModel.liveUntil.collectAsState().value != null, viewModel::followLive)
     val actions =
         SheetActions(controlsViewModel::requestLive, controlsViewModel::stopLive, controlsViewModel::resume, refreshMap)
 
@@ -134,8 +134,6 @@ fun PartnerMapScreen(
                 onPill = { if (paused) controlsViewModel.resume() else pausing = true },
                 areas = areas,
                 onAreas = { areas = !areas },
-                onProfile = onOpenProfile,
-                onConnection = onOpenConnection,
             )
             BannerStack(paused, sharingClock) {
                 val shown = state as? PartnerMapState.Shown
@@ -210,8 +208,6 @@ private fun TopBar(
     onPill: () -> Unit,
     areas: Boolean,
     onAreas: () -> Unit,
-    onProfile: () -> Unit,
-    onConnection: () -> Unit,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens.GapField, vertical = Dimens.GapTight),
@@ -226,8 +222,6 @@ private fun TopBar(
                 active = areas,
                 onClick = onAreas,
             )
-            RoundButton(Icons.Default.Person, R.string.map_profile, onClick = onProfile)
-            RoundButton(Icons.Default.Favorite, R.string.map_connection, onClick = onConnection)
         }
     }
 }
@@ -263,7 +257,8 @@ private fun ShownMap(
     places: PlaceLayerState,
     onPickPlace: (Place) -> Unit,
 ) {
-    var folded by rememberSaveable { mutableStateOf(false) }
+    var folded by remember { mutableStateOf(MapSheetMemory.folded) }
+    LaunchedEffect(folded) { MapSheetMemory.folded = folded }
     val spot = state.spot
     val distance =
         state.own?.let { own ->
@@ -318,6 +313,11 @@ private fun ShownMap(
     }
 }
 
+/** Whether the bottom sheet was tucked away; kept while the app process lives, reset on a fresh start. */
+internal object MapSheetMemory {
+    var folded: Boolean = false
+}
+
 /** The camera target the map should move to; [nonce] makes asking for the same target again count. */
 internal class FocusHolder {
     var focus by mutableStateOf<MapFocus?>(null)
@@ -363,6 +363,22 @@ private fun CenterMessage(text: String) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
+    }
+}
+
+/** Live follow (stream, else one-second poll), only while the map is visible and a live session runs (Decision #49). */
+@Composable
+private fun LiveRefreshEffect(
+    live: Boolean,
+    follow: suspend () -> Unit,
+) {
+    val latest by rememberUpdatedState(follow)
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(lifecycle, live) {
+        if (!live) return@LaunchedEffect
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            latest()
+        }
     }
 }
 

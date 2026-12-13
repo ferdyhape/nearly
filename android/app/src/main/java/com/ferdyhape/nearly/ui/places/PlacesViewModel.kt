@@ -7,6 +7,7 @@ import com.ferdyhape.nearly.data.controls.Place
 import com.ferdyhape.nearly.data.controls.PlacesRepository
 import com.ferdyhape.nearly.data.location.LocationSource
 import com.ferdyhape.nearly.data.places.GeofenceManager
+import com.ferdyhape.nearly.data.settings.LocalSettings
 import com.ferdyhape.nearly.ui.components.Toaster
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,7 +39,9 @@ class PlacesViewModel
         private val geofences: GeofenceManager,
         private val location: LocationSource,
         private val toaster: Toaster,
+        private val settings: LocalSettings,
     ) : ViewModel() {
+        val defaultRadiusM: Int get() = settings.defaultRadiusM
         private val _state = MutableStateFlow<PlacesState>(PlacesState.Loading)
         val state: StateFlow<PlacesState> = _state.asStateFlow()
 

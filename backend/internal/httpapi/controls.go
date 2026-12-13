@@ -44,7 +44,7 @@ func decode(w http.ResponseWriter, r *http.Request, v any) bool {
 // fail maps a service error to an HTTP status.
 func fail(w http.ResponseWriter, err error) {
 	switch {
-	case errors.Is(err, location.ErrInvalidPlace), errors.Is(err, location.ErrBadPause), errors.Is(err, location.ErrBadRetention), errors.Is(err, location.ErrBadPushToken):
+	case errors.Is(err, location.ErrInvalidPlace), errors.Is(err, location.ErrBadSettings), errors.Is(err, location.ErrBadPause), errors.Is(err, location.ErrBadRetention), errors.Is(err, location.ErrBadPushToken):
 		writeError(w, http.StatusBadRequest, err.Error())
 	case errors.Is(err, location.ErrNotPaired):
 		writeError(w, http.StatusConflict, "not paired yet")
@@ -186,6 +186,36 @@ func (h *locationHandlers) writeControls(w http.ResponseWriter, r *http.Request)
 		out.LiveUntil = &c.LiveUntil
 	}
 	writeJSON(w, http.StatusOK, out)
+}
+
+type settingsJSON struct {
+	NotifyArrive  bool `json:"notify_arrive"`
+	NotifyLeave   bool `json:"notify_leave"`
+	NotifyBattery bool `json:"notify_battery"`
+	NotifyLive    bool `json:"notify_live"`
+	LowBatteryPct int  `json:"low_battery_pct"`
+}
+
+func (h *locationHandlers) getSettings(w http.ResponseWriter, r *http.Request) {
+	u, err := h.service.MySettings(r.Context(), h.uid(r))
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, settingsJSON(u))
+}
+
+func (h *locationHandlers) putSettings(w http.ResponseWriter, r *http.Request) {
+	var req settingsJSON
+	if !decode(w, r, &req) {
+		return
+	}
+	u, err := h.service.SaveSettings(r.Context(), h.uid(r), location.Settings(req))
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, settingsJSON(u))
 }
 
 func (h *locationHandlers) pause(w http.ResponseWriter, r *http.Request) {

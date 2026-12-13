@@ -35,6 +35,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -193,7 +194,10 @@ internal fun PartnerSheet(
                 onToggle = { onFoldedChange(!folded) },
             )
             if (spot != null || state.partnerPaused) {
-                SheetHeader(spot, minutes, state.partnerPaused, sharing.paused, now, name, state.partnerPhoto)
+                SheetHeader(
+                    HeaderInfo(spot, minutes, state.partnerPaused, sharing.paused, now, name, state.partnerPhoto),
+                    refresh = if (folded) RefreshSpec(sharing.refreshing, actions.onRefresh) else null,
+                )
             }
             Box(
                 Modifier
@@ -281,16 +285,27 @@ private fun GrabHandle(
     }
 }
 
+private data class HeaderInfo(
+    val spot: PartnerSpot?,
+    val minutes: Long?,
+    val partnerPaused: Boolean,
+    val iPaused: Boolean,
+    val now: Instant,
+    val label: String,
+    val photo: Bitmap?,
+)
+
+private data class RefreshSpec(
+    val busy: Boolean,
+    val onClick: () -> Unit,
+)
+
 @Composable
 private fun SheetHeader(
-    spot: PartnerSpot?,
-    minutes: Long?,
-    partnerPaused: Boolean,
-    iPaused: Boolean,
-    now: Instant,
-    label: String,
-    photo: Bitmap?,
+    info: HeaderInfo,
+    refresh: RefreshSpec?,
 ) {
+    val (spot, minutes, partnerPaused, iPaused, now, label, photo) = info
     val chip = partnerChip(spot, minutes, partnerPaused, now)
     val stale = minutes != null && minutes >= STALE_AFTER_MINUTES
     val dim = partnerPaused || stale || iPaused
@@ -320,7 +335,12 @@ private fun SheetHeader(
             )
         }
         Column(modifier = Modifier.weight(1f)) {
-            Text(label, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                label.take(MAX_NAME_CHARS),
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                modifier = Modifier.basicMarquee(),
+            )
             if (caption != null) {
                 Text(
                     text = caption,
@@ -332,6 +352,15 @@ private fun SheetHeader(
             }
         }
         chip?.let { StatusChip(it.text, it.kind) }
+        refresh?.let {
+            IconButton(onClick = it.onClick, enabled = !it.busy, modifier = Modifier.size(Dimens.MinTouch)) {
+                if (it.busy) {
+                    CircularProgressIndicator(Modifier.size(Dimens.Icon20), strokeWidth = Dimens.SpinnerStroke)
+                } else {
+                    Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.map_refresh))
+                }
+            }
+        }
     }
 }
 
@@ -443,3 +472,5 @@ internal fun updatedText(minutes: Long): String =
         minutes < MINUTES_PER_HOUR -> stringResource(R.string.map_updated_minutes, minutes.toInt())
         else -> stringResource(R.string.map_updated_hours, (minutes / MINUTES_PER_HOUR).toInt())
     }
+
+private const val MAX_NAME_CHARS = 40

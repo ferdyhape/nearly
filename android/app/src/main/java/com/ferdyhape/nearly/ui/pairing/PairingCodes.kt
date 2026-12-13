@@ -37,38 +37,10 @@ import com.ferdyhape.nearly.ui.components.ChipKind
 import com.ferdyhape.nearly.ui.components.ToastViewModel
 import com.ferdyhape.nearly.ui.theme.CodeTextStyle
 import com.ferdyhape.nearly.ui.theme.Dimens
-import com.ferdyhape.nearly.ui.theme.RecoveryKeyTextStyle
 import kotlinx.coroutines.launch
 
 private const val LOW_SECONDS = 60L
 private const val IS_SENSITIVE_EXTRA = "android.content.extra.IS_SENSITIVE"
-private const val KEY_GROUP_SIZE = 4
-private const val KEY_GROUPS_PER_LINE = 4
-
-/** Four groups of four per line (display only; copy keeps the raw key). */
-private fun String.groupedForReading(): String =
-    chunked(KEY_GROUP_SIZE).chunked(KEY_GROUPS_PER_LINE).joinToString("\n") { it.joinToString(" ") }
-
-/** The mockup's `.keybox`: the recovery key on a soft panel, in groups. */
-@Composable
-fun RecoveryKeyBox(
-    key: String,
-    modifier: Modifier = Modifier,
-) {
-    SelectionContainer {
-        Text(
-            key.groupedForReading(),
-            style = RecoveryKeyTextStyle,
-            textAlign = TextAlign.Center,
-            modifier =
-                modifier
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.medium)
-                    .padding(Dimens.CardPadding),
-        )
-    }
-}
-
 /** Returns an action that copies [code] and shows the "Copied" toast; a key is marked sensitive. */
 @Composable
 fun rememberCopier(

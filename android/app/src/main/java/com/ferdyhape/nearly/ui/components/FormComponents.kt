@@ -26,7 +26,7 @@ import com.ferdyhape.nearly.ui.theme.Dimens
 import com.ferdyhape.nearly.ui.theme.Motion
 import com.ferdyhape.nearly.ui.theme.nearly
 
-/** Number of onboarding steps: recovery key, name, link, then the two location steps. */
+/** Number of onboarding steps: sign-in, name, link, then the two location steps. */
 const val ONBOARDING_STEPS = 5
 
 /** Position of the name step in the [StepBar]. */

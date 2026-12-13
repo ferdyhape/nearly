@@ -14,9 +14,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -39,6 +36,7 @@ import com.ferdyhape.nearly.R
 import com.ferdyhape.nearly.ui.components.NearlyNavigationBar
 import com.ferdyhape.nearly.ui.components.NearlyTab
 import com.ferdyhape.nearly.ui.components.ToastHost
+import com.ferdyhape.nearly.ui.components.ToastViewModel
 import com.ferdyhape.nearly.ui.history.HistoryPage
 import com.ferdyhape.nearly.ui.location.InitialLocationSend
 import com.ferdyhape.nearly.ui.location.LocationAccess
@@ -49,6 +47,7 @@ import com.ferdyhape.nearly.ui.map.PartnerMapScreen
 import com.ferdyhape.nearly.ui.places.PlacesPage
 import com.ferdyhape.nearly.ui.profile.ProfileMode
 import com.ferdyhape.nearly.ui.profile.ProfileSection
+import com.ferdyhape.nearly.ui.settings.SettingsPage
 import com.ferdyhape.nearly.ui.theme.Dimens
 import com.ferdyhape.nearly.ui.theme.Motion
 import kotlinx.coroutines.delay
@@ -69,18 +68,17 @@ fun PairingScreen(viewModel: PairingViewModel = hiltViewModel()) {
     val error by viewModel.error.collectAsState()
     val fieldError by viewModel.fieldError.collectAsState()
     val busy by viewModel.busy.collectAsState()
-    val snackbarHostState = remember { SnackbarHostState() }
 
-    val errorText = error?.let { stringResource(it.messageRes()) }
-    LaunchedEffect(errorText) {
-        errorText?.let {
-            snackbarHostState.showSnackbar(it)
+    val toaster = hiltViewModel<ToastViewModel>().toaster
+    LaunchedEffect(error) {
+        error?.let {
+            toaster.showError(it.messageRes())
             viewModel.dismissError()
         }
     }
 
     LinkPolling(uiState, viewModel)
-    PairingBody(uiState, viewModel, busy, fieldError, snackbarHostState)
+    PairingBody(uiState, viewModel, busy, fieldError)
 }
 
 /** Light polling only while the screen is visible (Decisions #47–#49). */
@@ -119,7 +117,6 @@ private fun PairingBody(
     viewModel: PairingViewModel,
     busy: Boolean,
     fieldError: FieldError?,
-    snackbarHostState: SnackbarHostState,
 ) {
     val isPaired = uiState is PairingUiState.Paired
     var page by rememberSaveable { mutableStateOf(PairedPage.Map) }
@@ -138,10 +135,7 @@ private fun PairingBody(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = {
-            Column(Modifier.imePadding()) {
-                SnackbarHost(snackbarHostState)
-                ToastHost()
-            }
+            ToastHost(Modifier.imePadding())
         },
         bottomBar = { PairedTabBar(page, visible = inApp, onPage = { page = it }) },
     ) { innerPadding ->
@@ -159,8 +153,6 @@ private fun PairingBody(
         } else if (inApp && page == PairedPage.Map) {
             Box(Modifier.fillMaxSize().padding(innerPadding)) {
                 PartnerMapScreen(
-                    onOpenConnection = { page = PairedPage.Connection },
-                    onOpenProfile = { page = PairedPage.Profile },
                     showPlace = showPlace,
                     onPlaceShown = { showPlace = null },
                 )
@@ -170,9 +162,11 @@ private fun PairingBody(
                 OnboardingContent(uiState, viewModel, busy, fieldError, location.takeIf { needsLocation })
             }
         } else {
-            BackHandler(enabled = isPaired && page != PairedPage.Map) { page = PairedPage.Map }
+            BackHandler(enabled = isPaired && page != PairedPage.Map) {
+                page = if (page.tab() == null && inApp) PairedPage.Settings else PairedPage.Map
+            }
             val show = PageShow(inApp, needsLocation, page)
-            ScrollingPage(innerPadding, show, location, onBack = { page = PairedPage.Map }) {
+            ScrollingPage(innerPadding, show, location, onBack = { page = PairedPage.Settings }) {
                 PageContent(uiState, viewModel, busy, fieldError, page) { page = it }
             }
         }
@@ -196,7 +190,7 @@ private fun ScrollingPage(
     ScrollingContent(
         innerPadding = innerPadding,
         back = if (show.inApp && show.page.tab() == null) onBack else null,
-        backLabel = R.string.map_back,
+        backLabel = R.string.settings_back,
         // Tab pages (Places, History) start at the top; single-purpose pages stay centred.
         centered = !(show.inApp && show.page.tab() != null),
     ) {
@@ -234,7 +228,17 @@ private fun PageContent(
     onPage: (PairedPage) -> Unit,
 ) {
     if (uiState is PairingUiState.Paired && page == PairedPage.Profile) {
-        ProfileSection(ProfileMode.Edit, onSaved = { onPage(PairedPage.Map) })
+        ProfileSection(ProfileMode.Edit, onSaved = { onPage(PairedPage.Settings) })
+    } else if (uiState is PairingUiState.Paired && page == PairedPage.Settings) {
+        SettingsPage(
+            onOpenProfile = { onPage(PairedPage.Profile) },
+            onOpenConnection = { onPage(PairedPage.Connection) },
+            onOpenHistory = { onPage(PairedPage.History) },
+            onSignedOut = {
+                onPage(PairedPage.Map)
+                viewModel.refresh()
+            },
+        )
     } else if (uiState is PairingUiState.Paired && page == PairedPage.History) {
         HistoryPage()
     } else {
@@ -246,6 +250,7 @@ private enum class PairedPage {
     Map,
     Connection,
     Profile,
+    Settings,
     Places,
     History,
 }
@@ -268,6 +273,7 @@ private fun PairedPage.tab(): NearlyTab? =
         PairedPage.Map -> NearlyTab.Map
         PairedPage.Places -> NearlyTab.Places
         PairedPage.History -> NearlyTab.History
+        PairedPage.Settings -> NearlyTab.Settings
         else -> null
     }
 
@@ -276,6 +282,7 @@ private fun NearlyTab.toPage(): PairedPage =
         NearlyTab.Map -> PairedPage.Map
         NearlyTab.Places -> PairedPage.Places
         NearlyTab.History -> PairedPage.History
+        NearlyTab.Settings -> PairedPage.Settings
     }
 
 @Composable

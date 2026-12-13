@@ -49,7 +49,7 @@ val Typography =
         labelSmall = CaptionStrong,
     )
 
-/** The one display style of a code screen: the link code or recovery key is its focal point. */
+/** The one display style of a code screen: the link code is its focal point. */
 val CodeTextStyle =
     TextStyle(
         fontFamily = FontFamily.Monospace,
@@ -59,8 +59,8 @@ val CodeTextStyle =
         letterSpacing = 4.sp,
     )
 
-/** The 32-character recovery key: smaller than a link code so four groups of four fit one line. */
-val RecoveryKeyTextStyle =
+/** The partner-code field: smaller than the display code so it sits in a form. */
+val CodeFieldTextStyle =
     CodeTextStyle.copy(
         fontWeight = FontWeight.Normal,
         fontSize = 16.sp,

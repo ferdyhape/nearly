@@ -3,6 +3,7 @@ package com.ferdyhape.nearly.data.controls
 import android.content.Context
 import android.net.Uri
 import androidx.core.content.FileProvider
+import com.ferdyhape.nearly.data.settings.LocalSettings
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -18,6 +19,7 @@ class GpxExporter
     @Inject
     constructor(
         @ApplicationContext private val context: Context,
+        private val settings: LocalSettings,
     ) {
         private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -35,6 +37,7 @@ class GpxExporter
 
         /** True when no backup was made in the last month (Decision #29: monthly reminder). */
         fun backupDue(now: Instant = Instant.now()): Boolean {
+            if (!settings.backupReminder) return false
             val last = prefs.getLong(KEY_LAST, 0L)
             return last == 0L || Duration.between(Instant.ofEpochMilli(last), now).toDays() >= REMINDER_DAYS
         }

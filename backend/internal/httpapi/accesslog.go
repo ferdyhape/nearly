@@ -30,6 +30,9 @@ func (s *statusRecorder) WriteHeader(code int) {
 	s.ResponseWriter.WriteHeader(code)
 }
 
+// Unwrap lets http.ResponseController reach the real writer (streaming).
+func (s *statusRecorder) Unwrap() http.ResponseWriter { return s.ResponseWriter }
+
 // accessLog writes one line per request: method, path, status, duration and
 // the user id. It never records the query string, headers, bodies, tokens or
 // coordinates. It is an operational log kept for seven days (spec Decision

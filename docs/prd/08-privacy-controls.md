@@ -31,6 +31,7 @@ As a partner, I want to delete my data, so that it does not remain stored.
 
 **Must-have (P0):** F1 pause with duration or manual; F2 show paused state to the partner; F3 stop all data while paused.
 **Should-have (P1):** F4 delete my data; F5 resume early.
+**Added in 1.2 (spec Decisions #60, #61):** F6 Settings page (language, theme, default place radius, backup reminder, per-type notification switches, low-battery threshold); F7 "Check for updates" in About, which downloads and installs a newer signed APK from the owner's release endpoint (`/app/version`) after the user confirms.
 
 ## 4. Non-Functional Requirements
 

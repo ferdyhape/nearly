@@ -347,6 +347,108 @@ function Restore-Loading {
     Ok 'App restarted normally'
 }
 
+function Start-Emulators {
+    $emulator = Join-Path $sdk 'emulator\emulator.exe'
+    if (-not (Test-Path $emulator)) { throw "emulator not found at $emulator (set ANDROID_HOME)." }
+    $avds = @(& $emulator -list-avds | Where-Object { $_ -match '\S' })
+    if ($avds.Count -eq 0) { Warn 'No AVDs found. Create one in Android Studio (Device Manager).'; return }
+    for ($i = 0; $i -lt $avds.Count; $i++) { Write-Host "   $($i + 1)  $($avds[$i])" }
+    $answer = if ($avds.Count -eq 1) { '1' } else { (Read-Host '  Number(s) separated by commas, or A for all').Trim() }
+    $picked = if ($answer -match '^[aA]$') { 1..$avds.Count } else { @($answer -split '[,\s]+' | Where-Object { $_ -match '^\d+$' } | ForEach-Object { [int]$_ }) }
+    $picked = @($picked | Where-Object { $_ -ge 1 -and $_ -le $avds.Count })
+    if ($picked.Count -eq 0) { Warn 'Nothing chosen.'; return }
+
+    $running = @(Get-Devices)
+    $started = @()
+    $n = 0
+    foreach ($p in $picked) {
+        $avd = $avds[$p - 1]
+        $n++
+        Step $n $picked.Count "Starting $avd"
+        $alreadyUp = $false
+        foreach ($id in $running | Where-Object { $_ -like 'emulator-*' }) {
+            $prev = $ErrorActionPreference; $ErrorActionPreference = 'SilentlyContinue'
+            $name = (& $adb -s $id emu avd name 2>&1 | Select-Object -First 1)
+            $ErrorActionPreference = $prev
+            if ("$name".Trim() -eq $avd) { $alreadyUp = $true; Ok "[$id] $avd is already running" }
+        }
+        if ($alreadyUp) { continue }
+        $port = 5554 + 2 * ($p - 1)
+        Start-Process -WindowStyle Hidden -FilePath $emulator -ArgumentList '-avd', $avd, '-port', $port, '-no-snapshot-save'
+        $started += "emulator-$port"
+    }
+    foreach ($id in $started) {
+        $deadline = (Get-Date).AddMinutes(3)
+        $booted = $false
+        while (-not $booted -and (Get-Date) -lt $deadline) {
+            $prev = $ErrorActionPreference; $ErrorActionPreference = 'SilentlyContinue'
+            $state = (& $adb -s $id shell getprop sys.boot_completed 2>&1) -join ''
+            $ErrorActionPreference = $prev
+            if ($state -match '^\s*1\s*$') { $booted = $true } else { Start-Sleep -Seconds 3 }
+        }
+        if ($booted) { Set-Reverse $id; Ok "[$id] booted" } else { Warn "[$id] did not finish booting in 3 minutes" }
+    }
+}
+
+function Get-RunningEmulators {
+    $list = @()
+    foreach ($id in @(Get-Devices | Where-Object { $_ -like 'emulator-*' })) {
+        $prev = $ErrorActionPreference; $ErrorActionPreference = 'SilentlyContinue'
+        $name = (& $adb -s $id emu avd name 2>&1 | Select-Object -First 1)
+        $ErrorActionPreference = $prev
+        $list += [pscustomobject]@{ Id = $id; Avd = "$name".Trim(); Port = [int]($id -replace '\D', '') }
+    }
+    $list
+}
+
+function Select-Running([string]$verb) {
+    $running = @(Get-RunningEmulators)
+    if ($running.Count -eq 0) { Warn 'No running emulators.'; return @() }
+    for ($i = 0; $i -lt $running.Count; $i++) { Write-Host "   $($i + 1)  $($running[$i].Avd)  ($($running[$i].Id))" }
+    $answer = if ($running.Count -eq 1) { '1' } else { (Read-Host "  $verb which? Number(s) separated by commas, or A for all").Trim() }
+    $picked = if ($answer -match '^[aA]$') { 1..$running.Count } else { @($answer -split '[,\s]+' | Where-Object { $_ -match '^\d+$' } | ForEach-Object { [int]$_ }) }
+    @($picked | Where-Object { $_ -ge 1 -and $_ -le $running.Count } | ForEach-Object { $running[$_ - 1] })
+}
+
+function Stop-Emulator($emu) {
+    $prev = $ErrorActionPreference; $ErrorActionPreference = 'SilentlyContinue'
+    & $adb -s $emu.Id emu kill 2>&1 | Out-Null
+    $deadline = (Get-Date).AddSeconds(45)
+    while ((Get-Date) -lt $deadline -and (Get-Devices) -contains $emu.Id) { Start-Sleep -Seconds 1 }
+    $ErrorActionPreference = $prev
+    if ((Get-Devices) -contains $emu.Id) { Warn "[$($emu.Id)] still running after 45 s"; $false } else { Ok "[$($emu.Id)] $($emu.Avd) stopped"; $true }
+}
+
+function Stop-Emulators {
+    $picked = @(Select-Running 'Stop')
+    foreach ($emu in $picked) { Stop-Emulator $emu | Out-Null }
+}
+
+function Restart-Emulators {
+    $emulator = Join-Path $sdk 'emulator\emulator.exe'
+    $picked = @(Select-Running 'Restart')
+    $started = @()
+    foreach ($emu in $picked) {
+        if (-not $emu.Avd) { Warn "[$($emu.Id)] AVD name unknown, skipped"; continue }
+        if (-not (Stop-Emulator $emu)) { continue }
+        Start-Sleep -Seconds 2
+        Start-Process -WindowStyle Hidden -FilePath $emulator -ArgumentList '-avd', $emu.Avd, '-port', $emu.Port, '-no-snapshot-save'
+        Ok "[$($emu.Id)] $($emu.Avd) starting"
+        $started += $emu.Id
+    }
+    foreach ($id in $started) {
+        $deadline = (Get-Date).AddMinutes(3)
+        $booted = $false
+        while (-not $booted -and (Get-Date) -lt $deadline) {
+            $prev = $ErrorActionPreference; $ErrorActionPreference = 'SilentlyContinue'
+            $state = (& $adb -s $id shell getprop sys.boot_completed 2>&1) -join ''
+            $ErrorActionPreference = $prev
+            if ($state -match '^\s*1\s*$') { $booted = $true } else { Start-Sleep -Seconds 3 }
+        }
+        if ($booted) { Set-Reverse $id; Ok "[$id] booted" } else { Warn "[$id] did not finish booting in 3 minutes" }
+    }
+}
+
 function Show-Log {
     foreach ($f in @($serverLog, "$serverLog.err")) {
         if (Test-Path $f) { Write-Host "  --- $f (last 20 lines)" -ForegroundColor DarkGray; Get-Content $f -Tail 20 | ForEach-Object { Write-Host "  $_" } }
@@ -357,23 +459,95 @@ function Show-Log {
 function Show-Menu {
     Write-Host '  ============ Nearly dev menu ============' -ForegroundColor White
     Write-Host '   1  Status (backend, devices, app build)'
-    Write-Host '   2  Start / restart backend'
-    Write-Host '   3  Stop backend'
-    Write-Host '   4  Fix adb reverse now'
-    Write-Host '   5  Build & install LATEST code (incl. uncommitted) on ALL devices'
-    Write-Host '   6  Install latest app + reset app data  [asks to confirm]'
-    Write-Host '   7  Reset database                    [asks to confirm]'
-    Write-Host '   8  Install latest app + reset DB & apps [asks to confirm]'
-    Write-Host '   9  Show backend log'
-    Write-Host '   L  Refresh emulator locations (random, Indonesia) + send'
-    Write-Host '   S  Scenarios (partner states, alerts, address...)  -> sub menu'
-    Write-Host '   H  Hold the loading screen (looks stuck, for testing)'
-    Write-Host '   R  Restore: restart the app normally'
+    Write-Host '   B  Backend      -> start, stop, log'
+    Write-Host '   E  Emulators    -> start, stop, restart, adb reverse'
+    Write-Host '   A  App          -> build & install, reset app data'
+    Write-Host '   D  Database     -> reset database (and apps)'
+    Write-Host '   T  Test tools   -> locations, scenarios, loading screen'
     Write-Host '   0  Quit (stops the backend this menu started)'
     Write-Host '  adb reverse is re-applied automatically while idle.' -ForegroundColor DarkGray
     Write-Host '  Choose: ' -NoNewline
 }
 
+# items: array of @(key, label, scriptblock); x or 0 goes back.
+function Start-SubMenu([string]$title, $items) {
+    while ($true) {
+        Write-Host "  ------------ $title ------------" -ForegroundColor White
+        foreach ($it in $items) { Write-Host "   $($it[0])  $($it[1])" }
+        Write-Host '   x  Back'
+        Write-Host '  Choose: ' -NoNewline
+        $k = Wait-Key
+        Write-Host $k
+        Write-Host ''
+        if ($k -eq 'x' -or $k -eq '0') { return }
+        $hit = $items | Where-Object { $_[0] -eq "$k".ToLower() } | Select-Object -First 1
+        if (-not $hit) { Warn "Unknown choice '$k'"; continue }
+        try { & $hit[2] } catch { Warn "Failed: $($_.Exception.Message)" }
+        Write-Host ''
+    }
+}
+
+function Start-BackendMenu {
+    Start-SubMenu 'Backend' @(
+        , @('1', 'Start / restart backend', { Start-Backend })
+        , @('2', 'Stop backend', { Stop-Backend })
+        , @('3', 'Show backend log', { Show-Log })
+    )
+}
+
+function Start-EmulatorMenu {
+    Start-SubMenu 'Emulators' @(
+        , @('1', 'Start emulator(s) (pick from your AVDs) + wait until booted', { Start-Emulators })
+        , @('2', 'Stop (kill) running emulator(s)', { Stop-Emulators })
+        , @('3', 'Restart running emulator(s) + wait until booted', { Restart-Emulators })
+        , @('4', 'Fix adb reverse now', { Fix-Reverse })
+    )
+}
+
+function Start-AppMenu {
+    Start-SubMenu 'App' @(
+        , @('1', 'Build & install LATEST code (incl. uncommitted) on ALL devices', { Install-App })
+        , @('2', 'Install latest app + reset app data  [asks to confirm]', { Reset-App })
+    )
+}
+
+function Start-DatabaseMenu {
+    Start-SubMenu 'Database' @(
+        , @('1', 'Reset database  [asks to confirm]', { Reset-Db })
+        , @('2', 'Install latest app + reset DB & apps  [asks to confirm]', { Reset-All })
+    )
+}
+
+function Quick-Login {
+    $devices = @(Get-Devices)
+    if ($devices.Count -eq 0) { Warn 'No devices connected.'; return }
+    $accounts = @(@('audit@example.com', 'Audit-pass-1'), @('audit2@example.com', 'Audit-pass-2'))
+    $i = 0
+    foreach ($id in $devices) {
+        $acc = $accounts[$i % $accounts.Count]; $i++
+        Step $i $devices.Count "[$id] signing in as $($acc[0])"
+        & $adb -s $id shell input tap 540 1050; Start-Sleep -Milliseconds 400
+        & $adb -s $id shell input keyevent 123 (@('67') * 40)
+        & $adb -s $id shell input text $acc[0]
+        & $adb -s $id shell input tap 540 1260; Start-Sleep -Milliseconds 400
+        & $adb -s $id shell input keyevent 123 (@('67') * 40)
+        & $adb -s $id shell input text $acc[1]
+        & $adb -s $id shell input keyevent 111
+        Start-Sleep -Milliseconds 500
+        & $adb -s $id shell input tap 540 1740
+    }
+    Write-Host '  (needs the sign-in screen open and these accounts to exist in the dev database)' -ForegroundColor DarkGray
+}
+
+function Start-TestMenu {
+    Start-SubMenu 'Test tools' @(
+        , @('5', 'Quick login on the sign-in screen (test accounts, 1st device = audit, 2nd = audit2)', { Quick-Login })
+        , @('1', 'Refresh emulator locations (random, Indonesia) + send', { Set-RandomLocation })
+        , @('2', 'Scenarios (partner states, alerts, address...)  -> sub menu', { Start-ScenarioMenu })
+        , @('3', 'Hold the loading screen (looks stuck, for testing)', { Hold-Loading })
+        , @('4', 'Restore: restart the app normally', { Restore-Loading })
+    )
+}
 function Wait-Key {
     $tick = 0
     while (-not [Console]::KeyAvailable) {
@@ -394,18 +568,11 @@ try {
         try {
             switch ($key) {
                 '1' { Show-Status }
-                '2' { Start-Backend }
-                '3' { Stop-Backend }
-                '4' { Fix-Reverse }
-                '5' { Install-App }
-                '6' { Reset-App }
-                '7' { Reset-Db }
-                '8' { Reset-All }
-                '9' { Show-Log }
-                'l' { Set-RandomLocation }
-                's' { Start-ScenarioMenu }
-                'h' { Hold-Loading }
-                'r' { Restore-Loading }
+                'b' { Start-BackendMenu }
+                'e' { Start-EmulatorMenu }
+                'a' { Start-AppMenu }
+                'd' { Start-DatabaseMenu }
+                't' { Start-TestMenu }
                 '0' { return }
                 default { Warn "Unknown choice '$key'" }
             }

@@ -10,11 +10,9 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -29,11 +27,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import com.ferdyhape.nearly.R
@@ -46,9 +44,10 @@ import com.ferdyhape.nearly.ui.components.DialogTitle
 import com.ferdyhape.nearly.ui.components.LabeledField
 import com.ferdyhape.nearly.ui.components.NearlyDialog
 import com.ferdyhape.nearly.ui.components.nearlyFieldColors
+import com.ferdyhape.nearly.ui.pairing.BusyButton
 import com.ferdyhape.nearly.ui.theme.Dimens
 
-private val RADIUS_CHOICES = listOf(50, 75, 100, DEFAULT_RADIUS_M, 200, 300)
+private val RADIUS_PRESETS = listOf(50, 75, 100, 150, 200, 300)
 private const val MIN_RADIUS_M = 50
 private const val MAX_RADIUS_M = 2000
 private const val MAX_RADIUS_DIGITS = 4
@@ -62,15 +61,16 @@ fun PlaceSheet(
     onSave: (name: String, radiusM: Int, icon: String?) -> Unit,
     onDelete: () -> Unit,
     onDismiss: () -> Unit,
+    defaultRadiusM: Int = DEFAULT_RADIUS_M,
 ) {
     var name by rememberSaveable { mutableStateOf(place?.name.orEmpty()) }
-    var radiusText by rememberSaveable { mutableStateOf((place?.radiusM ?: DEFAULT_RADIUS_M).toString()) }
+    var radiusText by rememberSaveable { mutableStateOf((place?.radiusM ?: defaultRadiusM).toString()) }
     val radius = radiusText.toIntOrNull()
     val radiusValid = radius != null && radius in MIN_RADIUS_M..MAX_RADIUS_M
     var icon by rememberSaveable { mutableStateOf(place?.icon) }
     var confirmDelete by remember { mutableStateOf(false) }
     val valid = name.trim().isNotEmpty() && radiusValid
-    val save = { onSave(name, radius ?: DEFAULT_RADIUS_M, icon) }
+    val save = { onSave(name, radius ?: defaultRadiusM, icon) }
     NearlyDialog(onDismiss = onDismiss) {
         DialogTitle(stringResource(if (place == null) R.string.places_add_title else R.string.places_edit_title))
         LabeledField(
@@ -84,7 +84,7 @@ fun PlaceSheet(
         IconPicker(selected = icon, onPick = { icon = if (icon == it) null else it })
         SectionLabel(R.string.places_area)
         ChoiceChips(
-            choices = RADIUS_CHOICES.map { Choice(it, "$it m") },
+            choices = (RADIUS_PRESETS + defaultRadiusM).distinct().sorted().map { Choice(it, "$it m") },
             selected = radius ?: 0,
             onPick = { radiusText = it.toString() },
         )
@@ -109,13 +109,7 @@ fun PlaceSheet(
         DialogButtons {
             if (place != null) DangerTextButton(stringResource(R.string.places_delete), { confirmDelete = true })
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.places_cancel)) }
-            Button(onClick = save, enabled = valid && !busy) {
-                if (busy) {
-                    CircularProgressIndicator(Modifier.size(Dimens.SpinnerSize), strokeWidth = Dimens.SpinnerStroke)
-                } else {
-                    Text(stringResource(R.string.places_save))
-                }
-            }
+            BusyButton(stringResource(R.string.places_save), save, busy, enabled = valid, compact = true)
         }
     }
     if (confirmDelete && place != null) {
@@ -181,6 +175,7 @@ private fun IconPicker(
         Text(stringResource(if (showAll) R.string.places_icons_less else R.string.places_icons_more))
     }
 }
+
 @Composable
 private fun DeleteDialog(
     name: String,
@@ -191,6 +186,7 @@ private fun DeleteDialog(
         DialogTitle(stringResource(R.string.places_delete_title, name))
         Text(
             stringResource(R.string.places_delete_body),
+            style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         DialogButtons {

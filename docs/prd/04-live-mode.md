@@ -17,7 +17,7 @@ As a partner, I want to request a live view, so that I see my partner's precise,
 - [ ] The session lasts 5 minutes, then the phone returns to power-saving mode automatically (resolved 2026-12-08, spec Decision #13).
 - [ ] The tracked partner is not notified that a live session is running (resolved 2026-12-08, spec Decision #14).
 - [ ] No record of live requests is kept or shown (resolved 2026-12-08: no audit log). Spec Decision #56 adds a technical server log kept 7 days; the app and the partner never see it.
-- [ ] The requester sees the live location while the session is active.
+- [ ] The requester sees the live location while the session is active. It updates about every second: the tracked phone sends a precise position every 2 s only when it moved (keep-alive every 15 s when still), and the requester's map polls the latest point every 1 s only while the map is visible (spec Decision #59).
 - [ ] If the partner's phone cannot be reached, the requester sees a clear message plus the last known location and its age (resolved 2026-12-09, Decision #28).
 - [ ] A second live request during an active session is ignored (resolved 2026-12-09, Decision #38).
 - [ ] Precise tracking never runs outside a live session (spec Decision #6).

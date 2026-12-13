@@ -45,6 +45,7 @@ class MapControlsViewModel
         val busy: StateFlow<Boolean> = _busy.asStateFlow()
 
         fun refresh() {
+            expireLive()
             viewModelScope.launch {
                 controls.controls()?.let { _mine.value = it }
                 inbox.pull()
@@ -104,13 +105,27 @@ class MapControlsViewModel
             val end = until ?: start.plus(LIVE_CAP)
             _liveUntil.value = end
             _liveEndedFrom.value = null
+            liveStart = start
             liveJob?.cancel()
+            // The check compares wall-clock time each second: one long delay stalls while the
+            // phone sleeps and left the button stuck at 0:00.
             liveJob =
                 viewModelScope.launch {
-                    delay(Duration.between(start, end).toMillis().coerceAtLeast(0))
-                    _liveEndedFrom.value = start
-                    _liveUntil.value = null
+                    while (_liveUntil.value != null) {
+                        expireLive()
+                        delay(LIVE_CHECK_MS)
+                    }
                 }
+        }
+
+        private var liveStart: Instant? = null
+
+        /** Ends the live state once its end time has passed; also called when the screen comes back. */
+        fun expireLive() {
+            val end = _liveUntil.value ?: return
+            if (Instant.now() < end) return
+            _liveEndedFrom.value = liveStart
+            _liveUntil.value = null
         }
 
         private fun act(
@@ -130,5 +145,6 @@ class MapControlsViewModel
 
         private companion object {
             val LIVE_CAP: Duration = Duration.ofMinutes(5)
+            const val LIVE_CHECK_MS = 1_000L
         }
     }

@@ -62,11 +62,15 @@ class LiveService : Service() {
             job =
                 scope.launch {
                     var end = controls.controls()?.liveUntil ?: Instant.now().plusSeconds(MAX_SECONDS)
+                    var checkedAt = System.currentTimeMillis()
                     while (Instant.now().isBefore(end)) {
-                        locations.collectAndSend(precise = true)
-                        delay(INTERVAL_MS)
+                        locations.collectAndSend(precise = true, onlyIfMoved = true)
+                        delay(LIVE_SEND_INTERVAL_MS)
                         // The requester may stop early; if the lookup fails keep the original end.
-                        end = controls.controls()?.let { it.liveUntil ?: Instant.EPOCH } ?: end
+                        if (System.currentTimeMillis() - checkedAt >= END_CHECK_MS) {
+                            checkedAt = System.currentTimeMillis()
+                            end = controls.controls()?.let { it.liveUntil ?: Instant.EPOCH } ?: end
+                        }
                     }
                     stopSelf()
                 }
@@ -82,7 +86,8 @@ class LiveService : Service() {
     private companion object {
         const val CHANNEL = "live_sharing"
         const val NOTIFICATION_ID = 4001
-        const val INTERVAL_MS = 15_000L
+        const val LIVE_SEND_INTERVAL_MS = 2_000L
+        const val END_CHECK_MS = 10_000L
         const val MAX_SECONDS = 300L
     }
 }

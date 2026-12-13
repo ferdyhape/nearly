@@ -46,6 +46,9 @@ gradle.taskGraph.whenReady {
 // MapTiler API key: set nearly.mapKey in local.properties (gitignored). Empty means the map shows a setup hint.
 val nearlyMapKey: String = localProperties.getProperty("nearly.mapKey") ?: ""
 
+// Web OAuth client ID (public, not a secret). Empty hides the Google button.
+val nearlyGoogleClientId: String = localProperties.getProperty("nearly.googleClientId") ?: System.getenv("NEARLY_GOOGLE_CLIENT_ID") ?: ""
+
 android {
     namespace = "com.ferdyhape.nearly"
     compileSdk {
@@ -56,12 +59,13 @@ android {
         applicationId = "com.ferdyhape.nearly"
         minSdk = 29
         targetSdk = 37
-        versionCode = 3
-        versionName = "1.1.1"
+        versionCode = 6
+        versionName = "1.2.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "BASE_URL", "\"$nearlyBaseUrl\"")
         buildConfigField("String", "MAP_KEY", "\"$nearlyMapKey\"")
+        buildConfigField("String", "GOOGLE_CLIENT_ID", "\"$nearlyGoogleClientId\"")
     }
 
     signingConfigs {
@@ -157,6 +161,9 @@ dependencies {
     ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.play.services.location)
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services.auth)
+    implementation(libs.google.id)
     implementation(libs.maplibre.android)
     implementation(libs.retrofit.core)
     implementation(libs.retrofit.converter.kotlinx.serialization)

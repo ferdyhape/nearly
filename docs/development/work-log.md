@@ -26,6 +26,34 @@ Chronological record of progress: "what was done", not "what was decided" (that 
 
 ---
 
+## 2026-12-13 — Copilot — Release 1.2 (accounts, Google, UI audit)
+
+**Done:**
+- Slice D: sign-up and sign-in with email + password + 6-digit code, and Google (Decision #62); recovery key removed. Backend and Android tested (sign-up, wrong code, login, wrong password).
+- UI consistency audit of the new screens against the design tokens: Google button, update dialog (`NearlyDialog`), place sheet Save (`BusyButton`), auth hints.
+- Version 1.2.1 (code 5); release APK built (`release-out`), not uploaded.
+
+**Status:** 🟡 In progress (plan steps 0, 9, 10, 12 open; see `docs/plans/release-1.2.md`)
+
+**Verification:** compile, unit tests, `assembleDebug`, backend Go tests. Real Google sign-in and visual check of Places/Settings/Update dialog are not done.
+
+**Blockers/notes:**
+- Owner must upload the APK, set `NEARLY_APP_RELEASE_FILE`, `GOOGLE_CLIENT_ID` and SMTP on the server.
+
+## 2026-12-11 — Agent — Release 1.2: bug fixes, live, settings, auto update
+
+**Done:**
+- Repeated "arrived" fix, live button, real-time live (optional SSE), own avatar and own card.
+- Settings screen (backend `/settings`, theme, language, notification switches) and in-app update (`/app/version`, `AppUpdater`, dialog, "Check for updates", release script).
+- Tested on two emulators: Settings screen, update dialog and failure path. Real APK download over HTTPS not yet tested (needs a hosted release).
+
+- Slice A tested on emulators (icons, radius chips, place card, focus from list). Version bumped to 1.2.0 (code 4). PRD 08 lists Settings and update.
+- Notification test (step 10): live request reached the partner emulator end to end (banner counting down). Arrive/leave could not be driven on emulators (no geofence delivery); duplicate "arrived" is covered by the Go test `controls_flow_test.go`. Real-phone checks listed in manual-test-plan section 11.
+
+**Next:** signed release APK (needs the owner's keystore), slice D with the owner.
+
+---
+
 ## 2026-12-11 — Agent — Map revisions, light theme, server log, release 1.1.1
 
 **Done:**

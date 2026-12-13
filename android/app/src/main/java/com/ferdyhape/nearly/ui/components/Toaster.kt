@@ -42,6 +42,7 @@ import javax.inject.Singleton
 data class Toast(
     @StringRes val text: Int,
     val arg: Int? = null,
+    val isError: Boolean = false,
 )
 
 /** Fire-and-forget: a view model says what happened, the app shell shows it as a snackbar. */
@@ -58,6 +59,10 @@ class Toaster
             arg: Int? = null,
         ) {
             _toasts.tryEmit(Toast(text, arg))
+        }
+
+        fun showError(@StringRes text: Int) {
+            _toasts.tryEmit(Toast(text, isError = true))
         }
     }
 
@@ -76,9 +81,11 @@ fun ToastHost(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     var text by remember { mutableStateOf<String?>(null) }
     var visible by remember { mutableStateOf(false) }
+    var isError by remember { mutableStateOf(false) }
     LaunchedEffect(toaster) {
         toaster.toasts.collectLatest { toast ->
             text = toast.arg?.let { context.getString(toast.text, it) } ?: context.getString(toast.text)
+            isError = toast.isError
             visible = true
             delay(Motion.TOAST)
             visible = false
@@ -94,12 +101,12 @@ fun ToastHost(modifier: Modifier = Modifier) {
         Text(
             text.orEmpty(),
             style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.background,
+            color = if (isError) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.background,
             modifier =
                 Modifier
                     .padding(Dimens.GapField)
                     .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.onSurface, MaterialTheme.shapes.small)
+                    .background(if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface, MaterialTheme.shapes.small)
                     .padding(horizontal = Dimens.GapField, vertical = Dimens.GapField * 3 / 4)
                     .semantics { liveRegion = LiveRegionMode.Polite },
         )

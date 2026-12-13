@@ -57,7 +57,25 @@ interface ControlsApi {
     suspend fun setRetention(
         @Body request: RetentionRequest,
     ): Response<ControlsResponse>
+
+    @GET("settings")
+    suspend fun settings(): Response<SettingsDto>
+
+    @PUT("settings")
+    suspend fun saveSettings(
+        @Body request: SettingsDto,
+    ): Response<SettingsDto>
 }
+
+@Serializable
+data class SettingsDto(
+    // No defaults: the JSON encoder skips default values, so a `true` or 15 would never reach the server.
+    @SerialName("notify_arrive") val notifyArrive: Boolean,
+    @SerialName("notify_leave") val notifyLeave: Boolean,
+    @SerialName("notify_battery") val notifyBattery: Boolean,
+    @SerialName("notify_live") val notifyLive: Boolean,
+    @SerialName("low_battery_pct") val lowBatteryPct: Int,
+)
 
 /** Registers the FCM wake-up token (spec Decision #7). */
 interface PushApi {

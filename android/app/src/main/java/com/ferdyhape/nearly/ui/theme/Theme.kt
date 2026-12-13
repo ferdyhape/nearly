@@ -8,7 +8,11 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import com.ferdyhape.nearly.data.settings.ThemeChoice
 
 private val DarkColorScheme =
     darkColorScheme(
@@ -75,11 +79,18 @@ private val NearlyShapes =
         extraLarge = RoundedCornerShape(Dimens.RadiusLarge),
     )
 
-/** Dark theme is parked: set to false to re-enable following the system (owner choice, 2026-12-10). */
-const val FORCE_LIGHT_THEME = true
+/** The theme the owner picked in Settings; light by default (dark is opt-in, owner choice 2026-12-10). */
+object ThemeMode {
+    var choice by mutableStateOf(ThemeChoice.Light)
+}
 
 @Composable
-fun nearlyDarkTheme(): Boolean = !FORCE_LIGHT_THEME && isSystemInDarkTheme()
+fun nearlyDarkTheme(): Boolean =
+    when (ThemeMode.choice) {
+        ThemeChoice.Light -> false
+        ThemeChoice.Dark -> true
+        ThemeChoice.System -> isSystemInDarkTheme()
+    }
 
 /** Fixed brand colors: no dynamic color, so both phones look identical (owner choice, 2026-12-09). */
 @Composable

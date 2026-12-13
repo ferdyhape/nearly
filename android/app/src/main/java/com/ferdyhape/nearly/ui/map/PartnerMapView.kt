@@ -48,6 +48,7 @@ private const val OWN_SOURCE = "own-source"
 private const val ACCURACY_LAYER = "partner-accuracy"
 private const val PARTNER_LAYER = "partner-dot"
 private const val AVATAR_IMAGE = "partner-avatar"
+private const val OWN_AVATAR_IMAGE = "own-avatar"
 private const val OWN_LAYER = "own-dot"
 private const val PULSE_LAYER = "partner-pulse"
 private const val PULSE_GROWTH = 20f
@@ -70,8 +71,6 @@ private const val SINGLE_POINT_ZOOM = 15.0
 private const val INSET_SIDE_DP = 80
 private const val INSET_TOP_DP = 100
 private const val INSET_BOTTOM_DP = 230
-private const val DOT_RADIUS = 8f
-private const val DOT_STROKE = 3f
 private const val ACCURACY_ALPHA = 0.18f
 private const val PARTNER_COLOR = "#7A3E8E"
 private const val OWN_COLOR = "#2B6CB0"
@@ -135,10 +134,27 @@ fun PartnerMapView(
         }
         onDispose {}
     }
+    var lastPartner by remember { mutableStateOf<LatLng?>(null) }
     LaunchedEffect(map, styleReady, state, distanceLabel) {
         val m = map
         if (m != null && styleReady) {
-            m.getStyle { showSpots(it, state, distanceLabel) }
+            val target = state.spot?.let { LatLng(it.latitude, it.longitude) }
+            val from = lastPartner
+            lastPartner = target
+            // While live, glide the dot to the new point instead of jumping.
+            if (live && from != null && target != null && from != target && distanceM(from, target) < GLIDE_MAX_M) {
+                val style = m.style
+                if (style != null) {
+                    showSpots(style, state, distanceLabel, skipPartner = true)
+                    animate(0f, 1f, animationSpec = tween(Motion.SLOW)) { t, _ ->
+                        val lat = from.latitude + (target.latitude - from.latitude) * t
+                        val lng = from.longitude + (target.longitude - from.longitude) * t
+                        style.getSourceAs<GeoJsonSource>(PARTNER_SOURCE)?.setGeoJson(pointJson(lat, lng))
+                    }
+                }
+            } else {
+                m.getStyle { showSpots(it, state, distanceLabel) }
+            }
             // Frame both points once; later polls must not undo where the user panned to.
             if (!framed) {
                 framed = true
@@ -155,6 +171,13 @@ fun PartnerMapView(
         style?.addImage(
             AVATAR_IMAGE,
             avatarMarker(state.partnerName, state.partnerPhoto, Color.parseColor(PARTNER_COLOR), dp),
+        )
+    }
+    LaunchedEffect(map, styleReady, state.ownName, state.ownPhoto) {
+        val style = if (styleReady) map?.style else null
+        style?.addImage(
+            OWN_AVATAR_IMAGE,
+            avatarMarker(state.ownName, state.ownPhoto, Color.parseColor(OWN_COLOR), dp),
         )
     }
     LaunchedEffect(map, styleReady, live) {
@@ -255,7 +278,13 @@ private fun addLayers(
             PropertyFactory.circleOpacity(0f),
         ),
     )
-    style.addLayer(dotLayer(OWN_LAYER, OWN_SOURCE, OWN_COLOR))
+    style.addLayer(
+        SymbolLayer(OWN_LAYER, OWN_SOURCE).withProperties(
+            PropertyFactory.iconImage(OWN_AVATAR_IMAGE),
+            PropertyFactory.iconAllowOverlap(true),
+            PropertyFactory.iconIgnorePlacement(true),
+        ),
+    )
     style.addLayer(
         SymbolLayer(PARTNER_LAYER, PARTNER_SOURCE).withProperties(
             PropertyFactory.iconImage(AVATAR_IMAGE),
@@ -298,26 +327,25 @@ private suspend fun pulsePartner(
     }
 }
 
-private fun dotLayer(
-    id: String,
-    source: String,
-    color: String,
-) = CircleLayer(id, source).withProperties(
-    PropertyFactory.circleRadius(DOT_RADIUS),
-    PropertyFactory.circleColor(color),
-    PropertyFactory.circleStrokeColor("#FFFFFF"),
-    PropertyFactory.circleStrokeWidth(DOT_STROKE),
-)
+private const val GLIDE_MAX_M = 1_000.0
+
+private fun distanceM(
+    a: LatLng,
+    b: LatLng,
+): Double = a.distanceTo(b)
 
 private fun showSpots(
     style: Style,
     state: PartnerMapState.Shown,
     distanceLabel: String?,
+    skipPartner: Boolean = false,
 ) {
     val spot = state.spot
-    style.getSourceAs<GeoJsonSource>(PARTNER_SOURCE)?.setGeoJson(
-        spot?.let { pointJson(it.latitude, it.longitude) } ?: EMPTY_JSON,
-    )
+    if (!skipPartner) {
+        style.getSourceAs<GeoJsonSource>(PARTNER_SOURCE)?.setGeoJson(
+            spot?.let { pointJson(it.latitude, it.longitude) } ?: EMPTY_JSON,
+        )
+    }
     style.getSourceAs<GeoJsonSource>(OWN_SOURCE)?.setGeoJson(
         state.own?.let { pointJson(it.latitude, it.longitude) } ?: EMPTY_JSON,
     )

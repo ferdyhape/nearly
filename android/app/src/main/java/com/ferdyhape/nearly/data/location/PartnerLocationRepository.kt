@@ -1,11 +1,20 @@
 package com.ferdyhape.nearly.data.location
 
+import com.ferdyhape.nearly.BuildConfig
 import com.ferdyhape.nearly.data.network.NearlyApi
 import com.ferdyhape.nearly.data.network.PartnerPointResponse
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
+import okhttp3.OkHttpClient
+import okhttp3.Request
 import java.io.IOException
 import java.time.Instant
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.coroutines.coroutineContext
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
@@ -40,13 +49,54 @@ sealed interface PartnerLookup {
     data object Failed : PartnerLookup
 }
 
-/** Fetches the partner's latest point once, on demand. It never polls. */
+/** Fetches the partner's latest point once, on demand; during live it can also follow the optional stream. */
 @Singleton
 class PartnerLocationRepository
     @Inject
     constructor(
         private val api: NearlyApi,
+        private val client: OkHttpClient,
+        private val json: Json,
     ) {
+        @Volatile private var streamMissing = false
+
+        /**
+         * Follows the server's live stream (Decision #59) and calls [onSpot] for each new point.
+         * Returns false at once when the server has no stream (cached until restart) so the caller
+         * keeps polling; returns true when a stream ran and then ended.
+         */
+        suspend fun followStream(onSpot: (PartnerSpot) -> Unit): Boolean {
+            if (streamMissing) return false
+            return withContext(Dispatchers.IO) {
+                val request = Request.Builder().url(BuildConfig.BASE_URL + "locations/partner/stream").build()
+                val call = client.newBuilder().readTimeout(STREAM_READ_TIMEOUT_S, TimeUnit.SECONDS).build().newCall(request)
+                val job = coroutineContext[Job]
+                val handle = job?.invokeOnCompletion { call.cancel() }
+                try {
+                    call.execute().use { response ->
+                        if (response.code == NOT_FOUND) {
+                            streamMissing = true
+                            return@withContext false
+                        }
+                        val source = response.body?.source() ?: return@withContext false
+                        if (!response.isSuccessful) return@withContext false
+                        while (true) {
+                            val line = source.readUtf8Line() ?: break
+                            if (!line.startsWith("data: ")) continue
+                            val body = runCatching { json.decodeFromString<PartnerPointResponse>(line.removePrefix("data: ")) }.getOrNull()
+                            val at = body?.recordedAt?.let { runCatching { Instant.parse(it) }.getOrNull() }
+                            if (body != null && !body.paused && at != null) onSpot(body.toSpot(at))
+                        }
+                    }
+                    true
+                } catch (_: IOException) {
+                    false
+                } finally {
+                    handle?.dispose()
+                }
+            }
+        }
+
         suspend fun latest(): PartnerLookup =
             try {
                 val response = api.getPartnerLocation()
@@ -80,6 +130,7 @@ class PartnerLocationRepository
 
         private companion object {
             const val NOT_FOUND = 404
+            const val STREAM_READ_TIMEOUT_S = 70L
         }
     }
 

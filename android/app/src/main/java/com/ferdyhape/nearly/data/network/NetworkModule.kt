@@ -58,6 +58,10 @@ object NetworkModule {
 
     @Provides
     @Singleton
+    fun provideUpdateApi(retrofit: Retrofit): UpdateApi = retrofit.create(UpdateApi::class.java)
+
+    @Provides
+    @Singleton
     fun providePushApi(retrofit: Retrofit): PushApi = retrofit.create(PushApi::class.java)
 
     @Provides

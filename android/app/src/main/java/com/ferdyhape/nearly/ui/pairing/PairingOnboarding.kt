@@ -29,22 +29,19 @@ import com.ferdyhape.nearly.ui.location.LocationRequiredContent
 import com.ferdyhape.nearly.ui.profile.ProfileMode
 import com.ferdyhape.nearly.ui.profile.ProfileSection
 import com.ferdyhape.nearly.ui.theme.Dimens
-import com.ferdyhape.nearly.ui.theme.RecoveryKeyTextStyle
+import com.ferdyhape.nearly.ui.theme.CodeFieldTextStyle
 
 // Must match the backend's link code (6 characters, Crockford-style alphabet).
 private const val LINK_CODE_LENGTH = 6
 private const val LINK_CODE_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
 
-private const val KEY_STEP = 1
-
 internal fun PairingUiState.isOnboarding(): Boolean =
     this is PairingUiState.NoAccount ||
         this is PairingUiState.Unrecognized ||
-        this is PairingUiState.ShowRecoveryKey ||
         this is PairingUiState.NeedsProfile ||
         this is PairingUiState.NotPaired
 
-/** The pinned-footer pages of the mockup's onboarding: welcome, unauth, recovery key and link. */
+/** The pinned-footer pages of the mockup's onboarding: sign-in, profile and link. */
 @Composable
 fun OnboardingContent(
     state: PairingUiState,
@@ -58,76 +55,11 @@ fun OnboardingContent(
         return
     }
     when (state) {
-        is PairingUiState.ShowRecoveryKey -> RecoveryKeyPage(state, viewModel)
         is PairingUiState.NeedsProfile -> ProfileSection(ProfileMode.Setup, onSaved = viewModel::refresh)
         is PairingUiState.NotPaired -> LinkPage(state, viewModel, busy, fieldError)
-        else -> WelcomePage(state is PairingUiState.Unrecognized, viewModel, busy, fieldError)
+        else -> SignInPage(state is PairingUiState.Unrecognized, onSignedIn = viewModel::refresh)
     }
 }
-
-/** Welcome and "no longer recognized" share one layout; only the hero, copy and button order differ. */
-@Composable
-private fun WelcomePage(
-    unrecognized: Boolean,
-    viewModel: PairingViewModel,
-    busy: Boolean,
-    fieldError: FieldError?,
-) {
-    var restoring by rememberSaveable { mutableStateOf(false) }
-    val keyError = fieldError?.takeIf { it.field == PairingField.RecoveryKey }
-    val create = stringResource(R.string.pairing_create_account)
-    val restore = stringResource(R.string.pairing_restore)
-    OnboardingPage(
-        foot = {
-            if (unrecognized) {
-                BusyButton(restore, { restoring = true }, busy = false)
-                FootTextButton(create, viewModel::createAccount)
-            } else {
-                BusyButton(create, viewModel::createAccount, busy)
-                FootTextButton(restore, { restoring = true })
-            }
-        },
-    ) {
-        HeroIcon(if (unrecognized) HeroKind.Unrecognized else HeroKind.Partners)
-        OnboardingHeading(
-            stringResource(if (unrecognized) R.string.pairing_error_unauthorized else R.string.pairing_welcome_title),
-            stringResource(if (unrecognized) R.string.pairing_unauth_body else R.string.pairing_welcome_body),
-        )
-    }
-    if (restoring) {
-        RestoreDialog(
-            busy = busy,
-            showError = keyError != null,
-            onInputChange = { viewModel.dismissError(PairingField.RecoveryKey) },
-            onRestore = viewModel::recoverDevice,
-            onDismiss = { restoring = false },
-        )
-    }
-}
-
-@Composable
-private fun RecoveryKeyPage(
-    state: PairingUiState.ShowRecoveryKey,
-    viewModel: PairingViewModel,
-) {
-    val copy = rememberCopier(state.recoveryKey, sensitive = true)
-    OnboardingPage(
-        step = KEY_STEP,
-        foot = { BusyButton(stringResource(R.string.pairing_saved_it), viewModel::confirmRecoveryKeySaved, false) },
-    ) {
-        HeroIcon(HeroKind.Key)
-        OnboardingHeading(
-            stringResource(R.string.pairing_save_key_title),
-            stringResource(R.string.pairing_save_key_body),
-            riseFrom = 0,
-        )
-        RecoveryKeyBox(state.recoveryKey, Modifier.riseIn(KEY_BOX_RISE))
-        Column(Modifier.riseIn(KEY_COPY_RISE)) { CopyButton(copy) }
-    }
-}
-
-private const val KEY_BOX_RISE = 2
-private const val KEY_COPY_RISE = 3
 
 @Composable
 private fun LinkPage(
@@ -197,7 +129,7 @@ private fun PartnerCodeField(
             value = value,
             onValueChange = onValueChange,
             singleLine = true,
-            textStyle = RecoveryKeyTextStyle.copy(lineHeight = MaterialTheme.typography.bodyLarge.lineHeight),
+            textStyle = CodeFieldTextStyle.copy(lineHeight = MaterialTheme.typography.bodyLarge.lineHeight),
             isError = error != null,
             supportingText = error?.let { { Text(stringResource(it.error.messageRes())) } },
             shape = MaterialTheme.shapes.small,

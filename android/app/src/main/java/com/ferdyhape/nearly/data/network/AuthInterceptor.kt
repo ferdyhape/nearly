@@ -5,9 +5,9 @@ import okhttp3.Interceptor
 import okhttp3.Response
 import javax.inject.Inject
 
-/** Adds `Authorization: Bearer <device token>` to every request once an
- * account exists; requests before then (create account, recover device)
- * are sent as-is, matching the backend's own auth rules. */
+/** Adds `Authorization: Bearer <device token>` to every request once a
+ * device is signed in; requests before then (sign-in, register) are sent
+ * as-is, matching the backend's own auth rules. */
 class AuthInterceptor
     @Inject
     constructor(

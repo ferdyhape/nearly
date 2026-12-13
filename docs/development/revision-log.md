@@ -35,6 +35,27 @@ This file is a chronological INDEX pointing to those changes, not a substitute f
 
 -----
 
+## 2026-12-12 — Accounts with Google/email, no recovery key (owner-decided, slice D)
+
+**Type:** decision · scope change · assumption withdrawn (#22)
+**Context:** Slice D of release 1.2.
+**Statement/revision:** Owner chose: both Google and email; old (recovery-key) accounts are discarded, everyone signs up again; recovery key removed; forgot password wanted; SMTP taken from the owner's Laravel project `.env` (from-name changed to Nearly), used locally now and on the server later (owner adds it there).
+**Decision:** See spec Decision #62. Email sign-up: password + 6-digit code. New libraries: bcrypt (`golang.org/x/crypto`, small, free); Android Credential Manager + Google ID helper (needed for Google sign-in, no analytics). The SMTP password never enters the repository; the local copy is in the gitignored `scripts/.env.dev`. Google Client ID is not available yet, so the Google button stays hidden until `nearly.googleClientId` (Android) and `GOOGLE_CLIENT_ID` (server) are set.
+**Documents updated:** spec #22 note and #62, PRD 01, this log.
+**Code impact:** migration `00011_accounts.sql`, `internal/auth`, `/auth/*` routes, removal of `POST /accounts` and `POST /devices/recovery`; Android sign-in/sign-up screens replace welcome + recovery key.
+
+-----
+
+## 2026-12-11 — Settings menu and in-app update (owner-decided, release 1.2)
+
+**Type:** decision · scope change
+**Context:** Release 1.2 adds a Settings screen and a self-update path for sideloaded builds.
+**Statement/revision:** Owner asked for a Settings menu (notifications, theme, language, about) and a "Check for updates" button (slice C); asked to proceed without waiting for approval, except slice D.
+**Decision:** (1) Settings: per-user notification switches stored server-side (`GET/PUT /settings`), theme (light by default, dark/system opt-in), language, default place radius, backup reminder. See spec Decision #60. (2) Update: public `GET /app/version` (404 until a release file is configured via `NEARLY_APP_RELEASE_FILE`), checked once when the app opens and on the "Check for updates" row (no polling); dismissible dialog; APK downloaded over HTTPS (no cross-host token), SHA-256 verified, then the system installer opens (`REQUEST_INSTALL_PACKAGES`). See Decision #61. (3) No new third-party library. (4) Server configuration for the release file and hosting the APK is the owner's step (rule 10).
+**Documents updated:** spec #60, #61; [release plan](../plans/release-1.2.md); this log.
+
+-----
+
 ## 2026-12-11 — Place icon stored in the backend, icon-only picker (owner-decided, in progress)
 
 **Type:** decision · scope change
@@ -93,6 +114,7 @@ This file is a chronological INDEX pointing to those changes, not a substitute f
 - Location-history retention (already exists, moved or linked here).
 - About: app version and update check (slice C).
 **Backend impact:** a per-user settings record (alert switches, low-battery threshold) with validated limits; the mailbox skips alerts the receiver switched off. Phone-only values stay in local preferences.
+**Built (2026-12-12):** `GET/PUT /settings` (switches, threshold 5–50), migration 00010; the receiver's switch filters the mailbox, the sender's threshold drives the low-battery alert. Android `SettingsPage` (gear on the map top bar), `LocalSettings` (default radius 50–2000 m, GPX reminder switch, theme Light default / Dark / System, live-alert mirror). The pause options already offer fixed choices and stay as they are; the privacy-policy row waits until a policy page exists; "Check for updates" arrives with slice C.
 **Decision (part 2, after everything else is done):** An owner-only panel for the hardcoded values that are NOT user settings (nothing listed in part 1 goes here): work interval (15 min), map poll (45 s), live interval/duration (15 s / 5 min), geofence responsiveness (5 min), last-fix age and GPS timeout, "stationary" dwell time (10 min), "stale" age (30 min), movement window (12 h), future-time skew (5 min), max retention (180 days), max places (50), name lengths (30/40), radius limits (50–2000 m), upload batch (100), photo size (256 px / 200 KB), link-code TTL (10 min), network timeouts (geocode 4 s, FCM 10 s). Values live in the database table `app_config` with NO min/max limits (owner decision: "buat agar tanpa batas saja"); the owner is trusted. Each row carries description fields so the panel can explain every value. Fields of `app_config`: `key` (PK), `value`, `value_type` (int/float/text/bool), `unit`, `default_value` (for "reset"), `label`, `description`, `example`, `warning`, `group`, `applies_to` (backend/android/both), `updated_at`; texts are seeded by the migration. Optional later: `app_config_history`. Android receives `android`/`both` values with the existing 15-minute sync (no new polling). The panel should still warn, not block, when a value touches spec Decisions #6, #23, #30. Access, routes and ports need the owner's answer first (shared VPS, AGENTS.md rule 10); open question: separate web page or hidden screen.
 **Documents updated:** this log. PRD, spec Decision History and checklist to be updated when each part starts.
 **Code impact:** none yet.
@@ -111,7 +133,7 @@ This file is a chronological INDEX pointing to those changes, not a substitute f
 **Revised owner decision (2026-12-11, later):** both transports are built. (a) Polling, the default: partner phone sends every 2 s (`LIVE_SEND_INTERVAL_MS`), requester polls every 1 s (`LIVE_POLL_INTERVAL_MS`), separate values. (b) SSE push stream from the server to the requester during live, built but off by default; polling remains as fallback. Switching the default to SSE happens from the future owner panel (stored in `app_config`), after benchmarking on the real server. The SSE endpoint needs an nginx location block (`proxy_buffering off`, long `proxy_read_timeout`, keep-alive ping about every 25 s for Cloudflare) on the shared VPS: per rule 10 it is not applied without the owner's go-ahead; the exact block is handed over for the owner to apply. VPS has about 957 MB RAM, so test memory and battery for both modes. Animation: continuous per-frame glide between points (no stop between points), mockup updated.
 **Live rules added (2026-12-11):** 2 s send / 1 s poll is the starting default. The partner phone sends only when there is a new GPS point (no repeats; a keep-alive every few seconds when stationary). The requester polls "since the last point" and never stacks requests (skip if the previous one is still running). If a point arrives late the dot waits, it does not jump. Before the values are final, measure battery on real phones; if too costly, raise send to 3 s.
 **Documents updated:** this log.
-**Code impact:** none yet. Later: `MapControlsViewModel.kt`, `MapSharingUi.kt`, `PartnerMapScreen.kt`, `PartnerMapView.kt`, `LiveService.kt` (INTERVAL_MS 15 s → 5 s), backend live/location rate limit check.
+**Code impact (built 2026-12-11, polling transport; SSE is step 5):** `MapControlsViewModel.expireLive()` (wall-clock end, fixes the 0:00 button), `LiveService` (2 s send, end check every 10 s), `LocationRepository.collectAndSend(onlyIfMoved)` (skip under 2 m, keep-alive 15 s), `PartnerMapViewModel.refreshLive()` + `LiveRefreshEffect` (1 s, non-stacking, only on a new point), glide in `PartnerMapView`. Spec Decision #59, PRD 04 updated. Not yet measured: battery on real phones; the late-point "wait, do not jump" rule is satisfied because the dot only moves when a new point arrives.
 
 -----
 

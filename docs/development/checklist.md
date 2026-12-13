@@ -35,7 +35,7 @@ Two parts: (1) a template Definition of Done reused for every module, (2) a stat
 | 3 | 06 History | 🟢 Built, owner test pending | | Trail sketch, retention, GPX export; dark mode not viewed |
 | 3 | 07 Widget | 🟢 Built, owner test pending | | RemoteViews widget; light/dark verified; light/dark and font 2.0 verified (font capped at 1.3x); paused not verified |
 | – | UI redesign (spec #54) | 🟡 Built, owner device check pending | | Five slices built on design tokens (tokens, bottom tabs and map, Places and History, Profile and Connection, pairing and onboarding, dialogs, notifications and widget); automatic checks pass; mockup 3.2 alignment pass done 2026-12-10 (single focus button, Live Stop with DELETE /live, single history trail, onboarding name step, notification dialog, per-app language, mockup-style toast and pause modal) and checked on two emulators except the onboarding steps after the recovery key; open: live banner also shows on the requester side. Checks to run: [manual-test-plan.md](manual-test-plan.md) section 10; open items in [04-design-system.md](../architecture/04-design-system.md) section 7 |
-| 1.2 | Places on map, self card, auto update, Google/email accounts | ⬜ Planned | | Mockup v3.2 updated 2026-12-11, awaiting owner approval; scope and order in [roadmap.md](roadmap.md) "Release 1.2"; no code started |
+| 1.2 | Places on map, self card, auto update, Google/email accounts | 🟡 In progress | | Places, live, settings, auto update, email/Google accounts coded; open items in [plans/release-1.2.md](../plans/release-1.2.md) |
 
 **Legend:** ⬜ Not started · 🟡 In progress · 🟢 Done (passed part 1) · 🔴 Blocked (reason in Notes + revision log)
 

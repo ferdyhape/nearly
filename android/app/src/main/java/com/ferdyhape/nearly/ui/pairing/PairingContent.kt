@@ -28,7 +28,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
-import com.ferdyhape.nearly.BuildConfig
 import com.ferdyhape.nearly.R
 import com.ferdyhape.nearly.ui.components.LinkThread
 import com.ferdyhape.nearly.ui.components.slideIn
@@ -127,7 +126,6 @@ fun PairedContent(
             modifier = Modifier.semantics { heading() },
         )
         LocationPermissionStatus()
-        if (BuildConfig.DEBUG) DebugSendLocation()
         TextButton(
             onClick = { confirming = true },
             enabled = !busy,

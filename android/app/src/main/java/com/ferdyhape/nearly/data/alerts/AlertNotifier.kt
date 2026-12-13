@@ -12,6 +12,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.ferdyhape.nearly.MainActivity
 import com.ferdyhape.nearly.R
+import com.ferdyhape.nearly.data.settings.LocalSettings
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -22,6 +23,7 @@ class AlertNotifier
     @Inject
     constructor(
         @ApplicationContext private val context: Context,
+        private val settings: LocalSettings,
     ) {
         fun show(
             kind: String,
@@ -63,7 +65,7 @@ class AlertNotifier
                 "arrive" -> context.getString(R.string.alert_arrive, body)
                 "leave" -> context.getString(R.string.alert_leave, body)
                 "battery_low" -> context.getString(R.string.alert_battery_low, body)
-                "live" -> context.getString(R.string.alert_live)
+                "live" -> if (settings.notifyLive) context.getString(R.string.alert_live) else null
                 else -> null
             }
 

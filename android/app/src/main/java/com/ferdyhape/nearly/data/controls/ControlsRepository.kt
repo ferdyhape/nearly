@@ -5,6 +5,7 @@ import com.ferdyhape.nearly.data.network.ControlsResponse
 import com.ferdyhape.nearly.data.network.DEFAULT_RETENTION_DAYS
 import com.ferdyhape.nearly.data.network.PauseRequest
 import com.ferdyhape.nearly.data.network.RetentionRequest
+import com.ferdyhape.nearly.data.network.SettingsDto
 import java.io.IOException
 import java.time.Instant
 import javax.inject.Inject
@@ -98,6 +99,11 @@ class ControlsRepository
 
         suspend fun setRetention(days: Int): MyControls? =
             call { api.setRetention(RetentionRequest(days)) }?.takeIf { it.isSuccessful }?.body()?.toControls()
+
+        suspend fun settings(): SettingsDto? = call { api.settings() }?.takeIf { it.isSuccessful }?.body()
+
+        suspend fun saveSettings(settings: SettingsDto): SettingsDto? =
+            call { api.saveSettings(settings) }?.takeIf { it.isSuccessful }?.body()
 
         suspend fun deleteMyData(): Boolean = call { api.deleteMyData() }?.isSuccessful == true
 

@@ -130,13 +130,17 @@ func (s *Service) alertLowBattery(ctx context.Context, userID string, prev stora
 			newest = &pts[i]
 		}
 	}
-	if newest == nil || *newest.BatteryPct > LowBatteryPct {
+	threshold := LowBatteryPct
+	if u, err := s.controls.Settings(ctx, userID); err == nil {
+		threshold = u.LowBatteryPct
+	}
+	if newest == nil || *newest.BatteryPct > threshold {
 		return
 	}
-	if hadPrev && prev.BatteryPct != nil && *prev.BatteryPct <= LowBatteryPct && prev.RecordedAt.After(newest.RecordedAt.Add(-24*time.Hour)) {
+	if hadPrev && prev.BatteryPct != nil && *prev.BatteryPct <= threshold && prev.RecordedAt.After(newest.RecordedAt.Add(-24*time.Hour)) {
 		return
 	}
-	if partner, err := s.controls.PartnerOf(ctx, userID); err == nil {
+	if partner, err := s.controls.PartnerOf(ctx, userID); err == nil && s.wants(ctx, partner.UserID, "battery_low") {
 		_ = s.queue(ctx, partner.UserID, "battery_low", fmt.Sprint(*newest.BatteryPct))
 	}
 }
@@ -273,6 +277,18 @@ func (s *Service) PlaceEvent(ctx context.Context, userID, placeID, event string)
 			return nil
 		}
 	}
+	// A repeat of the last reported event (e.g. a geofence re-registered while
+	// inside) is not news to the partner.
+	changed, err := s.controls.SetPresence(ctx, userID, placeID, event)
+	if err != nil {
+		return err
+	}
+	if !changed {
+		return nil
+	}
+	if !s.wants(ctx, p.UserID, event) {
+		return nil
+	}
 	return s.queue(ctx, p.UserID, event, pl.Name)
 }
 
@@ -326,6 +342,51 @@ func (s *Service) ClearPushToken(ctx context.Context, userID string) error {
 // AckInbox deletes delivered messages.
 func (s *Service) AckInbox(ctx context.Context, userID string, upTo int64) error {
 	return s.controls.AckInbox(ctx, userID, upTo)
+}
+
+// Settings is the per-account preferences of one user (PRD 09).
+type Settings = storage.UserSettings
+
+const (
+	minLowBatteryPct = 5
+	maxLowBatteryPct = 50
+)
+
+// ErrBadSettings reports an out-of-range setting.
+var ErrBadSettings = errors.New("location: invalid settings")
+
+// MySettings returns the settings of userID.
+func (s *Service) MySettings(ctx context.Context, userID string) (Settings, error) {
+	return s.controls.Settings(ctx, userID)
+}
+
+// SaveSettings validates and stores the settings of userID.
+func (s *Service) SaveSettings(ctx context.Context, userID string, in Settings) (Settings, error) {
+	if in.LowBatteryPct < minLowBatteryPct || in.LowBatteryPct > maxLowBatteryPct {
+		return Settings{}, fmt.Errorf("%w: low battery level must be %d to %d", ErrBadSettings, minLowBatteryPct, maxLowBatteryPct)
+	}
+	if err := s.controls.SetSettings(ctx, userID, in); err != nil {
+		return Settings{}, err
+	}
+	return in, nil
+}
+
+// wants reports whether userID wants alerts of kind; a failed read keeps the
+// default of sending.
+func (s *Service) wants(ctx context.Context, userID, kind string) bool {
+	u, err := s.controls.Settings(ctx, userID)
+	if err != nil {
+		return true
+	}
+	switch kind {
+	case "arrive":
+		return u.NotifyArrive
+	case "leave":
+		return u.NotifyLeave
+	case "battery_low":
+		return u.NotifyBattery
+	}
+	return true
 }
 
 // Controls is the sharing state of one user.

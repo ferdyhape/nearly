@@ -32,11 +32,27 @@ class LocationRepository
         var lastReport: String = ""
             private set
 
-        suspend fun collectAndSend(precise: Boolean = false): SyncResult {
+        @Volatile
+        private var lastSent: Fix? = null
+
+        @Volatile
+        private var lastSentAtMillis = 0L
+
+        /**
+         * With [onlyIfMoved] (live mode) a fix that hardly differs from the last one sent is skipped,
+         * except for a keep-alive every [KEEP_ALIVE_MS] so the requester sees the phone is still there.
+         */
+        suspend fun collectAndSend(
+            precise: Boolean = false,
+            onlyIfMoved: Boolean = false,
+        ): SyncResult {
             val current = source.currentFix(precise)
             lastReport = if (current == null) "No position from the phone" else "Got a position"
             Log.d(TAG, "fix=${current != null}")
+            if (onlyIfMoved && current != null && !isNewPoint(current)) return SyncResult.Done
             current?.let { fix ->
+                lastSent = fix
+                lastSentAtMillis = System.currentTimeMillis()
                 dao.insert(
                     PendingPoint(
                         latitude = fix.latitude,
@@ -88,7 +104,17 @@ class LocationRepository
                 lastUsedAt = lastUsedAtMillis?.let { Instant.ofEpochMilli(it).toString() },
             )
 
+        private fun isNewPoint(fix: Fix): Boolean {
+            val prev = lastSent ?: return true
+            if (System.currentTimeMillis() - lastSentAtMillis >= KEEP_ALIVE_MS) return true
+            val out = FloatArray(1)
+            android.location.Location.distanceBetween(prev.latitude, prev.longitude, fix.latitude, fix.longitude, out)
+            return out[0] >= MIN_MOVE_M
+        }
+
         private companion object {
+            const val KEEP_ALIVE_MS = 15_000L
+            const val MIN_MOVE_M = 2f
             const val BATCH_SIZE = 100
             const val BAD_REQUEST = 400
             const val TAG = "NearlyLocation"

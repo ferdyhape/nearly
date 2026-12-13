@@ -83,6 +83,7 @@ fun PlacesPage(
             onSave = { name, radius, icon -> viewModel.addHere(name, radius, icon) { adding = false } },
             onDelete = {},
             onDismiss = { adding = false },
+            defaultRadiusM = viewModel.defaultRadiusM,
         )
     }
 }
@@ -103,6 +104,7 @@ fun PlaceEditSheet(
         onSave = { name, radius, icon -> viewModel.update(place, name, radius, icon) { onClose() } },
         onDelete = { viewModel.delete(place) { onClose() } },
         onDismiss = onClose,
+        defaultRadiusM = viewModel.defaultRadiusM,
     )
 }
 

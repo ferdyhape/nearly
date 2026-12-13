@@ -21,6 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -276,6 +277,7 @@ fun SettingRow(
     subtitle: String,
     modifier: Modifier = Modifier,
     trailing: (@Composable () -> Unit)? = null,
+    below: (@Composable () -> Unit)? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
     Surface(
@@ -285,6 +287,7 @@ fun SettingRow(
         border = BorderStroke(Dimens.Hairline, scheme.outlineVariant),
         modifier = modifier.fillMaxWidth(),
     ) {
+        Column {
         Row(
             modifier = Modifier.heightIn(min = Dimens.RowHeightLarge).padding(Dimens.CardPadding),
             verticalAlignment = Alignment.CenterVertically,
@@ -305,6 +308,8 @@ fun SettingRow(
             }
             trailing?.invoke()
         }
+        if (below != null) Box(Modifier.padding(horizontal = Dimens.CardPadding).padding(bottom = Dimens.GapTight)) { below() }
+        }
     }
 }
 
@@ -316,6 +321,7 @@ enum class NearlyTab(
     Map(R.string.nav_map, Icons.Default.Map),
     Places(R.string.places_action, Icons.Default.Place),
     History(R.string.history_action, Icons.Default.History),
+    Settings(R.string.settings_title, Icons.Default.Settings),
 }
 
 @Composable

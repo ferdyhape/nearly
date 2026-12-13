@@ -2,13 +2,11 @@ package com.ferdyhape.nearly.ui.pairing
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.ferdyhape.nearly.R
 import com.ferdyhape.nearly.data.PairingException
 import com.ferdyhape.nearly.data.PairingRepository
 import com.ferdyhape.nearly.data.ProfileRepository
 import com.ferdyhape.nearly.data.location.LocationRepository
 import com.ferdyhape.nearly.data.location.LocationScheduler
-import com.ferdyhape.nearly.ui.components.Toaster
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -28,10 +26,6 @@ sealed interface PairingUiState {
     /** The server no longer recognizes this device (mockup "unauth"). */
     data object Unrecognized : PairingUiState
 
-    data class ShowRecoveryKey(
-        val recoveryKey: String,
-    ) : PairingUiState
-
     /** The account has no name yet; the profile step comes before linking. */
     data object NeedsProfile : PairingUiState
 
@@ -49,7 +43,7 @@ sealed interface PairingUiState {
 enum class PairingError { InvalidOrUsedCode, AlreadyPaired, Unauthorized, Server, Network }
 
 /** A field the error should appear under, instead of a snackbar. */
-enum class PairingField { LinkCode, RecoveryKey }
+enum class PairingField { LinkCode }
 
 data class FieldError(
     val field: PairingField,
@@ -64,7 +58,6 @@ class PairingViewModel
         private val profileRepository: ProfileRepository,
         private val locationScheduler: LocationScheduler,
         private val locationRepository: LocationRepository,
-        private val toaster: Toaster,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow<PairingUiState>(PairingUiState.Loading)
         val uiState: StateFlow<PairingUiState> = _uiState.asStateFlow()
@@ -115,6 +108,7 @@ class PairingViewModel
                     .onFailure {
                         _uiState.value =
                             if (it === PairingException.Unauthorized) {
+                                repository.forgetDevice()
                                 PairingUiState.Unrecognized
                             } else {
                                 PairingUiState.LoadFailed
@@ -142,15 +136,6 @@ class PairingViewModel
             }
         }
 
-        fun createAccount() =
-            act {
-                _uiState.value = PairingUiState.ShowRecoveryKey(repository.createAccount())
-            }
-
-        /** The user has confirmed they saved the recovery key elsewhere;
-         * it is never shown again. The profile step comes next (PRD 01 US2). */
-        fun confirmRecoveryKeySaved() = refresh()
-
         fun createLinkCode() =
             act {
                 val result = repository.createLinkCode()
@@ -166,13 +151,6 @@ class PairingViewModel
         fun unlink() =
             act {
                 repository.unlink()
-                refresh()
-            }
-
-        fun recoverDevice(recoveryKey: String) =
-            act(PairingField.RecoveryKey) {
-                repository.recoverDevice(recoveryKey)
-                toaster.show(R.string.toast_account_restored)
                 refresh()
             }
 

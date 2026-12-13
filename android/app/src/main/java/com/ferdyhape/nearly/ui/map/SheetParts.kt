@@ -27,6 +27,7 @@ import com.ferdyhape.nearly.ui.theme.Dimens
 import com.ferdyhape.nearly.ui.theme.Motion
 import java.time.Duration
 import java.time.Instant
+import java.util.Locale
 
 @Composable
 internal fun FactsRow(
@@ -39,7 +40,7 @@ internal fun FactsRow(
         if (spot.placeName.isBlank() || spot.address.isNotBlank()) {
             FactTile(
                 stringResource(R.string.map_fact_address),
-                spot.address.ifBlank { unknown },
+                spot.address.ifBlank { "%.5f, %.5f".format(Locale.US, spot.latitude, spot.longitude) },
                 Modifier.fillMaxWidth(),
                 maxLines = ADDRESS_MAX_LINES,
             )

@@ -63,7 +63,7 @@ Phases are ordered by **module dependency**, not by business priority. The relea
 
 **Dependency:** Phase 2 (the widget shows the moving/stationary status) · **Definition of Done:** the trail for a past day can be viewed; points older than the retention setting disappear; a GPX file can be exported; the widget on a real phone shows distance, status, and battery and does not refresh when nothing changed.
 
-## Release 1.2 — Places on the map, self card, updates, accounts (planned, not started)
+## Release 1.2 — Places on the map, self card, updates, accounts (in progress)
 
 **Source:** owner revisions of 2026-12-10/11. **Mockup:** [redesign-mockup-v3-2.html](../../html-playground/redesign-mockup-v3-2.html) (section "New in this round"). **Status:** mockup done, waiting for owner approval; no code yet. Behavior changes need the PRD, spec, and revision-log updates first (AGENTS.md rule 6).
 

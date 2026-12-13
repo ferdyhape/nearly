@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/ferdyhape/nearly/backend/internal/applog"
+	"github.com/ferdyhape/nearly/backend/internal/auth"
 	"github.com/ferdyhape/nearly/backend/internal/config"
 	"github.com/ferdyhape/nearly/backend/internal/httpapi"
 	"github.com/ferdyhape/nearly/backend/internal/location"
@@ -80,9 +81,31 @@ func main() {
 
 	go purgeLoop(locationService)
 
+	var apiOpts []httpapi.Option
+	if cfg.LiveStream {
+		apiOpts = append(apiOpts, httpapi.WithLiveStream())
+		log.Printf("live stream enabled")
+	}
+	if cfg.ReleaseFile != "" {
+		apiOpts = append(apiOpts, httpapi.WithAppRelease(cfg.ReleaseFile))
+		log.Printf("app version endpoint enabled")
+	}
+	var mailer auth.Mailer
+	if cfg.SMTPHost != "" && cfg.SMTPFromAddress != "" {
+		mailer = &auth.SMTPMailer{Host: cfg.SMTPHost, Port: cfg.SMTPPort, Username: cfg.SMTPUsername, Password: cfg.SMTPPassword, FromAddress: cfg.SMTPFromAddress, FromName: cfg.SMTPFromName}
+	} else {
+		log.Printf("email sign-in disabled (SMTP_HOST / SMTP_FROM_ADDRESS not set)")
+	}
+	var google auth.GoogleVerifier
+	if cfg.GoogleClientID != "" {
+		google = auth.NewGoogleTokenInfo(cfg.GoogleClientID)
+	} else {
+		log.Printf("google sign-in disabled (GOOGLE_CLIENT_ID not set)")
+	}
+	apiOpts = append(apiOpts, httpapi.WithAuth(auth.NewService(pairingStore, pairingService, mailer, google)))
 	srv := &http.Server{
 		Addr:              cfg.Addr,
-		Handler:           httpapi.NewHandler(pairingService, locationService, profileService),
+		Handler:           httpapi.NewHandler(pairingService, locationService, profileService, apiOpts...),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 

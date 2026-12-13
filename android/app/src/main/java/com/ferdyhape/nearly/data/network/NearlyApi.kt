@@ -18,8 +18,41 @@ import retrofit2.http.PUT
  * does not handle auth itself.
  */
 interface NearlyApi {
-    @POST("accounts")
-    suspend fun createAccount(): CreateAccountResponse
+    @POST("auth/register")
+    suspend fun register(
+        @Body request: AuthRequest,
+    ): Response<Unit>
+
+    @POST("auth/register/verify")
+    suspend fun verifyRegister(
+        @Body request: AuthRequest,
+    ): Response<TokenResponse>
+
+    @POST("auth/login")
+    suspend fun login(
+        @Body request: AuthRequest,
+    ): Response<TokenResponse>
+
+    @POST("auth/google")
+    suspend fun googleSignIn(
+        @Body request: GoogleRequest,
+    ): Response<TokenResponse>
+
+    @POST("auth/password/forgot")
+    suspend fun forgotPassword(
+        @Body request: AuthRequest,
+    ): Response<Unit>
+
+    @POST("auth/password/reset")
+    suspend fun resetPassword(
+        @Body request: AuthRequest,
+    ): Response<TokenResponse>
+
+    @POST("auth/logout")
+    suspend fun logout(): Response<Unit>
+
+    @GET("accounts/me")
+    suspend fun getAccount(): Response<AccountResponse>
 
     @POST("pairs/links")
     suspend fun createLinkCode(): CreateLinkCodeResponse
@@ -34,11 +67,6 @@ interface NearlyApi {
 
     @DELETE("pairs/me")
     suspend fun unlink(): Response<Unit>
-
-    @POST("devices/recovery")
-    suspend fun recoverDevice(
-        @Body request: RecoverDeviceRequest,
-    ): RecoverDeviceResponse
 
     @POST("locations")
     suspend fun postLocations(
@@ -120,9 +148,28 @@ data class PostLocationsRequest(
 )
 
 @Serializable
-data class CreateAccountResponse(
+data class AuthRequest(
+    val email: String,
+    val password: String? = null,
+    val code: String? = null,
+    @SerialName("new_password") val newPassword: String? = null,
+)
+
+@Serializable
+data class GoogleRequest(
+    @SerialName("id_token") val idToken: String,
+)
+
+@Serializable
+data class TokenResponse(
     @SerialName("device_token") val deviceToken: String,
-    @SerialName("recovery_key") val recoveryKey: String,
+)
+
+@Serializable
+data class AccountResponse(
+    val email: String = "",
+    @SerialName("has_password") val hasPassword: Boolean = false,
+    @SerialName("has_google") val hasGoogle: Boolean = false,
 )
 
 @Serializable
@@ -139,14 +186,4 @@ data class RedeemLinkCodeRequest(
 @Serializable
 data class PairResponse(
     @SerialName("pair_id") val pairId: String,
-)
-
-@Serializable
-data class RecoverDeviceRequest(
-    @SerialName("recovery_key") val recoveryKey: String,
-)
-
-@Serializable
-data class RecoverDeviceResponse(
-    @SerialName("device_token") val deviceToken: String,
 )

@@ -217,7 +217,7 @@ internal fun PickedCard(
         )
     } else if (target == FocusTarget.Me && own != null) {
         DetailCard(
-            title = stringResource(R.string.map_card_you),
+            title = state.ownName.ifBlank { stringResource(R.string.map_card_you) },
             lines =
                 listOf(
                     stringResource(R.string.map_card_accuracy, own.accuracyM.toInt()),

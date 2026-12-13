@@ -92,9 +92,12 @@ func (h *locationHandlers) partner(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "internal error")
 		return
 	}
+	writeJSON(w, http.StatusOK, toPartnerJSON(p))
+}
+
+func toPartnerJSON(p location.PartnerView) partnerJSON {
 	if p.Paused {
-		writeJSON(w, http.StatusOK, partnerJSON{Paused: true})
-		return
+		return partnerJSON{Paused: true}
 	}
 	out := partnerJSON{Latitude: p.Point.Latitude, Longitude: p.Point.Longitude, AccuracyM: p.Point.AccuracyM,
 		RecordedAt: &p.Point.RecordedAt, BatteryPct: p.Point.BatteryPct, LastUsedAt: p.Point.LastUsedAt,
@@ -105,5 +108,5 @@ func (h *locationHandlers) partner(w http.ResponseWriter, r *http.Request) {
 	if !p.LiveUntil.IsZero() {
 		out.LiveUntil = &p.LiveUntil
 	}
-	writeJSON(w, http.StatusOK, out)
+	return out
 }

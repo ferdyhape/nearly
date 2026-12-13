@@ -119,6 +119,34 @@ func (s *ControlsStore) StopLive(ctx context.Context, userID string) error {
 	return err
 }
 
+// UserSettings is the per-account preferences stored on the server.
+type UserSettings struct {
+	NotifyArrive  bool
+	NotifyLeave   bool
+	NotifyBattery bool
+	NotifyLive    bool
+	LowBatteryPct int
+}
+
+// Settings reads the settings of userID.
+func (s *ControlsStore) Settings(ctx context.Context, userID string) (UserSettings, error) {
+	var u UserSettings
+	err := s.db.QueryRowContext(ctx, `
+		SELECT notify_arrive, notify_leave, notify_battery, notify_live, low_battery_pct
+		FROM users WHERE id = ?`, userID).
+		Scan(&u.NotifyArrive, &u.NotifyLeave, &u.NotifyBattery, &u.NotifyLive, &u.LowBatteryPct)
+	return u, err
+}
+
+// SetSettings stores the settings of userID.
+func (s *ControlsStore) SetSettings(ctx context.Context, userID string, u UserSettings) error {
+	_, err := s.db.ExecContext(ctx, `
+		UPDATE users SET notify_arrive = ?, notify_leave = ?, notify_battery = ?,
+			notify_live = ?, low_battery_pct = ? WHERE id = ?`,
+		u.NotifyArrive, u.NotifyLeave, u.NotifyBattery, u.NotifyLive, u.LowBatteryPct, userID)
+	return err
+}
+
 // Place is one saved place of a pair.
 type Place struct {
 	ID        string
@@ -162,6 +190,24 @@ func (s *ControlsStore) PlaceByID(ctx context.Context, pairID, id string) (Place
 	return p, err
 }
 
+// SetPresence records the latest event of a user at a place and reports
+// whether it differs from the one stored before (a first event counts as new).
+func (s *ControlsStore) SetPresence(ctx context.Context, userID, placeID, event string) (bool, error) {
+	var prev string
+	err := s.db.QueryRowContext(ctx, `
+		SELECT event FROM place_presence WHERE user_id = ? AND place_id = ?`, userID, placeID).Scan(&prev)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return false, err
+	}
+	if err == nil && prev == event {
+		return false, nil
+	}
+	_, err = s.db.ExecContext(ctx, `
+		INSERT INTO place_presence (user_id, place_id, event) VALUES (?, ?, ?)
+		ON DUPLICATE KEY UPDATE event = VALUES(event), updated_at = CURRENT_TIMESTAMP(3)`, userID, placeID, event)
+	return err == nil, err
+}
+
 // CountPlaces returns how many places a pair has.
 func (s *ControlsStore) CountPlaces(ctx context.Context, pairID string) (int, error) {
 	var n int
@@ -188,6 +234,9 @@ func (s *ControlsStore) UpdatePlace(ctx context.Context, pairID string, p Place)
 // DeletePlace removes a place; ErrNotFound when it is not in the pair.
 func (s *ControlsStore) DeletePlace(ctx context.Context, pairID, id string) error {
 	res, err := s.db.ExecContext(ctx, `DELETE FROM places WHERE pair_id = ? AND id = ?`, pairID, id)
+	if err == nil {
+		_, _ = s.db.ExecContext(ctx, `DELETE FROM place_presence WHERE place_id = ?`, id)
+	}
 	return affectedOrNotFound(res, err)
 }
 

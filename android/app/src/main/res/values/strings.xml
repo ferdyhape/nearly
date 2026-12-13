@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">Nearly</string>
-
     <string name="pairing_loading">Loading</string>
     <string name="pairing_load_failed_title">Couldn\'t load your account</string>
     <string name="pairing_load_failed_body">Check your connection, then try again.</string>
@@ -8,17 +7,6 @@
     <string name="pairing_copy">Copy</string>
     <string name="pairing_copied">Copied</string>
     <string name="pairing_cancel">Cancel</string>
-
-    <string name="pairing_welcome_title">Welcome to Nearly</string>
-    <string name="pairing_welcome_body">Create an account to get started, or restore one on a new phone.</string>
-    <string name="pairing_create_account">Create account</string>
-    <string name="pairing_recovery_key_label">Recovery key</string>
-    <string name="pairing_restore">Restore with recovery key</string>
-
-    <string name="pairing_save_key_title">Save your recovery key</string>
-    <string name="pairing_save_key_body">Shown only once. Write it down or save it somewhere safe. It is the only way to restore your account on a new phone.</string>
-    <string name="pairing_saved_it">I\'ve saved it</string>
-
     <string name="pairing_link_title">Link with your partner</string>
     <string name="pairing_link_create_code">Create a code for my partner</string>
     <string name="pairing_link_your_code">Your code</string>
@@ -27,22 +15,16 @@
     <string name="pairing_link_new_code">Create a new code</string>
     <string name="pairing_partner_code_label">Partner\'s code</string>
     <string name="pairing_link_button">Link</string>
-
     <string name="pairing_paired_title">You\'re linked</string>
     <string name="pairing_unlink">Unlink</string>
     <string name="pairing_unlink_title">Unlink from your partner?</string>
     <string name="pairing_unlink_body">You will stop seeing each other. Shared data is kept until the retention period ends, and either of you can link with someone new right away.</string>
-
     <string name="pairing_error_invalid_code">That code is invalid, expired, or already used.</string>
     <string name="pairing_error_already_paired">One of you is already linked.</string>
-    <string name="pairing_error_recovery_key">That recovery key isn\'t recognized. Check how it was written.</string>
     <string name="pairing_error_unauthorized">This device is no longer recognized.</string>
     <string name="pairing_error_server">Something went wrong on the server. Try again in a moment.</string>
     <string name="pairing_error_network">Couldn\'t reach the server. Check your connection and try again.</string>
     <string name="pairing_or">or</string>
-    <string name="pairing_unauth_body">Restore your account with the recovery key you saved, or start a new one.</string>
-    <string name="pairing_restore_action">Restore</string>
-    <string name="toast_account_restored">Account restored</string>
     <string name="notifperm_title">Allow Nearly to send you notifications?</string>
     <string name="notifperm_body">You get a note when your partner arrives or leaves a place, or when their battery is low.</string>
     <string name="notifperm_allow">Allow</string>
@@ -58,7 +40,6 @@
     <string name="location_always_body">Last step: choose \"Allow all the time\" in settings, so your partner still sees you when Nearly is closed. You can\'t continue without it.</string>
     <string name="location_background_action">Allow all the time</string>
     <string name="location_sharing">Your partner can see where you are.</string>
-
     <string name="map_empty">Your partner hasn\'t shared a location yet.</string>
     <string name="map_load_failed">Couldn\'t load your partner\'s location.</string>
     <string name="map_key_missing">The map needs a MapTiler key (nearly.mapKey in local.properties).</string>
@@ -87,6 +68,7 @@
     <string name="map_areas_hide">Hide place areas</string>
     <string name="map_place_edit">Edit</string>
     <string name="map_back">Back to map</string>
+    <string name="settings_back">Back to settings</string>
     <string name="profile_setup_title">What should we call you?</string>
     <string name="profile_setup_body">Your partner sees this name and photo on the map.</string>
     <string name="profile_title">Your profile</string>
@@ -151,13 +133,9 @@
     <string name="history_visit_since">Since %1$s</string>
     <string name="history_empty">No points in this period.</string>
     <string name="history_load_failed">Couldn\'t load the trail. Your partner may have paused sharing.</string>
-    <plurals name="history_summary">
-        <item quantity="one">%1$d point · %2$s to %3$s</item>
-        <item quantity="other">%1$d points · %2$s to %3$s</item>
+    <plurals name="history_summary">        <item quantity="one">%1$d point · %2$s to %3$s</item>        <item quantity="other">%1$d points · %2$s to %3$s</item>
     </plurals>
-    <plurals name="history_trail_description">
-        <item quantity="one">Trail of %1$d point</item>
-        <item quantity="other">Trail of %1$d points</item>
+    <plurals name="history_trail_description">        <item quantity="one">Trail of %1$d point</item>        <item quantity="other">Trail of %1$d points</item>
     </plurals>
     <string name="widget_label">Nearly</string>
     <string name="widget_description">Distance to your partner and their battery, at a glance.</string>
@@ -198,7 +176,6 @@
     <string name="places_load_failed">Couldn\'t load places.</string>
     <string name="places_failed">Couldn\'t save</string>
     <string name="places_no_location">Couldn\'t find where you are. Try again in a moment.</string>
-
     <string name="nav_map">Map</string>
     <string name="sharing_on">Sharing on</string>
     <string name="paused_label">Paused</string>
@@ -212,7 +189,6 @@
     <string name="map_battery_value">%1$d%%</string>
     <string name="map_accuracy_value">±%1$d m</string>
     <string name="value_unknown">–</string>
-
     <string name="places_item_area">Area around it: %1$d m</string>
     <string name="places_empty_title">No places yet</string>
     <string name="places_empty_body">Add where you are now, like Home or Work, and you both get a note when the other arrives or leaves.</string>
@@ -228,13 +204,11 @@
     <string name="history_load_failed_title">Couldn\'t load the trail.</string>
     <string name="history_load_failed_body">Your partner may have paused sharing.</string>
     <string name="history_manage">Manage history</string>
-
     <string name="location_title">Location</string>
     <string name="location_allowed_always">Allowed all the time</string>
     <string name="state_on">On</string>
     <string name="state_off">Off</string>
     <string name="pairing_linked_description">You and your partner are linked</string>
-
     <string name="onboarding_step">Step %1$d of %2$d</string>
     <string name="pairing_link_subtitle">Share your code, or enter theirs.</string>
     <string name="pairing_not_linked_description">You and your partner are not linked yet</string>
@@ -255,5 +229,82 @@
     <string name="pause_pill_until">Paused until %1$s</string>
     <string name="pause_pill_manual">Paused until I resume</string>
     <string name="pairing_linked_now">You\'re linked with your partner.</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_load_failed">Could not load your notification settings. Check your connection.</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_notify_arrive">Partner arrives</string>
+    <string name="settings_notify_leave">Partner leaves</string>
+    <string name="settings_notify_battery">Low battery</string>
+    <string name="settings_notify_live">Live requests</string>
+    <string name="settings_battery_threshold">Low battery level</string>
+    <string name="settings_battery_threshold_value">Alert my partner at %1$d%%</string>
+    <string name="settings_on">On</string>
+    <string name="settings_off">Off</string>
+    <string name="settings_privacy">Privacy and data</string>
+    <string name="settings_history">Location history</string>
+    <string name="settings_history_hint">Retention, backup and delete</string>
+    <string name="settings_account">Account</string>
+    <string name="settings_profile_hint">Name and photo</string>
+    <string name="settings_connection_hint">Your partner link</string>
+    <string name="settings_display">Display</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_hint">Light by default</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_on_this_phone">On this phone</string>
+    <string name="settings_default_radius">Default place radius</string>
+    <string name="settings_default_radius_hint">Used for new places, %1$d–%2$d m</string>
+    <string name="settings_backup_reminder">Backup reminder</string>
+    <string name="settings_about">About</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="update_check">Check for updates</string>
+    <string name="update_check_hint">Look for a newer version</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_up_to_date">You have the latest version</string>
+    <string name="update_failed">Could not update. Try again later.</string>
+    <string name="update_available">A new version is ready</string>
+    <string name="update_downloading">Downloading…</string>
+    <string name="update_title">Update available</string>
+    <string name="update_body">Nearly %1$s is available.</string>
+    <string name="update_action">Update</string>
+    <string name="update_later">Later</string>
+    <string name="update_close">Close</string>
+    <string name="update_ready">Opening the installer…</string>
+    <string name="settings_map_license">Map data</string>
+    <string name="settings_map_license_hint">© OpenStreetMap contributors</string>
+    <string name="auth_sign_in_title">Welcome back</string>
+    <string name="auth_sign_in_body">Sign in with your email and password.</string>
+    <string name="auth_unauth_body">Sign in again, or create a new account.</string>
+    <string name="auth_sign_up_title">Create your account</string>
+    <string name="auth_sign_up_body">We\'ll email you a 6-digit code to confirm your address.</string>
+    <string name="auth_code_title">Check your email</string>
+    <string name="auth_code_body">Enter the 6-digit code we sent. It works for 10 minutes.</string>
+    <string name="auth_forgot_title">Reset your password</string>
+    <string name="auth_forgot_body">We\'ll email you a code to set a new password. Other phones will be signed out.</string>
+    <string name="auth_reset_title">Set a new password</string>
+    <string name="auth_sign_in_action">Sign in</string>
+    <string name="auth_sign_up_action">Send code</string>
+    <string name="auth_code_action">Confirm</string>
+    <string name="auth_forgot_action">Send code</string>
+    <string name="auth_reset_action">Save password</string>
+    <string name="auth_to_sign_up">Create account</string>
+    <string name="auth_to_sign_in">I already have an account</string>
+    <string name="auth_to_forgot">Forgot password?</string>
+    <string name="auth_google">Continue with Google</string>
+    <string name="auth_error_google">Google sign-in didn\'t work. Try again.</string>
+    <string name="auth_back">Back to sign in</string>
+    <string name="auth_email_label">Email</string>
+    <string name="auth_password_label">Password</string>
+    <string name="auth_new_password_label">New password</string>
+    <string name="auth_password_hint">At least 8 characters.</string>
+    <string name="auth_code_label">6-digit code</string>
+    <string name="auth_error_invalid_input">Check the email, and use a password of at least 8 characters.</string>
+    <string name="auth_error_wrong_login">Wrong email or password.</string>
+    <string name="auth_error_email_taken">That email already has an account. Sign in instead.</string>
+    <string name="auth_error_bad_code">That code is wrong or has expired. Ask for a new one.</string>
+    <string name="auth_error_too_soon">Wait a minute before asking for another code.</string>
+    <string name="auth_error_unavailable">Email sign-in isn\'t available right now. Try again later.</string>
+    <string name="settings_sign_out">Sign out</string>
+    <string name="settings_sign_out_hint">Remove this phone from your account</string>
 </resources>
-

@@ -52,65 +52,6 @@ private fun ModalBody(text: String) {
     )
 }
 
-/** Restore an account with the saved recovery key. */
-@Composable
-fun RestoreDialog(
-    busy: Boolean,
-    showError: Boolean,
-    onInputChange: () -> Unit,
-    onRestore: (String) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    var input by rememberSaveable { mutableStateOf("") }
-    NearlyModal(
-        title = stringResource(R.string.pairing_restore),
-        onDismiss = onDismiss,
-        actions = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.pairing_cancel)) }
-            BusyButton(
-                text = stringResource(R.string.pairing_restore_action),
-                onClick = { onRestore(input) },
-                busy = busy,
-                enabled = input.isNotBlank(),
-                compact = true,
-            )
-        },
-    ) {
-        Text(
-            stringResource(R.string.pairing_recovery_key_label),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = Dimens.GapField),
-        )
-        OutlinedTextField(
-            value = input,
-            onValueChange = {
-                input = it
-                onInputChange()
-            },
-            singleLine = true,
-            isError = showError,
-            supportingText =
-                if (showError) {
-                    { Text(stringResource(R.string.pairing_error_recovery_key)) }
-                } else {
-                    null
-                },
-            shape = MaterialTheme.shapes.small,
-            colors = nearlyFieldColors(),
-            keyboardOptions =
-                KeyboardOptions(
-                    capitalization = KeyboardCapitalization.None,
-                    autoCorrectEnabled = false,
-                    keyboardType = KeyboardType.Ascii,
-                    imeAction = ImeAction.Go,
-                ),
-            keyboardActions = KeyboardActions(onGo = { if (input.isNotBlank()) onRestore(input) }),
-            modifier = Modifier.fillMaxWidth().padding(top = Dimens.GapTight),
-        )
-    }
-}
-
 @Composable
 fun UnlinkDialog(
     onConfirm: () -> Unit,

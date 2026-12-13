@@ -82,5 +82,20 @@ Run on a phone or emulator, light and dark theme, English and Indonesian, font s
 **Motion**
 - Sheet resize, segmented control, step bar, chevron, thread line and "Manage history" animate; with system animations turned off (Developer options, animator duration scale off) they do not animate and nothing breaks.
 
+## 11. Notifications (release 1.2, needs a real phone)
+Emulators do not deliver geofence events (Geofence Manager stays "unregistered"), so these need two real phones:
+- Arrive and leave a place with the partner's app killed and the screen off: one notification each, never a second "arrived" while staying inside (also after the 15-minute sync).
+- Low battery at the owner's threshold; the partner's switch off in Settings means no notification.
+- Live request: partner gets the request, and the live banner counts down.
+
 ## Not done by the agent
 - Real-device test, VPS deployment, Cloudflare, FCM (optional, `google-services.json` kept local only).
+
+## 12. Accounts (release 1.2, spec Decision #62)
+
+- Sign up with email + password: a 6-digit code arrives by email; wrong code, expired code (10 min) and 5 wrong tries are rejected.
+- Sign in with email + password; wrong password shows an error.
+- Forgot password: code, new password, old phones signed out.
+- Google sign-in (needs a Google account on the device and an Android client with the matching SHA-1).
+- Sign out from Settings returns to the sign-in page.
+
